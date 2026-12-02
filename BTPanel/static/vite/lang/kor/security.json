@@ -715,6 +715,19 @@
 			}
 		},
 		"Overview": {
+			"nps": {
+				"title": "이 개요 페이지가 마음에 드시나요?",
+				"suggestionPlaceholder": "추가 의견이 있으면 여기에 입력해 주세요 (선택 사항)",
+				"submit": "제출",
+				"closeConfirm": "닫으면 이 피드백 요청이 더 이상 표시되지 않습니다. 닫으시겠습니까?",
+				"ratings": {
+					"veryDissatisfied": "매우 불만족",
+					"dissatisfied": "불만족",
+					"neutral": "보통",
+					"satisfied": "만족",
+					"verySatisfied": "매우 만족"
+				}
+			},
 			"header": {
 				"title": "보안 개요",
 				"subtitle": "서버 보안 상태를 모니터링하고 위협이 서비스에 영향을 미치기 전에 이에 대응하세요.",

@@ -5,7 +5,7 @@
 	"6844396028f0ef4a3abdb0a30707105e": "Remoto db",
 	"ed647d51aa6c9683db1921fef1f02cd1": "Sincronizzare tutto",
 	"b680a0077c832e0d05461c1298c1278c": "Ottieni DB dal server",
-	"873df7ca33043e0b4af72b0535a4ab6a": "Dopo aver aggiunto il database, assicurarsi di {BTN_} la pagina aggiunge attività di backup pianificate per garantire la sicurezza dei dati.",
+	"873df7ca33043e0b4af72b0535a4ab6a": "Dopo aver aggiunto il database, assicurarsi di {btn_} la pagina aggiunge attività di backup pianificate per garantire la sicurezza dei dati.",
 	"1b793db6c00482d633b29701c7bcb08c": "Cron",
 	"fc4a6fc86fe357f9c619b07f2e68ab31": "phpmyadmin [{0}]",
 	"23aad9e43896918906a6b177c257eca0": "Si prega di installare PhpMyAdmin",
@@ -14,9 +14,9 @@
 	"9e362f7bde93fb1a52dea86534d5be9c": "Nome del database",
 	"f6039d44b29456b20f8f373155ae4973": "Nome utente",
 	"dc647eb65e6711e155375218212b3964": "Password",
-	"955d260bdc1fadd901f46c1bff3ff298": "Ottieni passwd non riuscito, fai clic su {errore}!",
+	"955d260bdc1fadd901f46c1bff3ff298": "Ottieni passwd non riuscito, fai clic su {error}!",
 	"86266ee937d97f812a8e57d22b62ee29": "reset",
-	"3500ba09d0538297440ca620c9dd46bf": "Backup",
+	"3500ba09d0538297440ca620c9dd46bf": "Copia di sicurezza",
 	"062871ae28901a1c98ce4bd8225222cb": "Esiste ({0})",
 	"1fde97909b90bb329db2062f7744bd45": "Non esiste",
 	"ce5bf551379459c1c61d2a204061c455": "Posizione",
@@ -206,7 +206,7 @@
 	"0ca822a0faed2e45e58f80af150e67e7": "Dopo aver aggiunto un database, è possibile attivare il backup automatico per garantire la sicurezza dei dati.",
 	"0ce3a0b4ff2943f8edf632facf107dc5": "Setup avanzato",
 	"f3c33b40905a33582e9f950c1e1b6f26": "Accesso al privilegio",
-	"9aa1b03934893d7134a660af4204f2a9": "Server",
+	"9aa1b03934893d7134a660af4204f2a9": "Servitore",
 	"8d78659f4e0e867f7077cc14782ca9d0": "Si prega di inserire IP specificato",
 	"c2208ccd0104d97d8925713036d5cb57": "Aggiungi l'utente",
 	"0fe2749a3096248882bdd806730c35b2": "Nota: i dati dell'utente qui sono ottenuti direttamente collegando MySQL, non connessi al database del pannello, si consiglia di funzionare solo sugli utenti appena creati qui per prevenire gli incidenti.",
@@ -243,5 +243,6 @@
 	"a91f378bf120f4a971b2ad4f7bfdce70": "Installazione, per favore aspetta ...",
 	"dbded73d898181a0721b5f0973e9ee74": "Disinstallazione, per favore aspetta ...",
 	"c2fd5a116b9d3bcd0185dbf233365764": "Porta di commutazione, per favore aspetta ...",
-	"1fb4173c812ebb31f38c565e1769d090": "Il driver amministratore dipende dall'ambiente di versione PHP attualmente in esecuzione. Se scopri che il driver è mancante, vai su PHP Extensions per installare PHP_MONGODB e PDO_PGSQL"
+	"1fb4173c812ebb31f38c565e1769d090": "Il driver amministratore dipende dall'ambiente di versione PHP attualmente in esecuzione. Se scopri che il driver è mancante, vai su PHP Extensions per installare PHP_MONGODB e PDO_PGSQL",
+	"72d6d7a1885885bb55a565fd1070581a": "Importare"
 }

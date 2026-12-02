@@ -1,0 +1,27 @@
+{
+	"proFeatureDomains": {
+		"domains": {
+			"site": {
+				"logs": {
+					"ipArea": "Tampilkan IP",
+					"ipLocationFeature": {
+						"amsterdam": "Belanda Amsterdam",
+						"benefitDetails": "Simpan semua informasi log asli, termasuk IP, waktu, URL, status, dan agen pengguna.",
+						"benefitSources": "Membedakan lokasi geografis, jaringan internal, dan permintaan lokalhost dalam pandangan log yang sama.",
+						"california": "Amerika Serikat California",
+						"demo": "IP Lokasi Pameran",
+						"description": "Menampilkan label negara dan kota di samping alamat IP dalam log akses, membuat sumber permintaan lebih mudah untuk mengidentifikasi pada satu pandangan.",
+						"frankfurt": "Jerman Frankfurt",
+						"highlight": "lokasi konteks",
+						"intranet": "Intranet",
+						"singapore": "Singapura",
+						"title": "Tambahkan",
+						"titleSuffix": "untuk mengakses log",
+						"tokyo": "Jepang Tokyo",
+						"benefitDatabaseUpdates": "Secara otomatis memperbarui database geolokasi IP pada jadwal untuk menjaga hasil tingkat kota saat ini dan memaksimalkan penutup."
+					}
+				}
+			}
+		}
+	}
+}

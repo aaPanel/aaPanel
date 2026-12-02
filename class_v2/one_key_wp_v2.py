@@ -22,6 +22,23 @@ from public.validate import Param
 # from wp_toolkit import wp_version, wpmgr, wpfastcgi_cache
 
 
+def _read_only_wp_toolkit_config(wpmgr_obj):
+    """读取 WP Toolkit 配置，禁止读取路径改写 WordPress 的 siteurl/home。
+
+    wpmgr.get_wp_toolkit_config_data() 会把 siteurl/home 的协议同步为
+    build_site_url() 的协议。多域名或证书绑定域名与首个域名不一致时 SSL
+    探测会返回 http，导致仅打开“基础设置”页面就把 https 改成 http。
+    """
+    _, _, db_site_url = wpmgr_obj.get_db_info()
+    if db_site_url:
+        wpmgr_obj.build_site_url = lambda *args, **kwargs: db_site_url
+    try:
+        return wpmgr_obj.get_wp_toolkit_config_data()
+    finally:
+        if db_site_url:
+            del wpmgr_obj.build_site_url
+
+
 def get_mem():
     import psutil
     mem = psutil.virtual_memory()
@@ -781,6 +798,9 @@ class one_key_wp:
             return public.return_message(-1, 0, str(ex))
 
         webserver = public.get_webserver()
+        if webserver == 'apache':
+            return public.return_message(-1, 0, public.lang(
+                "Apache cache is currently only supported under Multi-WebServer Hosting"))
         site = public.M('sites').where('id=?', (get.s_id,)).field('id,name,service_type,parent_id').find()
         if not site:
             return public.fail_v2(public.lang("The specified site does not exist!"))
@@ -803,15 +823,30 @@ class one_key_wp:
         if webserver == "apache" and site['service_type'] == 'apache':
             if main_site:
                 site['name'] = main_site['name']
-            self.delete_apache_cache_conf(site['name'])
+            if not self.delete_apache_cache_conf(site['name']):
+                return public.return_message(-1, 0, public.lang(
+                    'Cache clearing failed. Please check the cache directory permissions.'))
 
         # 清除nginx缓存
         if webserver == 'nginx':
             try:
                 from wp_toolkit import wpmgr
-                wpmgr(get.s_id).purge_cache_with_nginx_helper()
+                wp_mgr = wpmgr(get.s_id)
+
+                if not wp_mgr.is_plugin_installed('nginx-helper'):
+                    ok, msg = wp_mgr.install_plugin('nginx-helper')
+                    if not ok:
+                        return public.return_message(-1, 0, public.lang(
+                            'Failed to install Nginx Helper plugin: {}', str(msg)))
+
+                wp_mgr.purge_cache_with_nginx_helper()
+
+                if not wp_mgr.is_plugin_activate('nginx-helper'):
+                    return public.return_message(-1, 0, public.lang(
+                        'The Nginx Helper plugin is not active. Please activate it manually and try again.'))
             except Exception as ex:
-                return public.return_message(-1, 0, public.lang('Cache clearing failed. Please check if the Nginx Helper plugin is functioning properly.'))
+                public.print_log('purge cache failed (site: {}): {}'.format(get.s_id, ex))
+                return public.return_message(-1, 0, public.lang('Cache clearing failed: {}', str(ex)))
 
         return public.return_message(0, 0, public.lang("Cleaned up successfully!"))
 
@@ -828,7 +863,7 @@ class one_key_wp:
             get.validate([
                 Param('version').String(),
                 Param('sitename').String(),
-                Param('act').String(),
+                Param('act').Require().String('in', ['enable', 'disable']),
 
             ], [
                 public.validate.trim_filter(),
@@ -939,57 +974,82 @@ class one_key_wp:
         if webserver == "openlitespeed" or get.get('is_cache','') == 'ols':
             from wp_toolkit import wpmgr
             wpmgr_obj = wpmgr(site['id'])
+            enable_cache = get.get('act') == 'enable'
 
             # 检测插件安装状态
-            plugins_list = wpmgr_obj.installed_plugins(False)
-            is_installed = False
-            for plugins in plugins_list:
-                if plugins['name'] == 'LiteSpeed Cache':
-                    is_installed = True
+            try:
+                plugins_list = wpmgr_obj.installed_plugins(False)
+            except Exception as ex:
+                return public.fail_v2(public.lang(
+                    'Failed to get installed WordPress plugins: {}', str(ex)))
+            if not isinstance(plugins_list, list):
+                return public.fail_v2(public.lang(
+                    'Failed to get installed WordPress plugins: {}', str(plugins_list)))
+
+            cache_plugin = None
+            for plugin in plugins_list:
+                if plugin.get('name') == 'LiteSpeed Cache':
+                    cache_plugin = plugin
                     break
 
             # 未安装，尝试安装缓存插件
-            if not is_installed:
+            if not cache_plugin:
+                # 关闭缓存时无需安装插件
+                if not enable_cache:
+                    return public.success_v2(public.lang("The OLS cache Settings were successful!"))
+
                 # 检测是否开启维护模式
                 is_maintenance = False
                 maintenance_file = os.path.join(site['path'], '.maintenance')
                 if os.path.exists(maintenance_file):
                     os.rename(maintenance_file, maintenance_file + '.bak.bak')
-                    is_maintenance =  True
+                    is_maintenance = True
 
-                ok, msg = wpmgr_obj.install_plugin('litespeed-cache')
-
-                if is_maintenance:
-                    bak_file = os.path.join(site['path'], '.maintenance.bak.bak')
-                    if os.path.exists(bak_file):
-                        os.rename(bak_file, os.path.join(site['path'], '.maintenance'))
+                try:
+                    ok, msg = wpmgr_obj.install_plugin('litespeed-cache')
+                except Exception as ex:
+                    ok, msg = False, ex
+                finally:
+                    if is_maintenance:
+                        bak_file = os.path.join(site['path'], '.maintenance.bak.bak')
+                        if os.path.exists(bak_file):
+                            os.rename(bak_file, os.path.join(site['path'], '.maintenance'))
 
                 if not ok:
-                    return public.fail_v2(public.lang("The installation of the cache plugin failed"))
+                    return public.fail_v2(public.lang(
+                        "The installation of the cache plugin failed: {}", str(msg)))
 
+                cache_plugin = {'is_plugin_activate': False}
+
+            if enable_cache and not cache_plugin.get('is_plugin_activate'):
                 # 激活插件
-                res = wpmgr_obj.activate_plugins('litespeed-cache/litespeed-cache.php')
-                if not res:
+                msg = ''
+                try:
+                    activated = wpmgr_obj.activate_plugins('litespeed-cache/litespeed-cache.php')
+                except Exception as ex:
+                    activated = False
+                    msg = ex
+                if not activated:
+                    public.print_log('activate litespeed cache failed (site: {}): {}'.format(site['id'], msg))
                     return public.fail_v2(public.lang("The cache plugin failed to activate. Please try to activate it manually and then enable the cache"))
-                return public.success_v2(public.lang("The OLS cache Settings were successful!"))
 
+            conn = None
             try:
                 # 更新缓存状态
                 conn, prefix = wpmgr_obj._get_db_connection()
                 table = f"{prefix}options"
 
                 with conn.cursor() as cursor:
-                    # 开始事务
-                    conn.begin()
-
-                    new_value = '1' if get.get('act') == 'enable' else '0',
+                    new_value = '1' if enable_cache else '0'
                     cursor.execute(f"UPDATE {table} SET option_value = %s WHERE option_name = %s",(new_value, 'litespeed.conf.cache'))
 
-                    # 提交事务
                     conn.commit()
                 return public.success_v2(public.lang("The OLS cache Settings were successful!"))
             except Exception as e:
                 return public.fail_v2(public.lang("OLS cache configuration failed: {}", e))
+            finally:
+                if conn:
+                    conn.close()
 
         # 添加nginx缓存
         values = self.check_param(get)
@@ -999,10 +1059,13 @@ class one_key_wp:
         if '.' in values['version']:
             values['version'] = values['version'].replace('.', '')
 
-        from wp_toolkit import wpfastcgi_cache
-
-        ok, msg = wpfastcgi_cache().set_website_conf(values['version'], values['sitename'], values['act'],
-                                                     immediate=True)
+        try:
+            from wp_toolkit import wpfastcgi_cache
+            ok, msg = wpfastcgi_cache().set_website_conf(values['version'], values['sitename'], values['act'],
+                                                         immediate=True)
+        except Exception as ex:
+            public.print_log('set fastcgi cache failed (site: {}): {}'.format(values['sitename'], ex))
+            return public.fail_v2(public.lang('Failed to configure FastCGI cache: {}', str(ex)))
 
         if not ok:
             return public.fail_v2(msg)
@@ -1032,7 +1095,7 @@ class one_key_wp:
                 os.rename(conf_path,tmp_conf)
 
                 os.makedirs(conf_path, 0o755, True)
-                public.ExecShell(f'chown -R www:www {conf_path}')
+                shutil.chown(conf_path, 'www', 'www')
 
                 shutil.rmtree(tmp_conf)
             return True
@@ -1078,7 +1141,47 @@ class one_key_wp:
             public.print_log("error info: {}".format(ex))
             return public.return_message(-1, 0, str(ex))
 
-        ok, msg = wpmgr(args.s_id).update_version(args.version)
+        wp_mgr = wpmgr(args.s_id)
+        update_language = None
+
+        # 优先使用已有更新缓存；仅当目标版本不存在时才强制刷新
+        try:
+            check_res = json.loads(wp_mgr.run_wp_with_cli(r'''
+require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+
+$version = $_aap_extra_data['version'];
+$locale = get_locale();
+$update = find_core_update($version, $locale);
+$refreshed = false;
+
+if (!$update) {
+    delete_site_transient('update_core');
+    wp_version_check(array(), true);
+    $update = find_core_update($version, $locale);
+    $refreshed = true;
+}
+
+_aap_success(array(
+    'found' => !empty($update),
+    'refreshed' => $refreshed,
+    'locale' => $locale,
+));
+''', {'version': args.version}).strip())
+            if check_res.get('success'):
+                check_data = check_res.get('res') or {}
+                update_language = check_data.get('locale') or None
+                if not check_data.get('found'):
+                    public.print_log('wordpress update version not found (site: {}, version: {}, locale: {}, refreshed: {})'.format(
+                        args.s_id, args.version, update_language, check_data.get('refreshed')))
+                    return public.fail_v2(public.lang(
+                        'WordPress version {} is not available in the update list. Please try again later.', args.version))
+            else:
+                public.print_log('check wordpress update version failed (site: {}): {}'.format(
+                    args.s_id, check_res.get('res', 'unknown error')))
+        except Exception as ex:
+            public.print_log('check wordpress update version failed (site: {}): {}'.format(args.s_id, ex))
+
+        ok, msg = wp_mgr.update_version(args.version, language=update_language)
 
         if not ok:
             return public.fail_v2(msg)
@@ -1596,7 +1699,7 @@ class one_key_wp:
         wp_latest_version = wpmgr_obj.get_latest_version(available=True).get('version', '')
         can_upgrade = wp_latest_version > wp_local_version
 
-        wp_toolkit_config_data = wpmgr_obj.get_wp_toolkit_config_data()
+        wp_toolkit_config_data = _read_only_wp_toolkit_config(wpmgr_obj)
         if not wp_toolkit_config_data.get('status', True):
             return public.fail_v2(public.lang('Failed to obtain the configuration information of WP Toolkit'))
 

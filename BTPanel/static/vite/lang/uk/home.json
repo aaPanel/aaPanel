@@ -3,7 +3,7 @@
     "Header": {
       "Account": {
         "bindAccount": "Bind account",
-        "promoTitle": "Anniversary Sale",
+        "promoTitle": "Пропозиція з обмеженим терміном дії",
         "promoCopy": "Pro features are 25% off for a limited time.",
         "promoBadge": "25% OFF",
         "boundServers": "Bound servers",
@@ -117,6 +117,37 @@
     "serverRestartedAt": "Ваш сервер перезапущено в {time}.",
     "iKnow": "Я знаю",
     "memoEmpty": "Поточний вміст порожній, натисніть, щоб редагувати",
+    "StateDisk": {
+      "spaceUsageLabel": "Використання дискового простору: {value}",
+      "spaceWarning": "Використання дискового простору завелике",
+      "usage": "Використання",
+      "diskUsage": "Використання диска",
+      "basicInfo": "Базова інформація",
+      "inodeInfo": "Інформація про inode",
+      "inodeUsage": "Використання inode",
+      "status": "Стан системи",
+      "usageHint": "Натисніть на категорію, щоб переглянути її основний каталог і доступні дії.",
+      "statsSchedule": "Статистика оновлюється щодня о 2:00; повторне ввімкнення не запускає її одразу",
+      "statistics": "Статистика",
+      "statsScope": "Керувати статистикою за категоріями для всіх дисків",
+      "statsPaused": "Статистику призупинено для всіх дисків; наявні результати збережено",
+      "statsPending": "Першу статистику буде готово о 2:00",
+      "updatedAt": "Оновлено: {time}",
+      "projectFiles": "Файли проєктів/сайтів",
+      "databases": "Бази даних",
+      "backups": "Резервні копії",
+      "systemLogs": "Система та журнали",
+      "otherFiles": "Інші файли",
+      "statusNormal": "Норма",
+      "statusWarning": "Попередження",
+      "statusPending": "Очікування",
+      "usageAlarm": "Оповіщення про ємність",
+      "alarmThreshold": "Сповіщати при {threshold}",
+      "inodeUsedPercent": "Використано {value}",
+      "inodeHealthy": "Ємність inode в нормі.",
+      "inodeUsageLabel": "Використання inode: {value}",
+      "analysisFailed": "Не вдалося відкрити аналіз диска. Спробуйте пізніше."
+    },
     "SetupTabs": {
       "softwareInstall": "Встановлення програмного забезпечення",
       "projectCreate": "Створення проекту",
@@ -370,7 +401,15 @@
             "title": "Конструктор сайтів на базі ШІ",
             "description": "Створіть приголомшливий вебсайт за лічені секунди за допомогою ШІ.",
             "action": "Почніть створювати"
-          }
+          },
+					"go": {
+						"description": "Розгортайте застосунок Go та керуйте ним.",
+						"title": "Створити проєкт Go"
+					},
+					"python": {
+						"description": "Розгортайте застосунок Python та керуйте ним.",
+						"title": "Створити проєкт Python"
+					}
         }
       },
       "importProject": {
@@ -491,7 +530,10 @@
           "reading": "Зчитування файлів проєкту та залежностей...",
           "checking": "Перевірка конфігурації та резервних копій бази даних...",
           "detecting": "Визначення типу проєкту та середовища виконання...",
-          "complete": "Аналіз завершено. Підготовка до перегляду..."
+          "complete": "Аналіз завершено. Підготовка до перегляду...",
+          "failedTitle": "Помилка аналізу проєкту",
+          "failedDescription": "Не вдалося завершити аналіз. Поверніться до налаштувань і повторіть спробу.",
+          "queryFailed": "Не вдалося отримати перебіг аналізу. Автоматично виконується повторна спроба..."
         },
         "review": {
           "title": "Перегляньте налаштування проєкту",
@@ -502,7 +544,7 @@
           "domain": "Доменне ім'я",
           "applySsl": "Подати заявку на SSL-сертифікат",
           "domainRequiredHint": "Обов'язково для PHP-сайтів і статичних сайтів.",
-          "domainOptionalHint": "Необов'язково. Залиште порожнім, якщо доступ до застосунку здійснюватиметься за IP-адресою та портом.",
+          "domainOptionalHint": "Залиште поле порожнім для доступу до застосунку через IP і порт.",
           "projectName": "Назва проекту",
           "phpVersion": "Версія PHP",
           "nodeVersion": "Версія Node.js",
@@ -516,8 +558,14 @@
           "types": {
             "php": "Веб-сайт на PHP",
             "node": "Проект Node.js",
-            "static": "Статичний сайт"
-          }
+            "static": "Статичний сайт",
+            "go": "Проєкт Go",
+            "python": "Проєкт Python"
+          },
+          "environmentValues": "Змінні",
+          "environmentValuesHint": "Введіть по одній змінній у форматі KEY=value на рядок.",
+          "environmentFile": "Файл змінних оточення",
+          "pythonInterpreterHint": "Виберіть оточення або введіть абсолютний шлях до інтерпретатора. Власне оточення pyenv панелі використовувати не можна."
         },
         "database": {
           "title": "Імпорт бази даних",
@@ -610,7 +658,12 @@
           "databaseFileRequired": "Будь ласка, виберіть резервну копію бази даних",
           "databaseCredentialsRequired": "Необхідно вказати назву бази даних, ім'я користувача та пароль",
           "databaseFormat": "Виберіть файл резервної копії у форматі SQL, SQL.GZ або GZ",
-          "databaseNameExists": "База даних із такою назвою вже існує. Змініть назву бази даних."
+          "databaseNameExists": "База даних із такою назвою вже існує. Змініть назву бази даних.",
+          "goProjectNameInvalid": "Використовуйте лише літери, цифри та символи підкреслення.",
+          "goDomainPortInvalid": "Домени проєктів Go не можуть використовувати порт 443.",
+          "pythonProjectNameInvalid": "Назва проєкту не повинна містити такі символи: \\ / : * < > | \" ' # & $ ^ ) (",
+          "pythonInterpreterInvalid": "Введіть абсолютний шлях до інтерпретатора Python поза оточенням pyenv панелі.",
+          "pythonEntryRequired": "Введіть шлях до вхідного файлу застосунку."
         }
       },
       "form": {
@@ -633,7 +686,27 @@
           "title": "Запустити проект Node.js",
           "description": "Налаштуйте деталі вашого проєкту та виберіть потрібне середовище виконання Node.js.",
           "submit": "Запустити проект Node.js"
-        }
+        },
+				"go": {
+					"description": "Налаштуйте та запустіть застосунок Go.",
+					"submit": "Створити проєкт Go",
+					"title": "Створити проєкт Go"
+				},
+				"python": {
+					"appNameInvalid": "Введіть дійсну назву застосунку, наприклад app або application.",
+					"asgiHint": "Режим ASGI потребує gunicorn і uvicorn-worker у вибраному середовищі.",
+					"description": "Налаштуйте середовище Python і параметри запуску застосунку.",
+					"entryInvalid": "Введіть відносний шлях точки входу Python, наприклад app.py або myproject/wsgi.py.",
+					"entryPlaceholder": "app.py або myproject/wsgi.py",
+					"nameInvalid": "Використовуйте від 1 до 64 літер, цифр, дефісів або підкреслень, починаючи з літери чи цифри.",
+					"pathInvalid": "Введіть абсолютний шлях до проєкту, що починається з /.",
+					"requirementsInvalid": "Виберіть файл залежностей із розширенням .txt або .in.",
+					"requirementsPlaceholder": "Вибрати requirements.txt",
+					"resetCommand": "Скинути до типового значення",
+					"submit": "Створити проєкт Python",
+					"title": "Створити проєкт Python",
+					"userInvalid": "Введіть дійсне ім'я системного користувача."
+				}
       },
       "fields": {
         "domainName": "Доменне ім'я",
@@ -667,7 +740,10 @@
         "targetHostPlaceholder": "Цільова IP-адреса або домен (наприклад, 127.0.0.1)",
         "httpHostHeader": "HTTP-заголовок хоста",
         "proxyCache": "Кешування проксі",
-        "enableProxyCaching": "Увімкнути кешування проксі"
+        "enableProxyCaching": "Увімкнути кешування проксі",
+				"directory": "Шлях до сайту",
+				"projectRemark": "Примітка до проєкту",
+				"repositoryHelp": "Як його отримати?"
       },
       "validation": {
         "domainRequired": "Домен не може бути пустим",
@@ -687,7 +763,9 @@
         "portInvalid": "Будь ласка, введіть дійсний порт",
         "portFrameworkMismatch": "Порт не відповідає вибраному фреймворку",
         "protocolRequired": "Будь ласка, оберіть протокол",
-        "targetHostRequired": "Цільовий хост не може бути пустим"
+        "targetHostRequired": "Цільовий хост не може бути пустим",
+				"databaseUserMaxLength": "Обліковий запис не може перевищувати 16 символів",
+				"directoryRequired": "Будь ласка, виберіть шлях до сайту"
       },
       "progress": {
         "processing": "Обробка",
@@ -701,8 +779,11 @@
           "wordpress": "WordPress",
           "php": "PHP",
           "nodeFramework": "Node.js",
-          "proxy": "Зворотний проксі-сервер"
-        }
+          "proxy": "Зворотний проксі-сервер",
+          "go": "Go"
+        },
+				"minimizedDescription": "Розгортання виконується. Натисніть, щоб відновити вікно.",
+				"minimizedTitle": "Розгортання сайту"
       },
       "success": {
         "title": "Успіх! Ваш вебсайт офіційно опубліковано.",
@@ -755,9 +836,30 @@
           "wordpressButton": "Інструментарій WP",
           "phpButton": "Сайт - PHP-проєкт",
           "proxyButton": "Веб-сайт — Проект «Proxy»",
-          "nodeButton": "Сайт — Проект Node.js"
-        }
-      }
+          "nodeButton": "Сайт — Проект Node.js",
+					"goButton": "Сайт - проєкт Go",
+					"goPrefix": "Порада: розширену конфігурацію та налаштування проєкту можна знайти в ",
+					"goSuffix": ".",
+					"pythonButton": "Сайт - проєкт Python",
+					"pythonPrefix": "Порада: розширену конфігурацію та налаштування проєкту можна знайти в ",
+					"pythonSuffix": "."
+        },
+				"goDomains": "Домени",
+				"goExecutable": "Виконуваний файл",
+				"goManage": "Керувати проєктом Go",
+				"goPort": "Порт",
+				"goProjectName": "Назва проєкту",
+				"goRunUser": "Користувач запуску"
+      },
+			"environmentFile": {
+				"hint": "Використовуйте пари KEY=value, по одній у рядку. Файл читається у вашому браузері.",
+				"readError": "Не вдалося прочитати цей файл. Виберіть його знову.",
+				"title": "Вибрати файл середовища"
+			},
+			"site_go_add_validation_environment_invalid": "Змінні середовища мають використовувати формат KEY=VALUE, по одній у рядку",
+			"site_go_add_validation_port_invalid": "Введіть дійсний порт проєкту",
+			"site_python_form_variable_file": "Завантажити з файлу",
+			"site_python_form_variable_text": "Вказати змінні"
     }
   }
 }

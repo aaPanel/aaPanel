@@ -819,7 +819,7 @@
 		"Create": "Створити",
 		"ModifyTime": "Час модифікації",
 		"PermissionOwner": "Дозволи/Власник",
-		"RootDir": "Root dir",
+		"RootDir": "Кореневий каталог",
 		"PathPlaceholder": "Будь ласка, введіть шлях"
 	}
 }

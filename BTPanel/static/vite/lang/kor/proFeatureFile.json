@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "FTP 스토리지"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "{storage}에서 직접 폴더 만들기 및 조직",
+				"benefitTransfer": "중간 다운로드 없이 파일과 폴더를 이동",
+				"demo": "{storage} 전송 시위",
+				"description": "현지 및 원격 폴더를 측면으로 탐색하고, 각 방향으로 항목을 전송하고, aaPanel을 떠나지 않고 {storage}을 관리합니다.",
+				"fileName": "파일 이름",
+				"highlight": "지역 및 {storage}",
+				"localFiles": "로컬 파일",
+				"operation": "작업",
+				"redeem": "쿠폰 사용 및 활성화",
+				"selectLocal": "모든 지역 파일을 선택합니다.",
+				"selectRemote": "모든 원격 파일 선택",
+				"sendToLocal": "현지로 보내기",
+				"title": "파일 사이의 이동",
+				"voucher": "Pro 쿠폰이 있나요?",
+				"sendToStorage": "{storage}에 보내기"
+			},
+			"protectionFeature": {
+				"benefitChanges": "변경이 적용되기 전에 악성 또는 허가되지 않은 파일 수정을 차단합니다.",
+				"benefitRecords": "한 곳에서 차단된 행동, 경고 및 보호 활동을 검토합니다.",
+				"benefitWhitelist": "신뢰할 수있는 프로세스와 사용자를 사용자 정의를 통해 허용합니다.",
+				"demo": "파일 타퍼 보호 시험",
+				"demoLabels": {
+					"active": "보호 활성",
+					"alerts": "활성 경고",
+					"blockedChanges": "차단된 변화",
+					"changePermissions": "허가 변경",
+					"changeType": "변화의 종류",
+					"changesBlocked": "변화가 차단되었습니다",
+					"count": "개수",
+					"createDirectory": "디렉토리 만들기",
+					"createFile": "파일 만들기",
+					"days": "431 일",
+					"daysProtected": "보호된 날",
+					"deleteBlocked": "삭제 블록",
+					"deleteDirectory": "디렉토리 삭제",
+					"modifyFile": "파일 변경",
+					"monitored": "파일 및 디렉토리 변경 사항이 모니터링됩니다.",
+					"noAlerts": "활성 경고가 없음",
+					"normal": "모든 시스템 정상",
+					"productTitle": "Enterprise 파일 변조 방지",
+					"protectedDirectory": "보호된 디렉토리",
+					"protectedFor": "보호를 위해서",
+					"realTime": "실제 시간에",
+					"renameFile": "이름 파일",
+					"rulesEnforced": "규칙이 적용",
+					"sinceEnabled": "보호가 허용되었기 때문에",
+					"today": "오늘 12",
+					"viewTypes": "모든 종류 보기",
+					"writeBlocked": "블록을 쓴다",
+					"writeFile": "파일 작성"
+				},
+				"description": "커널 수준의 변조 방지, 실시간 변경 차단, 허용 목록 규칙 및 상세 보안 기록으로 중요한 파일과 디렉터리를 보호하세요.",
+				"highlight": "불법 파일 변경",
+				"redeem": "쿠폰 사용 및 활성화",
+				"title": "방지",
+				"titleSuffix": "",
+				"voucher": "Pro 쿠폰이 있나요?"
+			}
+		}
+	}
+}

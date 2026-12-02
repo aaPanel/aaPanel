@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "Armazenamento FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Criar e organizar folhas diretamente em {storage}",
+				"benefitTransfer": "Move arquivos e pastas sem downloads intermediários",
+				"demo": "{storage} Demonstração de transferência",
+				"description": "Navegue as folhas locais e remotas lado a lado, transfere itens em qualquer direção, e gerencie {storage} sem deixar aaPanel.",
+				"fileName": "Nome do arquivo",
+				"highlight": "local e {storage}",
+				"localFiles": "Arquivos locais",
+				"operation": "Operação",
+				"redeem": "Resgatar e ativar",
+				"selectLocal": "Selecione todos os arquivos locais",
+				"selectRemote": "Selecione todos os arquivos remotos",
+				"sendToLocal": "Enviar para local",
+				"title": "Move arquivos entre",
+				"voucher": "Tem um cupom Pro?",
+				"sendToStorage": "Enviar para {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Bloquear alterações de arquivo maliciosas ou não autorizadas antes que as mudanças sejam aplicadas.",
+				"benefitRecords": "Revise ações bloqueadas, alertas e atividades de proteção de um lugar.",
+				"benefitWhitelist": "Permitir processos confiáveis e usuários através de regras personalizáveis.",
+				"demo": "Demonstração de proteção do tampão de arquivo",
+				"demoLabels": {
+					"active": "Proteção ativa",
+					"alerts": "Alerta ativa",
+					"blockedChanges": "Mudanças bloqueadas",
+					"changePermissions": "Mudança de permissões",
+					"changeType": "Tipo de mudança",
+					"changesBlocked": "Mudanças bloqueadas",
+					"count": "Contagem",
+					"createDirectory": "Crie diretório",
+					"createFile": "Criação de arquivos",
+					"days": "431 dias",
+					"daysProtected": "Dia protegido",
+					"deleteBlocked": "Eliminar bloqueado",
+					"deleteDirectory": "Remover o diretório",
+					"modifyFile": "Modificar arquivo",
+					"monitored": "As mudanças de arquivo e diretório estão sendo monitoradas",
+					"noAlerts": "Não há alertas ativas",
+					"normal": "Todos os sistemas são normais",
+					"productTitle": "Certificação de Tamper para Enterprise",
+					"protectedDirectory": "Diretório protegido",
+					"protectedFor": "Proteção para",
+					"realTime": "em tempo real.",
+					"renameFile": "Renome de arquivo",
+					"rulesEnforced": "Regras aplicadas",
+					"sinceEnabled": "Desde que a proteção foi permitida",
+					"today": "12 Hoje",
+					"viewTypes": "Veja todos os tipos",
+					"writeBlocked": "Escrever bloqueado",
+					"writeFile": "Escrever arquivo"
+				},
+				"description": "Proteja arquivos e diretórios críticos com proteção contra adulteração no nível do kernel, bloqueio de alterações em tempo real, listas de permissões e registros de segurança detalhados.",
+				"highlight": "modificações de arquivo não autorizadas",
+				"redeem": "Resgatar e ativar",
+				"title": "Prevenção",
+				"titleSuffix": "",
+				"voucher": "Tem um cupom Pro?"
+			}
+		}
+	}
+}

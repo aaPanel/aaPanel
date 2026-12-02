@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "通過持續的賬戶級防護，保護伺服器關鍵進程免受常見入侵行為的影響。",
+					"feature1": "防止程序掛馬",
+					"feature2": "阻止挖礦惡意軟體",
+					"feature3": "防止提權攻擊",
+					"title": "防入侵保護"
+				},
+				"tabs": {
+					"index_5": "概述",
+					"index_6": "進程白名單",
+					"index_7": "操作日志"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "立即安裝",
+					"description": "全天候監測惡意掃描，及時識別并阻斷威脅伺服器的異常流量。",
+					"feature1": "全天識別惡意掃描伺服器的異常 IP",
+					"feature2": "快速定位異常流量并支持封鎖處置",
+					"feature3": "實時監控掃描活動",
+					"title": "掃描感知-功能介紹"
+				},
+				"tabs": {
+					"blocked": "封鎖記錄",
+					"operationLog": "操作日志",
+					"overview": "概覽",
+					"realtimeLog": "實時日志"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "SSH系統帳號管理-功能介紹",
+					"feature_log_commands": "監控并記錄使用者命令",
+					"feature_manage_accounts": "管理系統帳號及訪問權限",
+					"feature_restrict_commands": "限制高風險命令",
+					"install_plugin": "安裝外掛",
+					"overview": "概覽",
+					"professional_desc": "SSH系統帳號管理通常涉及到在伺服器上創建、刪除和管理SSH使用者賬戶的過程。這些賬戶可以用于通過SSH（安全殼層）協議遠程訪問伺服器。這種管理工作通常由系統管理員進行，以確保只有授權的使用者可以訪問伺服器。"
+				},
+				"logs": {
+					"featureDescription": "查看 SSH 登入活動和訪問記錄，識別可疑登入，掌握伺服器訪問情況。",
+					"feature_detect_failures": "檢測登入失敗嘗試",
+					"feature_monitor_activity": "監控 SSH 登入活動",
+					"feature_track_logins": "追蹤登入 IP 和時間戳",
+					"free_1": "SSH登入日志"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "通過系統安全控制保護關鍵檔案和進程，防止惡意篡改。",
+					"feature1": "防止系統被植入木馬",
+					"feature2": "加固系統安全設定",
+					"feature3": "檢測并阻止異常進程",
+					"title": "系統加固防護功能"
+				},
+				"tabs": {
+					"index_10": "操作日志",
+					"index_8": "防護設定",
+					"index_9": "封鎖IP"
+				}
+			}
+		}
+	}
+}

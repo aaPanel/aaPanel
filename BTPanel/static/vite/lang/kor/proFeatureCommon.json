@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "확인"
+			},
+			"field": {
+				"document_root": "문서 루트",
+				"operate": "작업",
+				"username": "사용자 이름"
+			},
+			"proFeature": {
+				"upgrade": "Pro로 업그레이드"
+			}
+		}
+	}
+}

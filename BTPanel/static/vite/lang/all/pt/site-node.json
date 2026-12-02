@@ -81,5 +81,16 @@
 	"079692346c78feef82d8a9bf935440ae": "Fechar o projeto do nó [{0}], continuar a operação?",
 	"c7dea2e82a3d73a2ec514438b7f8a879": "Desativar o mapeamento!, Você quer continuar?",
 	"1e0987441b69ab74d07cb865b2828245": "Ativar mapeamento!, Você quer continuar?",
-	"63d7b382680de0dacf15b200233990b1": "O formato do nome do domínio ligado está incorreto"
+	"63d7b382680de0dacf15b200233990b1": "O formato do nome do domínio ligado está incorreto",
+	"a0d4cc0f54602c3f247c72f15a7d2dbf": "Dicas",
+	"1ca1c9240421c61d67c7c5d1f50db29b": "Nome da aplicação PM2",
+	"163f5c58d139e1ba3df7fdb46c4fb76c": "Identificado a partir do processo PM2 em execução",
+	"cd09be67eb9f5f485217b6772022a644": "Modo de execução",
+	"c934d13bae6e02e5f33e2ea0cf77d914": "Cluster · {0} instâncias",
+	"36c81967df3424f919e89b09ed34c90d": "Fork",
+	"c209265965f3eb2808bd698a6b405376": "Configuração atual de execução do PM2",
+	"3edec46a6567c71e7137bcd7500980eb": "Importação por varredura PM2",
+	"1dfb147ec1db6461c2a23f6c32e38eb6": "Projeto PM2 que não usa Node",
+	"33ba5035d23315c68e0ccac23a217839": "Projeto PM2 parado",
+	"a507d6140a64f360a17a1353d39476d2": "Projeto PM2 já importado"
 }

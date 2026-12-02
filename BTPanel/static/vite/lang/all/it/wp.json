@@ -181,5 +181,13 @@
 	"fb7cae02ad45dcc46a1aaf8a51a486cb": "Inserisci il token di sicurezza",
 	"ddcce3a3e9ec15f294c37945e1043081": "Versione del plugin",
 	"f52e50f86515ab9ff75a5950025692d1": "Versione mysql",
-	"9fb489819b05e67c57f2cdff61b7a6f0": "Questo rimuoverà il tuo sito Web dalla dashboard, sei sicuro di voler farlo?"
+	"9fb489819b05e67c57f2cdff61b7a6f0": "Questo rimuoverà il tuo sito Web dalla dashboard, sei sicuro di voler farlo?",
+	"2b456e8e4127051e591e630c17843128": "Punta prima il record A di questo dominio all'indirizzo IP del server",
+	"ab64e3d5feb645333b320d80a84c8255": "Versione PHP",
+	"1e9ca04c43dd5d901f2eec3a0075dc02": "Conferma Elimina",
+	"eae639a70006feff484a39363c977e24": "Dominio",
+	"a1471e2d408da3fae6a4d3368aa6f652": "Percorso del sito web",
+	"b78a3223503896721cca1303f776159b": "Titolo",
+	"1b9abf135ccb7ed2f2cd9c155137c351": "Sfoglia",
+	"f787618e514c038851726224d7e4421e": "Nessun file selezionato"
 }

@@ -109,7 +109,7 @@
 	"1356c9368d41e4236735d91204a6b25c": "1 、 Bewerben Sie sich für den Name der Root -Domain (z.",
 	"6416ea63c2c8dd36c2048eb66861b3a0": "2 、 Bewerben Sie sich für den aktuellen Host als www.aapanel.com. Der vorherige Domänenname der vorherigen Ebene (z. B. Aapanel.com) wird begabt",
 	"27cf9f11cf56cd5387d66242e41880ab": "3 、 Bewerben Sie andere Sekundärdomainnamen (z.",
-	"70c648d410078a2b8ffefb2ad66e18fa": "Bitte geben Sie den folgenden Domänennamen [{A}] an '{B}' die Parsen -Parameter wie folgt:",
+	"70c648d410078a2b8ffefb2ad66e18fa": "Bitte geben Sie den folgenden Domänennamen [{a}] an '{b}' die Parsen -Parameter wie folgt:",
 	"d25c937a851bab43c012aab41a8d328c": "Das Überprüfungsergebnis wird durch [diesen Server] verifiziert und die tatsächliche Überprüfung wird durch [CA -Server] überprüft. Bitte warten Sie geduldig",
 	"aa8efa2f89595f487deb3111699c2644": "Bitte stellen Sie sicher, dass alle Elemente in der obigen Liste erfolgreich überprüft werden, und klicken",
 	"b0f1cbc98014840f885a69929051e2e8": "Wenn die Authentifizierung lange fehlschlägt, ändern Sie sie bitte in [DNS -Authentifizierung] über [Authentifizierungsmethode ändern].",

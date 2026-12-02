@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "确定"
+			},
+			"field": {
+				"document_root": "根目录",
+				"operate": "操作",
+				"username": "用户名"
+			},
+			"proFeature": {
+				"upgrade": "升级到专业版"
+			}
+		}
+	}
+}

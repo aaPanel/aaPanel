@@ -12,6 +12,7 @@ from base64 import b64encode
 import sys
 import os
 import public
+from public.safe_shell import quote_arg, join_args, literal_file_operand
 import time
 import json
 import pwd
@@ -3065,9 +3066,6 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
     def Zip(self, get):
         if not hasattr(get, 'dfile') or not get.dfile.strip():
             return public.return_message(-1, 0, public.lang("The target compressed file cannot be empty!"))
-        dir_name = os.path.dirname(get.dfile)
-        if dir_name and not os.path.exists(dir_name):
-            os.makedirs(dir_name, exist_ok=True)
 
         if not 'z_type' in get:
             get.z_type = 'rar'
@@ -3078,13 +3076,18 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
 
         import panel_task_v2 as panelTask
         task_obj = panelTask.bt_task()
+        dfile, err = task_obj._zip_target(get.path, get.dfile)
+        if err:
+            return public.return_message(-1, 0, err)
+        get.dfile = dfile
+        dir_name = os.path.dirname(get.dfile)
+        if dir_name and not os.path.exists(dir_name):
+            os.makedirs(dir_name, exist_ok=True)
         max_size = 1024 * 1024 * 100
         max_num = 10000
         total_size = 0
         total_num = 0
         status = True
-        if not os.path.exists(os.path.dirname(get.dfile)):
-            os.makedirs(os.path.dirname(get.dfile))
         for file_name in get.sfile.split(','):
             path = os.path.join(get.path, file_name)
             status, total_size, total_num = self.is_max_size(path, max_size, max_num, total_size, total_num)
@@ -3107,9 +3110,14 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
 
         import panel_task_v2 as panelTask
         task_obj = panelTask.bt_task()
+        dfile, err = task_obj._zip_target(get.path, get.dfile)
+        if err:
+            return public.return_message(-1, 0, err)
+        get.dfile = dfile
         status = True
-        if not os.path.exists(os.path.dirname(get.dfile)):
-            os.makedirs(os.path.dirname(get.dfile))
+        dir_name = os.path.dirname(get.dfile)
+        if dir_name and not os.path.exists(dir_name):
+            os.makedirs(dir_name, exist_ok=True)
         for file_name in get.sfile.split(','):
             path = os.path.join(get.path, file_name)
             status, total_size, total_num = self.is_max_size(path, 1024 * 1024 * 500, 20000, 0, 0)
@@ -3184,6 +3192,7 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
             ws_get._ws.send(return_)
         return True
     def merge_split_file(self, get):
+        """Merge the prefix in get.json_file_path using existing ordering; return the API response."""
         import subprocess, os, json, public
 
         # 获取JSON文件路径并尝试读取
@@ -3195,6 +3204,7 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
             with open(json_file_path, 'r') as json_file:
                 json_content = json.load(json_file)
             split_file_path = json_content.get("split_file_path", "")
+            quote_arg(split_file_path)  # Validate type/NUL before string operations.
         except Exception as e:
             return public.return_message(-1, 0, public.lang("Failed to read the JSON file: {}",str(e)))
 
@@ -3207,11 +3217,13 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
             merged_file_path = split_file_path.replace("_split_", ".zip")
         else:
             merged_file_path = split_file_path.rstrip('0123456789')
-            if merged_file_path[-1] == '.':
+            if merged_file_path.endswith('.'):
                 merged_file_path = merged_file_path[:-1]
 
         # 执行合并命令
-        merge_cmd = "cat {}* > {}".format(split_file_path, merged_file_path)
+        # Only the code-owned suffix is a glob; JSON data remains literal.
+        merge_cmd = "cat -- {}* > {}".format(
+            quote_arg(literal_file_operand(split_file_path)), quote_arg(merged_file_path))
         try:
             result = subprocess.run(merge_cmd, shell=True, check=False, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if result.returncode == 0:
@@ -3295,6 +3307,7 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
 
     # 设置文件权限和所有者
     def SetFileAccess(self, get, all='-R'):
+        """Set permissions/owner from get; all controls recursion; return the existing API response."""
         if sys.version_info[0] == 2:
             get.filename = get.filename.encode('utf-8')
         if 'all' in get:
@@ -3305,20 +3318,20 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
                 return public.return_message(-1, 0, public.lang("Never trouble troubles till troubles trouble you!"))
             if not os.path.exists(get.filename):
                 return public.return_message(-1, 0, public.lang("Configuration file not exist"))
-            public.ExecShell('chmod ' + all + ' ' + get.access + " '" + get.filename + "'")
-            public.ExecShell('chown ' + all + ' ' + get.user + ':' +
-                             get.user + " '" + get.filename + "'")
+            public.ExecShell(join_args(['chmod'] + (['-R'] if all else []) + ['--', get.access, literal_file_operand(get.filename)]))
+            public.ExecShell(join_args(['chown'] + (['-R'] if all else []) + ['--', get.user + ':' + get.user, literal_file_operand(get.filename)]))
             public.WriteLog('File manager', "Set [{}]'s permission to [{}] and authorized user to [{}]".format(get.filename, get.access, get.user))
             return public.return_message(0, 0, public.lang("Setup successfully!"))
         except:
             return public.return_message(-1, 0, public.lang("Failed to set"))
 
     def SetFileAccept(self, filename):
-        public.ExecShell('chown -R www:www ' + filename)
+        """Apply default site owner/mode to filename recursively; return None."""
+        public.ExecShell(join_args(['chown', '-R', '--', 'www:www', literal_file_operand(filename)]))
         if os.path.isfile(filename):
-            public.ExecShell('chmod -R 644 ' + filename)
+            public.ExecShell(join_args(['chmod', '-R', '--', '644', literal_file_operand(filename)]))
         else:
-            public.ExecShell('chmod -R 755 ' + filename)
+            public.ExecShell(join_args(['chmod', '-R', '--', '755', literal_file_operand(filename)]))
 
     # 取目录大小
     def GetDirSize(self, get):
@@ -3360,6 +3373,7 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
 
     # 批量操作
     def SetBatchData(self, get: public.dict_obj):
+        """Apply the existing batch action selected by get; return its API response."""
         if sys.version_info[0] == 2:
             get.path = get.path.encode('utf-8')
         if get.type == '1' or get.type == '2':
@@ -3378,9 +3392,8 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
                     if 'all' in get:
                         if get.all == 'False':
                             ret = ''
-                    public.ExecShell('chmod ' + ret + get.access + " '" + filename + "'")
-                    public.ExecShell('chown ' + ret + get.user +
-                                     ':' + get.user + " '" + filename + "'")
+                    public.ExecShell(join_args(['chmod'] + (['-R'] if ret else []) + ['--', get.access, literal_file_operand(filename)]))
+                    public.ExecShell(join_args(['chown'] + (['-R'] if ret else []) + ['--', get.user + ':' + get.user, literal_file_operand(filename)]))
                 except:
                     continue
             public.WriteLog('File manager', 'Batch setting permission successful!')
@@ -4045,12 +4058,12 @@ cd %s
         id = int(get.id)
         my_table = 'download_token'
         data = public.M(my_table).where('id=?', (id,)).find()
+        if not data:
+            return public.return_message(-1, 0, public.lang("The specified address does not exist!"))
         if isinstance(data["ps"], float):
             pass
         else:
             data["ps"] = data["ps"].strip().replace("ps:", "")
-        if not data:
-            return public.return_message(-1, 0, public.lang("The specified address does not exist!"))
         data['is_file'] = os.path.isfile(data['filename'])
         if self.__is_permanent(data["expire"]):
             data["expire"] = "permanent validity"

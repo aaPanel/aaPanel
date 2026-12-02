@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "通过持续的账户级防护，保护服务器关键进程免受常见入侵行为的影响。",
+					"feature1": "防止程序挂马",
+					"feature2": "阻止挖矿恶意软件",
+					"feature3": "防止提权攻击",
+					"title": "防入侵保护"
+				},
+				"tabs": {
+					"index_5": "概述",
+					"index_6": "进程白名单",
+					"index_7": "操作日志"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "立即安装",
+					"description": "全天候监测恶意扫描，及时识别并阻断威胁服务器的异常流量。",
+					"feature1": "全天识别恶意扫描服务器的异常 IP",
+					"feature2": "快速定位异常流量并支持封锁处置",
+					"feature3": "实时监控扫描活动",
+					"title": "扫描感知-功能介绍"
+				},
+				"tabs": {
+					"blocked": "封锁记录",
+					"operationLog": "操作日志",
+					"overview": "概览",
+					"realtimeLog": "实时日志"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "SSH系统账号管理-功能介绍",
+					"feature_log_commands": "监控并记录用户命令",
+					"feature_manage_accounts": "管理系统账号及访问权限",
+					"feature_restrict_commands": "限制高风险命令",
+					"install_plugin": "安装插件",
+					"overview": "概览",
+					"professional_desc": "SSH系统账号管理通常涉及到在服务器上创建、删除和管理SSH用户账户的过程。这些账户可以用于通过SSH（安全壳层）协议远程访问服务器。这种管理工作通常由系统管理员进行，以确保只有授权的用户可以访问服务器。"
+				},
+				"logs": {
+					"featureDescription": "查看 SSH 登录活动和访问记录，识别可疑登录，掌握服务器访问情况。",
+					"feature_detect_failures": "检测登录失败尝试",
+					"feature_monitor_activity": "监控 SSH 登录活动",
+					"feature_track_logins": "追踪登录 IP 和时间戳",
+					"free_1": "SSH登录日志"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "通过系统安全控制保护关键文件和进程，防止恶意篡改。",
+					"feature1": "防止系统被植入木马",
+					"feature2": "加固系统安全配置",
+					"feature3": "检测并阻止异常进程",
+					"title": "系统加固防护功能"
+				},
+				"tabs": {
+					"index_10": "操作日志",
+					"index_8": "防护配置",
+					"index_9": "封锁IP"
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "Đăng nhập người dùng ẩn danh",
+				"button": "Phân tích nhật ký FTP",
+				"custom": "tùy chỉnh",
+				"disable": "Vô hiệu hóa",
+				"feature": {
+					"accessPatterns": "Mô hình Access",
+					"allUsers": "Tất cả người dùng",
+					"anonymousLogin": "Đăng nhập Anonymous",
+					"benefitRecords": "Đánh giá ảnh hưởng đến người dùng FTP và nguồn IP trong mỗi bản ghi",
+					"benefitRisks": "Xác định lỗi lặp đi lặp lại, truy cập ẩn danh và tải lên kịch bản nguy hiểm",
+					"conditions": "điều kiện scan",
+					"demo": "FTP log security scan biểu hiện",
+					"description": "Scan truy cập nhật ký cho hành vi đăng nhập bất thường và tải lên rủi ro, sau đó xem xét người dùng bị ảnh hưởng và nguồn IP trong một kết quả rõ ràng.",
+					"failureWindow": "Lần lặp lại cửa sổ thất bại: 5 phút",
+					"findings": "{count} phát hiện",
+					"highlight": "FTP hoạt động",
+					"includedChecks": "Các kiểm tra an ninh bao gồm",
+					"logRange": "Lời bài hát: Range",
+					"loginEvents": "Login sự kiện",
+					"loginFailures": "Login thất bại",
+					"recommendedChecks": "Tất cả các kiểm tra được đề xuất",
+					"redeem": "Đổi phiếu và kích hoạt",
+					"repeatedFailures": "Lần lặp lại lỗi login",
+					"review": "Đánh giá",
+					"riskType": "Loại rủi ro",
+					"riskyUpload": "Rủi ro script upload",
+					"scanActivity": "Tải về FTP Activity",
+					"scanDescription": "Kiểm tra các sự kiện đăng nhập và tải lên gần đây cho rủi ro bảo mật.",
+					"scanning": "Tải về FTP Logs",
+					"scanningDescription": "Kiểm tra hành vi đăng nhập và các tệp được tải lên...",
+					"sourceIp": "Nguồn IP",
+					"title": "Đánh giá nghi ngờ",
+					"titleSuffix": "trong một quét",
+					"unusualLocation": "Vị trí login bất thường",
+					"unusualTime": "Thời gian login bất thường",
+					"uploadedScripts": "Script tải lên",
+					"user": "Người dùng",
+					"voucher": "Bạn có phiếu ưu đãi Pro không?"
+				},
+				"ftpUser": "Người dùng FTP",
+				"ignore": "Phớt lờ",
+				"rescan": "Giải cứu",
+				"scanNow": "Quét ngay bây giờ",
+				"sevenDays": "7 ngày",
+				"thirtyDays": "30 ngày",
+				"title": "Công cụ quét nhật ký FTP",
+				"whitelist": "Danh sách cho phép"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "Nhật ký hành động",
+					"allOperations": "Tất cả hoạt động",
+					"benefitChanges": "Trace upload và deletions by IP and time",
+					"benefitLogins": "Kiểm tra nguồn đăng nhập, trạng thái và thời gian phiên",
+					"delete": "xóa",
+					"demo": "FTP Log biểu diễn",
+					"description": "Kiểm tra lịch sử truy cập của mỗi tài khoản FTP, sau đó lọc qua IP để xem khi nào nó đã đăng nhập và các tệp mà nó thay đổi.",
+					"document": "Tài liệu",
+					"highlight": "thiết kế thay đổi",
+					"label": "FTP Đăng ký",
+					"loginIp": "Đăng nhập IP",
+					"loginTab": "Đăng nhập nhật ký",
+					"loginTime": "Thời gian đăng nhập",
+					"logoutTime": "Thời gian đăng xuất",
+					"operatingIp": "IP hoạt động",
+					"operation": "hoạt động",
+					"operationTime": "Thời gian hoạt động",
+					"redeem": "Đổi phiếu và kích hoạt",
+					"search": "Tìm kiếm IP / status / time",
+					"state": "Tình trạng",
+					"success": "Thành công",
+					"title": "Trace FTP truy cập và",
+					"upload": "Tải lên",
+					"voucher": "Bạn có phiếu ưu đãi Pro không?"
+				}
+			},
+			"table": {
+				"log": "Log"
+			}
+		}
+	}
+}

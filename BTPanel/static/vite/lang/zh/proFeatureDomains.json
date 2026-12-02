@@ -1,0 +1,27 @@
+{
+	"proFeatureDomains": {
+		"domains": {
+			"site": {
+				"logs": {
+					"ipArea": "显示IP归属地",
+					"ipLocationFeature": {
+						"amsterdam": "荷兰 阿姆斯特丹",
+						"benefitDetails": "保留 IP、时间、URL、状态和用户代理等所有原始日志详情。",
+						"benefitSources": "在同一日志视图中区分公网 IP 归属地、内网和本机请求。",
+						"california": "美国 加利福尼亚",
+						"demo": "IP 归属地显示演示",
+						"description": "在访问日志的 IP 地址旁显示国家和城市，一眼识别请求来源。",
+						"frankfurt": "德国 法兰克福",
+						"highlight": "归属地信息",
+						"intranet": "内网",
+						"singapore": "新加坡",
+						"title": "为访问日志添加",
+						"titleSuffix": "",
+						"tokyo": "日本 东京",
+						"benefitDatabaseUpdates": "定期自动更新 IP 归属地数据库，确保城市级结果及时更新并扩大覆盖范围。"
+					}
+				}
+			}
+		}
+	}
+}

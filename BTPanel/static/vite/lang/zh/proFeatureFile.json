@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "FTP存储"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "直接在 {storage} 中创建和整理目录",
+				"benefitTransfer": "直接传输文件和目录，无需中转下载",
+				"demo": "{storage}文件传输演示",
+				"description": "并排浏览本地和远程目录，双向传输文件，无需离开 aaPanel 即可管理 {storage}。",
+				"fileName": "文件名",
+				"highlight": "本地与 {storage}",
+				"localFiles": "本地文件",
+				"operation": "操作",
+				"redeem": "兑换并激活",
+				"selectLocal": "选择全部本地文件",
+				"selectRemote": "选择全部远程文件",
+				"sendToLocal": "发送到本地",
+				"title": "轻松传输文件，连接",
+				"voucher": "已有 Pro 抵扣券？",
+				"sendToStorage": "发送到 {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "阻止不必要的文件和目录更改",
+				"benefitRecords": "查看拦截、告警和活动记录",
+				"benefitWhitelist": "通过白名单规则允许可信访问",
+				"demo": "文件防篡改保护演示",
+				"demoLabels": {
+					"active": "防护已开启",
+					"alerts": "当前告警",
+					"blockedChanges": "已拦截的更改",
+					"changePermissions": "更改权限",
+					"changeType": "更改类型",
+					"changesBlocked": "已拦截更改",
+					"count": "次数",
+					"createDirectory": "创建目录",
+					"createFile": "创建文件",
+					"days": "431 天",
+					"daysProtected": "防护天数",
+					"deleteBlocked": "已拦截删除",
+					"deleteDirectory": "删除目录",
+					"modifyFile": "修改文件",
+					"monitored": "文件和目录更改正在接受",
+					"noAlerts": "暂无告警",
+					"normal": "系统运行正常",
+					"productTitle": "企业级防篡改",
+					"protectedDirectory": "受保护目录",
+					"protectedFor": "已保护",
+					"realTime": "实时监控。",
+					"renameFile": "重命名文件",
+					"rulesEnforced": "规则已生效",
+					"sinceEnabled": "自开启防护以来",
+					"today": "今日 12 次",
+					"viewTypes": "查看所有类型",
+					"writeBlocked": "已拦截写入",
+					"writeFile": "写入文件"
+				},
+				"description": "保护选定目录免受未经授权的更改，集中查看拦截操作、告警和防护活动。",
+				"highlight": "未经授权的更改",
+				"redeem": "兑换并激活",
+				"title": "防止",
+				"titleSuffix": "影响受保护文件",
+				"voucher": "已有 Pro 抵扣券？"
+			}
+		}
+	}
+}

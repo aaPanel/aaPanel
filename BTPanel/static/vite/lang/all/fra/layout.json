@@ -7,7 +7,7 @@
 	"e750368f539c3184e4a13ced694104a1": "Gestion locale",
 	"4994f6c09f0fb95b9ca435d55e850c82": "Manage à distance",
 	"f32a0ffae32f6071989cccde0e38aeb8": "WP Toolkit",
-	"c728a49363c9a93a43a7e7f232b5a54a": "FTP",
+	"c728a49363c9a93a43a7e7f232b5a54a": "Comptes FTP",
 	"1183704f4988470fb24c9fde6f1a12e5": "FTP Manager",
 	"ea2ef9b0d095bf991f4973633b485340": "Bases de données",
 	"62a004b95946bb97541afa471dcca73a": "Mysql",
@@ -99,5 +99,11 @@
 	"cc246bead7d06808781c69caf49f5a06": "Restauration de sauvegarde",
 	"10b5b21ed1ee90eca305b558caf7d03b": "Émigrer",
 	"e8982e81b5418d9dd450e093564c9340": "Paramètres de la page",
-	"193cfc9be3b995831c6af2fea6650e60": "Page"
+	"193cfc9be3b995831c6af2fea6650e60": "Page",
+	"803d35cde60e9cfb39e327332be69399": "Choix multiple · Jusqu'à {max} choix",
+	"ca8fdfbdb278126fb38fabb56e9b317d": "Sélectionnez au maximum {max} options. Décochez-en une d'abord.",
+	"a6c31b2d7f5d296a8102e8d84438b34e": "Saisissez votre réponse",
+	"5eef474793fcbab141688c0e5e86bbe2": "Précisions pour {option}",
+	"285b8425c33b62c3d2e3394c3fa9c981": "Facultatif · {max} caractères maximum",
+	"3cb267d3a3c163ba1d07099e7c4916df": "Ajoutez des précisions (facultatif)"
 }

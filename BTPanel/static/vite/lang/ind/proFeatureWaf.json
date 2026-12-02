@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "Melindungi situs web dari lalu lintas jahat, serangan CC, scan kerentanan, dan permintaan yang mencurigakan dengan keamanan web cerdas.",
+				"features": {
+					"cc": "Perlindungan Serangan CC",
+					"hacker": "Memblokir ancaman web umum",
+					"keyword": "Pemblokiran Keyword Based",
+					"nginx": "Hanya mendukung Nginx",
+					"scan": "Deteksi Scanning Berbahaya"
+				},
+				"install": "Instal sekarang",
+				"title": "Pendahuluan Fungsi WAF Nginx"
+			},
+			"tabs": {
+				"area": "Wilayah",
+				"block": "Blokade",
+				"custom": "Aturan Adat",
+				"flow": "Batas lalu lintas",
+				"map": "Peta Serangan",
+				"overview": "Penjelasan",
+				"report": "Laporan",
+				"rules": "Daftar Hitam/Putih",
+				"setting": "global",
+				"site": "Situs web"
+			}
+		}
+	}
+}

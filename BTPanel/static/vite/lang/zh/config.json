@@ -490,7 +490,10 @@
       "alarm_8": "正在设置告警状态，请稍候...",
       "alarm_9": "正在设置默认告警，请稍候...",
       "alarm_10": "正在测试中，请稍候...",
-      "alarm_11": "正在解绑中，请稍候..."
+      "alarm_11": "正在解绑中，请稍候...",
+      "global_34": "正在设置自动备份，请稍候...",
+      "global_35": "正在清除自动备份，请稍候...",
+      "global_36": "正在设置，请稍候..."
     },
     "Backup": {
       "index_1": "创建备份",
@@ -631,7 +634,7 @@
       "backgroundDescription": "将会显示在登录页面背景（建议图片大小: 1920px*1080px，推荐png格式，大小不建议超过2MB，过大可能会导致页面加载过慢!）",
       "uploadImage": "上传图片",
       "loginBackgroundOpacity": "登录背景透明度",
-      "logo": "Logo",
+      "logo": "标志",
       "logoDescription": "将会显示在左侧菜单栏顶部（建议图片大小:32px*32px，推荐使用SVG格式）",
       "uploadLogo": "上传Logo",
       "websiteIcon": "图标",

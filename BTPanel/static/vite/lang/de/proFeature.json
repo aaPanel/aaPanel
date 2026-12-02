@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "Einlösen und aktivieren",
+				"voucherNote": "Haben Sie einen Pro-Gutschein?"
+			},
+			"payGate": {
+				"upgrade": "Auf Pro upgraden"
+			}
+		}
+	}
+}

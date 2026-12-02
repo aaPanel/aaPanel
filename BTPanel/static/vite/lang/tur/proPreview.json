@@ -1,0 +1,16 @@
+{
+	"proPreview": {
+		"payGateAi": "Kendi API hesabınızı özelleştirilmiş modeller için bağlayın.",
+		"payGateSsl": "Bir etki alanı sağlayıcısını aaPanel'de DNS kayıtlarını yönetmek için bağlayın.",
+		"payGateBackup": "Bir görevde yerel veya sunucu yedekleme dosyalarından birden fazla web sitesi ithal etmek.",
+		"payGateClone": "Siteyi başka bir etki alanına veya dizinine klonlayın.",
+		"payGateDataCopy": "Site arasında temaları, eklentileri ve veritabanı tablolarını kopyalayın.",
+		"payGateMaintenance": "Bakım sayfasını ve kurtarma süresini özelleştirin.",
+		"multiUserTitle": "aaPanel Alt Hesap - Çoklu kullanıcılar",
+		"multiUserDescription": "Bu fonksiyon Pro Edition için 100 alt hesap sağlar. her alt hesap bağımsız olarak ona atanan kaynakları yönetebilir.",
+		"multiUserAccounts": "Kaynak kotası",
+		"multiUserResources": "Ayrı kullanıcı alanı",
+		"multiUserIsolation": "aaPanel kadar basit",
+		"dataCopyTitle": "Veri kopyalama"
+	}
+}

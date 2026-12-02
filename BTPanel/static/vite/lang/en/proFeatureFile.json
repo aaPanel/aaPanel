@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "FTP Storage"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Create and organize folders directly in {storage}",
+				"benefitTransfer": "Move files and folders without intermediate downloads",
+				"demo": "{storage} transfer demonstration",
+				"description": "Browse local and remote folders side by side, transfer items in either direction, and manage {storage} without leaving aaPanel.",
+				"fileName": "File name",
+				"highlight": "local and {storage}",
+				"localFiles": "Local files",
+				"operation": "Operation",
+				"redeem": "Redeem and activate",
+				"selectLocal": "Select all local files",
+				"selectRemote": "Select all remote files",
+				"sendToLocal": "Send to local",
+				"title": "Move files between",
+				"voucher": "Have a Pro voucher?",
+				"sendToStorage": "Send to {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Block malicious or unauthorized file modifications before changes are applied.",
+				"benefitRecords": "Review blocked actions, alerts, and protection activity from one place.",
+				"benefitWhitelist": "Allow trusted processes and users through customizable whitelist rules.",
+				"demo": "File tamper protection demonstration",
+				"demoLabels": {
+					"active": "Protection active",
+					"alerts": "Active alerts",
+					"blockedChanges": "Blocked changes",
+					"changePermissions": "Change permissions",
+					"changeType": "Type of change",
+					"changesBlocked": "Changes blocked",
+					"count": "Count",
+					"createDirectory": "Create directory",
+					"createFile": "Create file",
+					"days": "431 days",
+					"daysProtected": "Days protected",
+					"deleteBlocked": "Delete blocked",
+					"deleteDirectory": "Delete directory",
+					"modifyFile": "Modify file",
+					"monitored": "File and directory changes are being monitored ",
+					"noAlerts": "No active alerts",
+					"normal": "All systems normal",
+					"productTitle": "Tamper-proof for Enterprise",
+					"protectedDirectory": "Protected directory",
+					"protectedFor": "Protected for",
+					"realTime": "in real time.",
+					"renameFile": "Rename file",
+					"rulesEnforced": "Rules enforced",
+					"sinceEnabled": "Since protection was enabled",
+					"today": "12 today",
+					"viewTypes": "View all types",
+					"writeBlocked": "Write blocked",
+					"writeFile": "Write file"
+				},
+				"description": "Protect critical files and directories with kernel-level tamper prevention, real-time modification blocking, whitelist controls, and detailed security records.",
+				"highlight": "unauthorized file changes",
+				"redeem": "Redeem and activate",
+				"title": "Prevent",
+				"titleSuffix": "",
+				"voucher": "Have a Pro voucher?"
+			}
+		}
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "Web sitelerini kötü amaçlı trafik, CC saldırılarından, hassasiyet taramalarından ve şüpheli taleplerden akıllı web güvenliği ile koruyun.",
+				"features": {
+					"cc": "CC Saldırı Koruma",
+					"hacker": "Web tehditlerini engellemek",
+					"keyword": "Anahtar Kelime Temel Bloklama",
+					"nginx": "Yalnızca Nginx destekler",
+					"scan": "zararlı tarama tespiti"
+				},
+				"install": "Şimdi Yükle",
+				"title": "Nginx WAF fonksiyonu tanıtımı"
+			},
+			"tabs": {
+				"area": "Bölge",
+				"block": "Engelleme",
+				"custom": "Özel Kurallar",
+				"flow": "Trafik Limiti",
+				"map": "Saldırı Haritası",
+				"overview": "Genel Bakış",
+				"report": "Rapor",
+				"rules": "Kara/Beyaz Liste",
+				"setting": "Genel",
+				"site": "Web Sitesi"
+			}
+		}
+	}
+}

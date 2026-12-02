@@ -1,5 +1,6 @@
 # ===================================Flask HOOK========================#
 from BTPanel.app import *
+from public.client_ip import INVALID_PROXY_IP, apply_client_ip, get_proxy_client_ip
 
 # Flask请求勾子
 @app.before_request
@@ -7,10 +8,11 @@ def request_check():
     if request.method not in ['GET', 'POST']: return abort(404)
 
     # 获取客户端真实IP
-    x_real_ip = request.headers.get('X-Real-Ip')
+    x_real_ip = get_proxy_client_ip()
+    if x_real_ip is INVALID_PROXY_IP:
+        return abort(404)
     if x_real_ip:
-        request.remote_addr = x_real_ip
-        request.environ.setdefault('REMOTE_PORT', public.get_remote_port())
+        apply_client_ip(x_real_ip)
 
     g.request_time = time.time()
     g.return_message = False

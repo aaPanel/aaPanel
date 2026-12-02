@@ -256,7 +256,7 @@
 			"index_2": "Setelah menambahkan database, Anda dapat mengaktifkan cadangan otomatis untuk memastikan keamanan data.",
 			"index_3": "Pengaturan Lanjutan",
 			"index_4": "Hak istimewa akses",
-			"index_5": "Server",
+			"index_5": "Server yang",
 			"index_6": "Harap masukkan IP yang ditentukan",
 			"index_7": "Tambahkan pengguna",
 			"index_8": "Catatan: Data pengguna di sini secara langsung diperoleh dengan menghubungkan ke MySQL, tidak terhubung ke database panel, disarankan untuk beroperasi hanya pada pengguna yang baru dibuat di sini untuk mencegah kecelakaan.",

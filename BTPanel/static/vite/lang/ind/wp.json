@@ -184,6 +184,21 @@
 			"index_45": "Merekomendasikan untuk mengunggah file HTML untuk templat, dan menggunakan URL data untuk file templat statis.",
 			"index_46": "Jika Anda ingin templat Anda menggunakan fungsi konfigurasi templat aapanel, Anda bisa memulai mode pemeliharaan satu kali dan memodifikasi file /wp-content/mintensionce/mintensione-template.html, dengan tetap mempertahankan placeholder {'{'}{'{'}{'}'}{'}'}."
 		},
+		"protection": "Perlindungan",
+		"securityTools": {
+			"securityChecks": "Pemeriksaan Keamanan",
+			"fileDescription": "Batasi perubahan pada berkas yang dilindungi untuk mengurangi risiko manipulasi.",
+			"wafDescription": "Blokir serangan dan permintaan berbahaya menggunakan aturan keamanan.",
+			"hotlinkDescription": "Cegah situs lain menautkan langsung ke gambar dan sumber daya Anda.",
+			"scanDescription": "Periksa plugin dan tema secara berkala untuk kerentanan yang diketahui.",
+			"integrityDescription": "Bandingkan berkas inti dengan rilis resmi WordPress untuk mendeteksi perubahan tak terduga.",
+			"settings": "Pengaturan",
+			"scheduledScan": "Pemindaian kerentanan terjadwal",
+			"checkFiles": "Periksa Berkas",
+			"notChecked": "Belum diperiksa",
+			"verificationPassed": "Verifikasi terakhir: Lulus",
+			"verificationFailed": "Verifikasi terakhir: Gagal"
+		},
 		"Label": {
 			"index_1": "Setel ulang kata sandi",
 			"index_2": "Alamat email",
@@ -251,7 +266,7 @@
 			"index_12": "Set adalah templat yang berisi beberapa plugin dan tema. Anda dapat menginstal set pada situs WordPress tertentu dengan satu klik. Setelah Anda membuat dan memberi nama set Anda, tambahkan plugin dan tema untuk itu",
 			"index_13": "Untuk menambahkan plugin atau tema ke koleksi ini, masukkan plugin atau nama tema di bidang pencarian, tekan Enter, pilih plugin atau tema yang diinginkan, dan klik Tambah",
 			"index_14": "Pilih tema atau plugin untuk ditambahkan",
-			"index_15": "Please enter keywords",
+			"index_15": "Silakan masukkan kata kunci",
 			"index_16": "Tidak ada barang yang ditemukan",
 			"index_17": "Pilih Situs WordPress di mana Anda ingin menginstal set",
 			"index_18": "Pilih situs web",

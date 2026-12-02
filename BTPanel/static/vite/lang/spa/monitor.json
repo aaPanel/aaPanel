@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "Estado de monitoreo",
-			"index_2": "Número de días para ahorrar: ",
+			"index_2": "Retención de datos (días): ",
 			"index_3": "Modificar",
 			"index_4": "LIMITOS LIMPIETOS",
 			"index_5": "Ingrese la cantidad de días para ahorrar",

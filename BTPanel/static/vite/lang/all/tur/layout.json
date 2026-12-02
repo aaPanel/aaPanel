@@ -24,7 +24,7 @@
 	"a0c29a6fe815b4e79cafb36a6714094c": "Bestelemek",
 	"278c491bdd8a53618c149c4ac790da34": "Şablon",
 	"eec89088ee408b80387155272b113256": "Ağ",
-	"bd7a9717d29c5ddcab1bc175eda1e298": "Hacim",
+	"bd7a9717d29c5ddcab1bc175eda1e298": "Birim",
 	"33fcf2b3ec4686d9cd06051c726d0ba2": "Depo",
 	"f4f70727dc34561dfde1a3c529b6205c": "Ayarlar",
 	"d2986ac8cb6bd55892099c1ffd6b1f6f": "İzlemek",
@@ -95,5 +95,11 @@
 	"cc246bead7d06808781c69caf49f5a06": "Yedekleme Geri Yükleme",
 	"10b5b21ed1ee90eca305b558caf7d03b": "Göç etmek",
 	"e8982e81b5418d9dd450e093564c9340": "Sayfa Ayarları",
-	"193cfc9be3b995831c6af2fea6650e60": "Sayfa"
+	"193cfc9be3b995831c6af2fea6650e60": "Sayfa",
+	"803d35cde60e9cfb39e327332be69399": "Çoklu seçim · En fazla {max}",
+	"ca8fdfbdb278126fb38fabb56e9b317d": "En fazla {max} seçenek seçin. Önce birinin işaretini kaldırın.",
+	"a6c31b2d7f5d296a8102e8d84438b34e": "Yanıtınızı girin",
+	"5eef474793fcbab141688c0e5e86bbe2": "{option} için ek açıklama",
+	"285b8425c33b62c3d2e3394c3fa9c981": "İsteğe bağlı · En fazla {max} karakter",
+	"3cb267d3a3c163ba1d07099e7c4916df": "Ek açıklama girin (isteğe bağlı)"
 }

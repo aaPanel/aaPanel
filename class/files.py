@@ -11,6 +11,7 @@ from base64 import b64encode
 import sys
 import os
 import public
+from public.safe_shell import join_args, literal_file_operand
 import time
 import json
 import pwd
@@ -2344,9 +2345,6 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
     def Zip(self, get):
         if not hasattr(get, 'dfile') or not get.dfile.strip():
             return public.return_msg_gettext(False, public.lang("The target compressed file cannot be empty!"))
-        dir_name = os.path.dirname(get.dfile)
-        if dir_name and not os.path.exists(dir_name):
-            os.makedirs(dir_name, exist_ok=True)
         if not 'z_type' in get:
             get.z_type = 'rar'
 
@@ -2356,13 +2354,18 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
 
         import panelTask
         task_obj = panelTask.bt_task()
+        dfile, err = task_obj._zip_target(get.path, get.dfile)
+        if err:
+            return public.return_msg_gettext(False, err)
+        get.dfile = dfile
+        dir_name = os.path.dirname(get.dfile)
+        if dir_name and not os.path.exists(dir_name):
+            os.makedirs(dir_name, exist_ok=True)
         max_size = 1024*1024*100
         max_num = 10000
         total_size = 0
         total_num = 0
         status = True
-        if not os.path.exists(os.path.dirname(get.dfile)):
-            os.makedirs(os.path.dirname(get.dfile))
         for file_name in get.sfile.split(','):
             path = os.path.join(get.path,file_name)
             status,total_size,total_num = self.is_max_size(path,max_size,max_num,total_size,total_num)
@@ -2417,6 +2420,7 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
 
     # 设置文件权限和所有者
     def SetFileAccess(self, get, all='-R'):
+        """Set permissions/owner from get; all controls recursion; return the existing API response."""
         if sys.version_info[0] == 2:
             get.filename = get.filename.encode('utf-8')
         if 'all' in get:
@@ -2427,9 +2431,8 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
                 return public.return_msg_gettext(False, public.lang("Never trouble troubles till troubles trouble you!"))
             if not os.path.exists(get.filename):
                 return public.return_msg_gettext(False, public.lang("Configuration file not exist"))
-            public.ExecShell('chmod '+all+' '+get.access+" '"+get.filename+"'")
-            public.ExecShell('chown '+all+' '+get.user+':' +
-                             get.user+" '"+get.filename+"'")
+            public.ExecShell(join_args(['chmod'] + (['-R'] if all else []) + ['--', get.access, literal_file_operand(get.filename)]))
+            public.ExecShell(join_args(['chown'] + (['-R'] if all else []) + ['--', get.user + ':' + get.user, literal_file_operand(get.filename)]))
             public.write_log_gettext('File manager', "Set [{}]'s permission to [{}] and authorized user to [{}]",
                             (get.filename, get.access, get.user))
             return public.return_msg_gettext(True, public.lang("Setup successfully!"))
@@ -2437,11 +2440,12 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
             return public.return_msg_gettext(False, public.lang("Failed to set"))
 
     def SetFileAccept(self, filename):
-        public.ExecShell('chown -R www:www ' + filename)
+        """Apply default site owner/mode to filename recursively; return None."""
+        public.ExecShell(join_args(['chown', '-R', '--', 'www:www', literal_file_operand(filename)]))
         if os.path.isfile(filename):
-            public.ExecShell('chmod -R 644 ' + filename)
+            public.ExecShell(join_args(['chmod', '-R', '--', '644', literal_file_operand(filename)]))
         else:
-            public.ExecShell('chmod -R 755 ' + filename)
+            public.ExecShell(join_args(['chmod', '-R', '--', '755', literal_file_operand(filename)]))
 
     # 取目录大小
 
@@ -2476,6 +2480,7 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
 
     # 批量操作
     def SetBatchData(self, get: public.dict_obj):
+        """Apply the existing batch action selected by get; return its API response."""
         if sys.version_info[0] == 2:
             get.path = get.path.encode('utf-8')
         if get.type == '1' or get.type == '2':
@@ -2493,9 +2498,8 @@ session.save_handler = files'''.format(path, sess_path, sess_path)
                     if 'all' in get:
                         if get.all == 'False':
                             ret = ''
-                    public.ExecShell('chmod '+ret+get.access+" '"+filename+"'")
-                    public.ExecShell('chown '+ret+get.user +
-                                     ':'+get.user+" '"+filename+"'")
+                    public.ExecShell(join_args(['chmod'] + (['-R'] if ret else []) + ['--', get.access, literal_file_operand(filename)]))
+                    public.ExecShell(join_args(['chown'] + (['-R'] if ret else []) + ['--', get.user + ':' + get.user, literal_file_operand(filename)]))
                 except:
                     continue
             public.write_log_gettext('File manager', 'Batch setting permission successful!')

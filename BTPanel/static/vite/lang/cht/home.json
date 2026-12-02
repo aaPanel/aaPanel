@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "限時優惠",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -85,7 +85,7 @@
 		"index_66": "狀態",
 		"index_67": "概述",
 		"index_68": "網站",
-		"index_69": "FTP",
+		"index_69": "ftp",
 		"index_70": "資料庫",
 		"index_71": "安全",
 		"index_72": "跳轉至{0}頁面",
@@ -117,10 +117,41 @@
 		"serverRestartedAt": "您的服務器在 {time} 發生了重新啟動。",
 		"iKnow": "我知道了",
 		"memoEmpty": "目前內容為空，點擊編輯",
+		"StateDisk": {
+			"spaceUsageLabel": "磁碟空間使用率：{value}",
+			"spaceWarning": "磁碟空間使用率過高",
+			"usage": "使用情況",
+			"diskUsage": "磁碟佔用",
+			"basicInfo": "基本信息",
+			"inodeInfo": "Inode信息",
+			"inodeUsage": "使用率",
+			"status": "狀態",
+			"usageHint": "點擊分類可查看其主目錄及可用操作。",
+			"statsSchedule": "每天凌晨 2 點更新統計，重新開啟後不會立即統計",
+			"statistics": "磁碟統計",
+			"statsScope": "控制所有磁碟的分類統計",
+			"statsPaused": "所有磁碟統計已暫停，已有結果保留",
+			"statsPending": "將在凌晨 2 點完成首次統計",
+			"updatedAt": "更新於：{time}",
+			"projectFiles": "專案/網站檔案",
+			"databases": "資料庫",
+			"backups": "備份",
+			"systemLogs": "系統與日誌",
+			"otherFiles": "其他檔案",
+			"statusNormal": "正常",
+			"statusWarning": "警告",
+			"statusPending": "待統計",
+			"usageAlarm": "容量告警",
+			"alarmThreshold": "達到 {threshold} 時通知",
+			"inodeUsedPercent": "已使用 {value}",
+			"inodeHealthy": "Inode 容量狀態正常。",
+			"inodeUsageLabel": "Inode 使用率：{value}",
+			"analysisFailed": "無法開啟磁碟分析，請稍後重試"
+		},
 		"SetupTabs": {
 			"softwareInstall": "軟體安裝",
 			"projectCreate": "項目創建",
-			"newBadge": "New!!!"
+			"newBadge": "NEW"
 		},
 		"Install": {
 			"index_1_1": "我們為您推薦以下一鍵套件，請按需選擇或在{soft_}頁面中自動選擇，推薦安裝LNMP。",
@@ -370,6 +401,14 @@
 						"title": "AI 網站產生器",
 						"description": "使用 AI 在幾秒鐘內建立一個令人驚嘆的網站。",
 						"action": "開始建置"
+					},
+					"go": {
+						"description": "部署並管理 Go 應用程式。",
+						"title": "建立 Go 專案"
+					},
+					"python": {
+						"description": "部署並管理 Python 應用程式。",
+						"title": "建立 Python 專案"
 					}
 				}
 			},
@@ -491,7 +530,10 @@
 					"reading": "讀取專案檔案與相依性...",
 					"checking": "檢查設定和資料庫備份...",
 					"detecting": "正在偵測項目類型和運作時間...",
-					"complete": "分析完成。正在準備審核..."
+					"complete": "分析完成。正在準備審核...",
+					"failedTitle": "專案分析失敗",
+					"failedDescription": "分析未能完成，請返回設定階段後重試。",
+					"queryFailed": "取得分析進度失敗，正在自動重試……"
 				},
 				"review": {
 					"title": "查看項目設定",
@@ -502,7 +544,7 @@
 					"domain": "網域",
 					"applySsl": "申請 SSL",
 					"domainRequiredHint": "PHP 和靜態網站必要。",
-					"domainOptionalHint": "可選。如果應用程式將透過 IP 和連接埠訪問，請保留空白。",
+					"domainOptionalHint": "留空可透過 IP 和連接埠存取應用程式。",
 					"projectName": "項目名稱",
 					"phpVersion": "PHP 版本",
 					"nodeVersion": "Node.js 版本",
@@ -516,8 +558,14 @@
 					"types": {
 						"php": "PHP 網站",
 						"node": "Node.js 專案",
-						"static": "靜態網站"
-					}
+						"static": "靜態網站",
+						"go": "Go 專案",
+						"python": "Python 專案"
+					},
+					"environmentValues": "變數",
+					"environmentValuesHint": "每行輸入一個 KEY=value 格式的環境變數。",
+					"environmentFile": "環境變數檔案",
+					"pythonInterpreterHint": "請選擇環境或輸入直譯器絕對路徑，不能使用面板自身的 pyenv 環境。"
 				},
 				"database": {
 					"title": "資料庫導入",
@@ -610,7 +658,12 @@
 					"databaseFileRequired": "請選擇資料庫備份",
 					"databaseCredentialsRequired": "需要資料庫名稱、使用者和密碼",
 					"databaseFormat": "選擇 SQL、SQL.GZ 或 GZ 備份檔",
-					"databaseNameExists": "資料庫名稱已存在，請修改 Database name"
+					"databaseNameExists": "資料庫名稱已存在，請修改 Database name",
+					"goProjectNameInvalid": "專案名稱僅支援字母、數字和底線。",
+					"goDomainPortInvalid": "Go 專案的網域不能使用 443 連接埠。",
+					"pythonProjectNameInvalid": "專案名稱不能包含以下字元：\\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "請輸入面板 pyenv 環境之外的 Python 直譯器絕對路徑。",
+					"pythonEntryRequired": "請輸入應用程式進入點檔案路徑。"
 				}
 			},
 			"form": {
@@ -633,6 +686,26 @@
 					"title": "啟動 Node.js 專案",
 					"description": "初始化標準目錄結構、執行腳本並設定連接埠路由。",
 					"submit": "啟動 Node.js 專案"
+				},
+				"go": {
+					"description": "設定並啟動 Go 應用程式。",
+					"submit": "建立 Go 專案",
+					"title": "建立 Go 專案"
+				},
+				"python": {
+					"appNameInvalid": "請輸入有效的應用程式名稱，例如 app 或 application。",
+					"asgiHint": "ASGI 模式需要在所選環境中安裝 gunicorn 與 uvicorn-worker。",
+					"description": "設定 Python 環境與應用程式啟動參數。",
+					"entryInvalid": "請輸入 Python 入口檔案的相對路徑，例如 app.py 或 myproject/wsgi.py。",
+					"entryPlaceholder": "app.py 或 myproject/wsgi.py",
+					"nameInvalid": "請使用 1–64 個字母、數字、連字號或底線，並以字母或數字開頭。",
+					"pathInvalid": "請輸入以 / 開頭的專案絕對路徑。",
+					"requirementsInvalid": "請選擇 .txt 或 .in 格式的相依檔案。",
+					"requirementsPlaceholder": "選擇 requirements.txt",
+					"resetCommand": "還原預設值",
+					"submit": "建立 Python 專案",
+					"title": "建立 Python 專案",
+					"userInvalid": "請輸入有效的系統使用者名稱。"
 				}
 			},
 			"fields": {
@@ -667,7 +740,10 @@
 				"targetHostPlaceholder": "目標 IP 或網域（例如：127.0.0.1）",
 				"httpHostHeader": "HTTP Host 頭",
 				"proxyCache": "代理快取",
-				"enableProxyCaching": "啟用代理快取"
+				"enableProxyCaching": "啟用代理快取",
+				"directory": "網站路徑",
+				"projectRemark": "專案備註",
+				"repositoryHelp": "如何取得？"
 			},
 			"validation": {
 				"domainRequired": "網域不能為空",
@@ -687,7 +763,9 @@
 				"portInvalid": "請輸入有效連接埠",
 				"portFrameworkMismatch": "連接埠與所選框架不相符",
 				"protocolRequired": "請選擇協定",
-				"targetHostRequired": "目標主機不能為空"
+				"targetHostRequired": "目標主機不能為空",
+				"databaseUserMaxLength": "帳號不能超過 16 個字元",
+				"directoryRequired": "請選擇網站路徑"
 			},
 			"progress": {
 				"processing": "處理中",
@@ -699,10 +777,13 @@
 				"deploySuccess": "部署成功",
 				"projectTitles": {
 					"wordpress": "WordPress",
-					"php": "PHP",
+					"php": "php",
 					"nodeFramework": "Node.js",
-					"proxy": "反向代理"
-				}
+					"proxy": "反向代理",
+					"go": "Go"
+				},
+				"minimizedDescription": "部署進行中，點擊即可還原。",
+				"minimizedTitle": "網站部署"
 			},
 			"success": {
 				"title": "成功！您的網站已正式上線。",
@@ -754,10 +835,31 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "Website - PHP Project",
 					"proxyButton": "Website - Proxy Project",
-					"nodeButton": "Website - Node.js Project"
+					"nodeButton": "Website - Node.js Project",
+					"goButton": "網站 - Go 專案",
+					"goPrefix": "提示：進階設定與專案設定可在 ",
+					"goSuffix": " 中管理。",
+					"pythonButton": "網站 - Python 專案",
+					"pythonPrefix": "提示：進階設定與專案設定可在 ",
+					"pythonSuffix": " 中管理。"
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "公網網域",
+				"goDomains": "網域",
+				"goExecutable": "執行檔",
+				"goManage": "管理 Go 專案",
+				"goPort": "連接埠",
+				"goProjectName": "專案名稱",
+				"goRunUser": "執行使用者"
+			},
+			"environmentFile": {
+				"hint": "每行一組 KEY=value，檔案內容會在瀏覽器中讀取。",
+				"readError": "無法讀取此檔案，請重新選擇。",
+				"title": "選擇環境變數檔案"
+			},
+			"site_go_add_validation_environment_invalid": "環境變數必須使用 KEY=VALUE 格式，每行一組",
+			"site_go_add_validation_port_invalid": "請輸入有效的專案連接埠",
+			"site_python_form_variable_file": "從檔案載入",
+			"site_python_form_variable_text": "手動指定變數"
 		}
 	}
 }

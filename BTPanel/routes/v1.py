@@ -7,6 +7,7 @@
 # | Author: hwliang <hwl@bt.cn>
 # +-------------------------------------------------------------------
 from BTPanel.app import *
+from public.websocket_csrf import check_csrf_websocket
 
 @app.route('/', methods=method_all)
 def home():
@@ -2139,31 +2140,6 @@ def close_sock_shell():
     cache.delete(skey)
     return json.dumps(public.return_data(True,
                                          'Successful operation!')), json_header
-
-
-def check_csrf_websocket(ws, args):
-    '''
-        @name 检查websocket是否被csrf攻击
-        @author hwliang<2021-07-24>
-        @param ws<WebSocket> websocket对像
-        @return void
-    '''
-    if g.is_aes: return True
-    if g.api_request: return True
-    if public.is_debug(): return True
-    is_success = True
-    if not 'x-http-token' in args:
-        is_success = False
-
-    if is_success:
-        if public.get_csrf_sess_html_token_value() != args['x-http-token']:
-            is_success = False
-
-    if not is_success:
-        ws.send('token error')
-        return False
-
-    return True
 
 
 @sockets.route('/webssh')

@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "익명 사용자 로그인",
+				"button": "FTP 로그 분석",
+				"custom": "사용자 지정",
+				"disable": "비활성화",
+				"feature": {
+					"accessPatterns": "액세스 패턴",
+					"allUsers": "모든 사용자",
+					"anonymousLogin": "익명 로그인",
+					"benefitRecords": "각 레코드에서 FTP 사용자와 출처 IP에 영향을 미치는 검토",
+					"benefitRisks": "반복적인 실패, 익명의 액세스 및 위험한 스크립트 업로드를 식별합니다.",
+					"conditions": "스캔 조건",
+					"demo": "FTP 로그 보안 스캔 데모",
+					"description": "비정상적인 로그인 행동 및 위험 업로드에 대한 액세스 기록을 스캔 한 다음 영향을받는 사용자와 출처 IP를 명확한 결과로 검토합니다.",
+					"failureWindow": "반복 실패 창 : 5 분",
+					"findings": "{count} 개의 검색 결과",
+					"highlight": "FTP 활동",
+					"includedChecks": "보안 체크 포함",
+					"logRange": "로그 랜지",
+					"loginEvents": "로그인 이벤트",
+					"loginFailures": "로그인 실패",
+					"recommendedChecks": "모든 권장 검사 선택",
+					"redeem": "쿠폰 사용 및 활성화",
+					"repeatedFailures": "반복적인 로그인 실패",
+					"review": "검토",
+					"riskType": "위험 유형",
+					"riskyUpload": "위험 스크립트 업로드",
+					"scanActivity": "FTP 활동 스캔",
+					"scanDescription": "보안 위험에 대한 최근 로그인 및 업로드 이벤트를 검토합니다.",
+					"scanning": "FTP 로그 스캔",
+					"scanningDescription": "로그인 행동 및 업로드 된 파일을 확인...",
+					"sourceIp": "소스 IP",
+					"title": "한 번의 스캔에서 의심스러운",
+					"titleSuffix": "을 검토",
+					"unusualLocation": "특이한 로그인 위치",
+					"unusualTime": "특이한 로그인 시간",
+					"uploadedScripts": "업로드된 스크립트",
+					"user": "사용자",
+					"voucher": "Pro 쿠폰이 있나요?"
+				},
+				"ftpUser": "FTP 사용자",
+				"ignore": "무시",
+				"rescan": "구원",
+				"scanNow": "지금 스캔",
+				"sevenDays": "7일",
+				"thirtyDays": "30일",
+				"title": "FTP 로그 스캔 도구",
+				"whitelist": "허용 목록"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "작업 로그",
+					"allOperations": "모든 작업",
+					"benefitChanges": "IP 및 시간에 따라 추적 업로드 및 삭제",
+					"benefitLogins": "로그인 출처, 상태 및 세션 시간을 확인합니다.",
+					"delete": "삭제",
+					"demo": "FTP 로그 시연",
+					"description": "각 FTP 계정의 액세스 역사를 검토하고 IP로 필터하여 언제 로그인했는지, 어떤 파일이 변경되었는지 확인합니다.",
+					"document": "문서",
+					"highlight": "파일 변경",
+					"label": "FTP 로그",
+					"loginIp": "로그인 IP",
+					"loginTab": "로그인 로그",
+					"loginTime": "로그인 시간",
+					"logoutTime": "로그아웃 시간",
+					"operatingIp": "작업 IP",
+					"operation": "작업",
+					"operationTime": "작업 시간",
+					"redeem": "쿠폰 사용 및 활성화",
+					"search": "검색 IP / 상태 / 시간",
+					"state": "상태",
+					"success": "성공",
+					"title": "추적 FTP 액세스 및",
+					"upload": "업로드",
+					"voucher": "Pro 쿠폰이 있나요?"
+				}
+			},
+			"table": {
+				"log": "로그"
+			}
+		}
+	}
+}

@@ -127,7 +127,7 @@
 	"dd9d28bfefd68e9dd263dcac9a515831": "Aktualisieren Sie jetzt",
 	"e08ef39f88adae7a6d32ade4e1ee2e09": "Anweisungen für Beta -Tester",
 	"f9c8e264681070b0a0f25a0ccc8b122f": "Linux Beta -Update -Protokoll",
-	"7fe236332ed052aa60fc46c06b877b8f": "Ich habe bereits {Titel} {Wait} überprüft",
+	"7fe236332ed052aa60fc46c06b877b8f": "Ich habe bereits {title} {wait} überprüft",
 	"cbec16e9170a091c98d24de86452a8f4": "\"Anweisungen für Beta -Tester\"",
 	"a973d32e0bfec3702633b1f09c8d9533": "{0} Sekunde (s) warten, um zu klicken",
 	"f37f00ee6579faf1a329096ec5b10dae": "Aktualisieren Sie die Linux -Beta -Version",
@@ -153,7 +153,7 @@
 	"3b8f7696879f77dfc8c74aa8df8db24b": "Kapazität",
 	"1e663e23d0f74ec0e11fc4ceae83a80f": "Bytes lesen",
 	"d00554f9699997e3775495d8768fdbb3": "Schreiben Sie Bytes",
-	"d8d297b161ff3762f0e14079895d5426": "Empfohlen, um die folgenden One-Click-Pakete zu verwenden, wählen Sie bitte bei Bedarf oder in {Soft_} Wählen Sie alleine, empfohlen, LEMP zu installieren.",
+	"d8d297b161ff3762f0e14079895d5426": "Empfohlen, um die folgenden One-Click-Pakete zu verwenden, wählen Sie bitte bei Bedarf oder in {soft_} Wählen Sie alleine, empfohlen, LEMP zu installieren.",
 	"dcacfd79e3c6d079ff3df06457bbeab5": "Reibungsloser Betrieb",
 	"d2035d59176a582084356e926ba2c600": "SYS -Status",
 	"dfe845ffedfc73dfdb1a7db0fa4b6d75": "Schnelle Installation",
@@ -290,7 +290,11 @@
 	"6e710553e743259cd47e52f15fa71051": "Überlastet",
 	"655d20c1ca69519ca647684edbb2db35": "Hoch",
 	"1eb79d43dbb97d5ceb3c157fdb27fa60": "Mäßig",
-	"960b44c579bc2f6818d2daaf9e4c16f0": "Normal",
+	"960b44c579bc2f6818d2daaf9e4c16f0": "normal",
 	"c146a1bd71e190b848e36475d75b94dd": "Kern | Kerne",
-	"a3173d2d27edcf8227a96b54dd59d96f": "Der aktuelle Inhalt ist leer. Klicken Sie zum Bearbeiten."
+	"a3173d2d27edcf8227a96b54dd59d96f": "Der aktuelle Inhalt ist leer. Klicken Sie zum Bearbeiten.",
+	"24efa7ee4511563b16144f39706d594f": "Hinweis",
+	"675db48cd8d5ec259dfd9dfd1b3f1dba": "Offentliche Domain",
+	"78cd2c7d5422ffdb6d9545211ca49eeb": "Domänen",
+	"60aaf44d4b562252c04db7f98497e9aa": "Hafen"
 }

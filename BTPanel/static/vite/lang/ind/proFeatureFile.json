@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "Penyimpanan FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Mencipta dan mengatur folder secara langsung di {storage}",
+				"benefitTransfer": "Memindahkan file dan folder tanpa download intermediate",
+				"demo": "{storage} pengiriman demonstrasi",
+				"description": "Melayari folder lokal dan remote satu demi satu, memindahkan item ke mana-mana arah, dan mengelola {storage} tanpa meninggalkan aaPanel.",
+				"fileName": "Nama file",
+				"highlight": "lokal dan {storage}",
+				"localFiles": "File lokal",
+				"operation": "Operasi",
+				"redeem": "Tukarkan dan aktifkan",
+				"selectLocal": "Pilih semua file lokal",
+				"selectRemote": "Pilih semua file remote",
+				"sendToLocal": "mengirimkan ke lokal",
+				"title": "Memindahkan file antara",
+				"voucher": "Punya voucher Pro?",
+				"sendToStorage": "Diterbitkan di {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Blok modifikasi file yang berbahaya atau tidak diizinkan sebelum perubahan diterapkan.",
+				"benefitRecords": "Periksa tindakan yang terhalang, peringatan, dan aktivitas perlindungan dari satu tempat.",
+				"benefitWhitelist": "Memungkinkan proses dan pengguna yang dipercaya melalui aturan whitelist yang dapat disesuaikan.",
+				"demo": "File tamper perlindungan demonstrasi",
+				"demoLabels": {
+					"active": "Perlindungan aktif",
+					"alerts": "peringatan aktif",
+					"blockedChanges": "Perubahan yang Terblokir",
+					"changePermissions": "Perubahan izin",
+					"changeType": "Jenis Perubahan",
+					"changesBlocked": "Perubahan diblokir",
+					"count": "Tuntutan",
+					"createDirectory": "Membuat direktori",
+					"createFile": "Membuat file",
+					"days": "431 hari",
+					"daysProtected": "Hari yang dilindungi",
+					"deleteBlocked": "Menghapus Blok",
+					"deleteDirectory": "Menghapus direktori",
+					"modifyFile": "Mengubah file",
+					"monitored": "Perubahan file dan direktori sedang dipantau",
+					"noAlerts": "Tidak ada peringatan aktif",
+					"normal": "Semua sistem normal",
+					"productTitle": "Tamper untuk Enterprise",
+					"protectedDirectory": "direktori yang dilindungi",
+					"protectedFor": "dilindungi untuk",
+					"realTime": "dalam waktu nyata.",
+					"renameFile": "Nama file",
+					"rulesEnforced": "Peraturan yang dilaksanakan",
+					"sinceEnabled": "Karena perlindungan yang diperoleh",
+					"today": "12 hari ini",
+					"viewTypes": "Lihat semua jenis",
+					"writeBlocked": "Menulis Blokasi",
+					"writeFile": "Menulis file"
+				},
+				"description": "Lindungi berkas dan direktori penting dengan perlindungan antimanipulasi pada tingkat kernel, pemblokiran perubahan secara real-time, daftar izin, dan catatan keamanan terperinci.",
+				"highlight": "perubahan file yang tidak diizinkan",
+				"redeem": "Tukarkan dan aktifkan",
+				"title": "Menghindari",
+				"titleSuffix": "",
+				"voucher": "Punya voucher Pro?"
+			}
+		}
+	}
+}

@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "Stato di monitoraggio",
-			"index_2": "Giorni di salvataggio: ",
+			"index_2": "Conservazione dati (giorni): ",
 			"index_3": "Modificare",
 			"index_4": "Cancella",
 			"index_5": "Inserisci il numero di giorni da salvare",

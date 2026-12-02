@@ -13,6 +13,7 @@
 import json
 import time
 import public
+from public.safe_shell import quote_arg, join_args, literal_file_operand
 import sys
 import os
 import re
@@ -323,36 +324,49 @@ class bt_task:
                     os.remove(filename)
         return True
 
+    def _zip_target(self, path, dfile):
+        """Return a normalized archive target and reject unsafe existing paths."""
+        if not isinstance(dfile, str) or not dfile.strip():
+            return None, public.lang("The target compressed file cannot be empty!")
+        target = dfile if os.path.isabs(dfile) else os.path.join(path, dfile)
+        target = os.path.abspath(target)
+        if os.path.lexists(target):
+            if os.path.islink(target) or not os.path.isfile(target):
+                return None, public.lang(
+                    "The target compressed file must be a regular file, not a directory or symbolic link.")
+        return target, None
+
     # 文件压缩
     def _zip(self, path, sfile, dfile, log_file, z_type='tar.gz'):
+        """Archive comma-separated sfile under path into dfile; log to log_file.
+
+        z_type selects the existing format; return the existing API response."""
         if sys.version_info[0] == 2:
             sfile = sfile.encode('utf-8')
             dfile = dfile.encode('utf-8')
         if sys.version_info[0] == 2:
             path = path.encode('utf-8')
+        dfile, err = self._zip_target(path, dfile)
+        if err:
+            return public.return_msg_gettext(False, err)
         if sfile.find(',') == -1:
             if not os.path.exists(path+'/'+sfile):
                 return public.return_msg_gettext(False, public.lang("Configuration file not exist"))
         # 处理多文件压缩
-        sfiles = ''
-        for sfile in sfile.split(','):
-            if not sfile:
-                continue
-            sfiles += " '" + sfile + "'"
+        # Keep the original human-readable log text separate from executable arguments.
+        display_sfiles = ''.join(" '" + name + "'" for name in sfile.split(',') if name)
+        sfiles = [literal_file_operand(name) for name in sfile.split(',') if name]
 
         # 判断压缩格式
         if z_type == 'zip':
-            public.ExecShell("cd '"+path+"' && zip '"+dfile +
-                             "' -r "+sfiles+" &> "+log_file)
+            public.ExecShell("cd {} && zip {} -r {} &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file)))
         elif z_type == 'tar.gz':
-            public.ExecShell("cd '" + path + "' && tar -zcvf '" +
-                             dfile + "' " + sfiles + " &> " + log_file)
+            public.ExecShell("cd {} && tar -zcvf {} {} &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file)))
         elif z_type == 'rar':
             rar_file = '/www/server/rar/rar'
             if not os.path.exists(rar_file):
                 self.install_rar()
-            public.ExecShell("cd '" + path + "' && "+rar_file +
-                             " a -r '" + dfile + "' " + sfiles + " &> " + log_file)
+            public.ExecShell("cd {} && {} a -r {} {} &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(rar_file), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file)))
         elif z_type == '7z':
             _7z_bin = self.get_7z_bin()
             if not _7z_bin:
@@ -360,19 +374,22 @@ class bt_task:
                 err_msg = 'The p7zip component is not installed, an automatic installation has been attempted, please wait a few minutes and try again!'
                 public.WriteLog("File manager","Failed to compress file, reason: {}, file: {}".format(err_msg,sfile))
                 return public.returnMsg(False, err_msg)
-            public.ExecShell("cd {} && {} a -t7z {} {} -y &> {}".format(path, _7z_bin, dfile, sfiles, log_file))
+            public.ExecShell("cd {} && {} a -t7z {} {} -y &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(_7z_bin), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file)))
         else:
             return public.return_msg_gettext(False, public.lang("Specified compression format is not supported!"))
 
-        if not os.path.exists(dfile):
+        if os.path.islink(dfile) or not os.path.isfile(dfile):
             return public.return_msg_gettext(False, public.lang("Compression failed: The target file {} is not generated", dfile))
         self.set_file_accept(dfile)
         #public.WriteLog("TYPE_FILE", 'Compression succeeded!', (sfiles, dfile),not_web = self.not_web)
-        public.write_log_gettext("File manager", 'Compressed file [ {} ] to [ {} ] success', (sfiles, dfile))
+        public.write_log_gettext("File manager", 'Compressed file [ {} ] to [ {} ] success', (display_sfiles, dfile))
         return public.return_msg_gettext(True, public.lang("Compression succeeded!"))
 
     # 文件解压
     def _unzip(self, sfile, dfile, password, log_file):
+        """Extract sfile into dfile with literal password; write log_file.
+
+        Return the existing format-specific success/error response."""
         if sys.version_info[0] == 2:
             sfile = sfile.encode('utf-8')
             dfile = dfile.encode('utf-8')
@@ -381,28 +398,23 @@ class bt_task:
 
         # 判断压缩包格式
         if sfile[-4:] == '.zip':
-            public.ExecShell("unzip -P '"+password+"' -o '" +
-                             sfile + "' -d '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['unzip', '-P', password, '-o', literal_file_operand(sfile), '-d', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
         elif sfile[-7:] == '.tar.gz' or sfile[-4:] == '.tgz':
-            public.ExecShell("tar zxvf '" + sfile +
-                             "' -C '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['tar', 'zxvf', literal_file_operand(sfile), '-C', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
         elif sfile[-4:] == '.rar':
             rar_file = '/www/server/rar/unrar'
             if not os.path.exists(rar_file):
                 self.install_rar()
             pass_opt = '-p-'
             if password:
-                password = password.replace("&",r"\&").replace('"','\"')
-                pass_opt = '-p"{}"'.format(password)
+                pass_opt = '-p' + password
 
-            public.ExecShell(rar_file + ' x '+ pass_opt +' -u -y "' + sfile + '" "' + dfile + '" &> ' + log_file)
+            public.ExecShell(join_args([rar_file, 'x', pass_opt, '-u', '-y', literal_file_operand(sfile), literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
 
         elif sfile[-4:] == '.war':
-            public.ExecShell("unzip -P '"+password+"' -o '" +
-                             sfile + "' -d '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['unzip', '-P', password, '-o', literal_file_operand(sfile), '-d', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
         elif sfile[-4:] == '.bz2':
-            public.ExecShell("tar jxvf '" + sfile +
-                             "' -C '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['tar', 'jxvf', literal_file_operand(sfile), '-C', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
         elif sfile[-3:] == '.7z':
             _7zbin = self.get_7z_bin()
             if not _7zbin:
@@ -410,12 +422,12 @@ class bt_task:
                 err_msg = 'The p7zip component is not installed, an automatic installation has been attempted, please wait a few minutes and try again!'
                 public.WriteLog("File manager","Failed to compress file, reason: {}, file: {}".format(err_msg,sfile))
                 return public.returnMsg(False, err_msg)
-            pass_opt = ""
+            pass_opt = []
             if password:
-                pass_opt = '-p"{}"'.format(password)
-            public.ExecShell('{} x "{}" -o"{}" -y {} &> {}'.format(_7zbin,sfile,dfile,pass_opt,log_file))
+                pass_opt = ['-p' + password]
+            public.ExecShell(join_args([_7zbin, 'x', literal_file_operand(sfile), '-o' + dfile, '-y'] + pass_opt) + ' &> ' + quote_arg(log_file))
         else:
-            public.ExecShell("gunzip -c " + sfile + " > " + sfile[:-3])
+            public.ExecShell(join_args(['gunzip', '-c', literal_file_operand(sfile)]) + ' > ' + quote_arg(sfile[:-3]))
 
         # 异常处理
         log_msg = public.readFile(log_file)
@@ -433,7 +445,7 @@ class bt_task:
                 err_msg = "It is not a rar archive, check whether to modify the file with the extension rar for other compression formats!"
                 public.WriteLog("File manager","Unzip file failed, reason: {}, file: {}".format(err_msg,sfile))
             elif log_msg.find("gzip: stdin") != -1:
-                public.ExecShell("tar xvf '" + sfile + "' -C '" + dfile + "' &> " + log_file)
+                public.ExecShell(join_args(['tar', 'xvf', literal_file_operand(sfile), '-C', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
 
         if err_msg: return public.returnMsg(False, err_msg)
 
@@ -446,7 +458,7 @@ class bt_task:
             else:
                 import pwd
                 user = pwd.getpwuid(os.stat(dfile).st_uid).pw_name
-                public.ExecShell("chown %s:%s %s" % (user, user, dfile))
+                public.ExecShell(join_args(['chown', '--', user + ':' + user, literal_file_operand(dfile)]))
 
         #public.WriteLog("TYPE_FILE", 'Uncompression succeeded!', (sfile, dfile),not_web = self.not_web)
         public.write_log_gettext("File manager", 'unzip file [ {} ] -> [ {} ] success', (sfile, dfile))

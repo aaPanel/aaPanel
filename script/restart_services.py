@@ -6,7 +6,7 @@ import subprocess
 import sys
 import time
 from functools import wraps, partial
-from typing import Optional, Dict, Callable
+from typing import Optional, Dict, Callable, List
 
 import fcntl
 
@@ -22,6 +22,7 @@ DAEMON_SERVICE = os.path.join(DATA_PATH, "daemon_service.pl")
 DAEMON_SERVICE_LOCK = os.path.join(DATA_PATH, "daemon_service_lock.pl")
 DAEMON_RESTART_RECORD = os.path.join(DATA_PATH, "daemon_restart_record.pl")
 MANUAL_FLAG = os.path.join(SETUP_PATH, "panel/data/mod_push_data", "manual_flag.pl")
+MANUAL_FLAG_TS_KEY = "_updated_at"
 
 
 def read_file(filename: str):
@@ -82,6 +83,7 @@ def service_shop_name(services_name: str) -> str:
         "php-fpm-83": "php-8.3",
         "php-fpm-84": "php-8.4",
         "php-fpm-85": "php-8.5",
+        "php-fpm-86": "php-8.6",
     }
     return shop_name.get(services_name, services_name)
 
@@ -118,6 +120,7 @@ def pretty_title(services_name: str) -> str:
         "php-fpm-83": "PHP 8.3 FPM",
         "php-fpm-84": "PHP 8.4 FPM",
         "php-fpm-85": "PHP 8.5 FPM",
+        "php-fpm-86": "PHP 8.6 FPM",
 
         # plugins
         "btwaf": "aaPanel WAF",
@@ -158,10 +161,10 @@ def pgsql_ver() -> str:
         if match:
             return match.group(1)
 
-    org_file = f"{SETUP_PATH}/pgsql/data/PG_VERSION",
-    if os.path.exists(str(org_file)):
+    org_file = f"{SETUP_PATH}/pgsql/data/PG_VERSION"
+    if os.path.exists(org_file):
         try:
-            with open(str(org_file), "r") as f:
+            with open(org_file, "r") as f:
                 version = f.read().strip()
             return version
         except:
@@ -301,19 +304,32 @@ SERVICES_MAP = {
                    f"{SETUP_PATH}/php/84/version_check.pl"),
     "php-fpm-85": ("php-fpm", f"{SETUP_PATH}/php/85/var/run/php-fpm.pid", "/etc/init.d/php-fpm-85",
                    f"{SETUP_PATH}/php/85/version_check.pl"),
+    "php-fpm-86": ("php-fpm", f"{SETUP_PATH}/php/86/var/run/php-fpm.pid", "/etc/init.d/php-fpm-86",
+                   f"{SETUP_PATH}/php/86/version_check.pl"),
 
     # ======================== plugins ============================
     # nginx : btwaf
     # apache: btwaf_httpd
     "btwaf": (
         # "BT-WAF", f"{PLUGINS_PATH}/btwaf/BT-WAF.pid", f"/etc/init.d/btwaf",
-        "BT-WAF", waf_pid, f"/etc/init.d/btwaf",
+        "BT-WAF", waf_pid, "/etc/init.d/btwaf",
         partial(pluign_ver, "btwaf"),
     ),
     "fail2ban": (
         "fail2ban-server", f"{PLUGINS_PATH}/fail2ban/fail2ban.pid", "/etc/init.d/fail2ban",
         partial(pluign_ver, "fail2ban"),
     ),
+}
+
+
+# 同名进程可能属于不同实例, 仅比较 comm 会把 PHP-FPM 83 误判为 84 仍在运行.
+PROCESS_EXECUTABLE_MAP = {
+    "apache": (f"{SETUP_PATH}/apache/bin/httpd",),
+    "nginx": (f"{SETUP_PATH}/nginx/sbin/nginx",),
+    "openlitespeed": ("/usr/local/lsws/bin/openlitespeed",),
+    "redis": (f"{SETUP_PATH}/redis/src/redis-server",),
+    "pure-ftpd": (f"{SETUP_PATH}/pure-ftpd/sbin/pure-ftpd",),
+    "pgsql": (f"{SETUP_PATH}/pgsql/bin/postgres",),
 }
 
 
@@ -402,7 +418,7 @@ def quiet_mysql_error_log_once() -> bool:
                 write_logs("Lowered MySQL/MariaDB error-log verbosity once ({} = {})".format(cnf_key, cnf_val))
             public.writeFile(QUIET_MYSQL_LOG_MARKER, '1')  # 处理完成(降噪或用户已配置)才落标识
             return True
-    except Exception as e:
+    except Exception:
         # write_logs("quiet_mysql_error_log_once failed: {}".format(e))
         return False
 
@@ -444,11 +460,39 @@ class ServicesHelper:
 
             # 特殊处理 mysql
             if self.nick_name != "mysql":
-                return proc_name == self._serviced or proc_name == self.nick_name
+                if proc_name != self._serviced and proc_name != self.nick_name:
+                    return False
             else:
-                return proc_name in ["mysqld", "mariadbd"]
+                if proc_name not in ["mysqld", "mariadbd"]:
+                    return False
+
+            expected = self._expected_process_executables()
+            if not expected:
+                return True
+            exe = os.readlink(f"/proc/{pid}/exe")
+            return any(
+                exe == path or exe == f"{path} (deleted)"
+                for path in expected
+            )
         except (FileNotFoundError, IndexError):
             return False
+        except Exception:
+            return False
+
+    def _expected_process_executables(self) -> tuple[str, ...]:
+        if self.nick_name and self.nick_name.startswith("php-fpm-"):
+            version = self.nick_name.rsplit("-", 1)[-1]
+            if version.isdigit():
+                return (f"{SETUP_PATH}/php/{version}/sbin/php-fpm",)
+        return PROCESS_EXECUTABLE_MAP.get(self.nick_name, ())
+
+    def _fallback_process_running(self) -> bool:
+        """sock 探测失败时，用进程存在性避免瞬时超时被误判为宕机。"""
+        if self.nick_name not in ("mysql", "mariadb"):
+            return False
+        try:
+            from public import is_mysql_process_exists
+            return bool(is_mysql_process_exists())
         except Exception:
             return False
 
@@ -556,7 +600,7 @@ class ServicesHelper:
 
         if isinstance(self.pid, str):
             if not os.path.exists(self.pid):
-                return False
+                return self._fallback_process_running()
             if self.pid.endswith(".pid"):
                 try:
                     with open(self.pid, "r") as f:
@@ -572,8 +616,8 @@ class ServicesHelper:
                         s.settimeout(0.1)
                         s.connect(self.pid)
                         return True
-                except (socket.timeout, ConnectionRefusedError, FileNotFoundError):
-                    return False
+                except OSError:
+                    return self._fallback_process_running()
                 except Exception:
                     return False
         # not str and not int
@@ -680,6 +724,8 @@ class DaemonManager:
                 service = json.load(f)
             except json.JSONDecodeError:
                 service = []
+            if not isinstance(service, list):
+                service = []
             if flag == 0:
                 service.append(service_name)
             elif flag == 1:
@@ -702,7 +748,14 @@ class DaemonManager:
                 service = json.load(f)
             except json.JSONDecodeError:
                 service = {}
+            if not isinstance(service, dict):
+                service = {}
             service[service_name] = flag
+            updated_at = service.get(MANUAL_FLAG_TS_KEY)
+            if not isinstance(updated_at, dict):
+                updated_at = {}
+            updated_at[service_name] = time.time()
+            service[MANUAL_FLAG_TS_KEY] = updated_at
             f.seek(0)
             # noinspection PyTypeChecker
             json.dump(service, f)
@@ -735,7 +788,8 @@ class DaemonManager:
         """服务守护进程服务列表"""
         try:
             res = read_file(DAEMON_SERVICE)
-            return json.loads(res) if res else []
+            data = json.loads(res) if res else []
+            return data if isinstance(data, list) else []
         except:
             return []
 
@@ -745,7 +799,8 @@ class DaemonManager:
         """手动干预服务字典, 0: 需要干预, 1: 被手动关闭的"""
         try:
             manual = read_file(MANUAL_FLAG)
-            return json.loads(manual) if manual else {}
+            data = json.loads(manual) if manual else {}
+            return data if isinstance(data, dict) else {}
         except:
             return {}
 
@@ -758,8 +813,13 @@ class DaemonManager:
                     record = json.load(f)
                 except json.JSONDecodeError:
                     record = {}
+                if not isinstance(record, dict):
+                    record = {}
 
-                count = record.get(service_name, 0)
+                try:
+                    count = int(record.get(service_name, 0))
+                except (TypeError, ValueError):
+                    count = 0
                 if count >= max_count:
                     return True
 
@@ -772,6 +832,24 @@ class DaemonManager:
             return True
 
     @staticmethod
+    def reset_restart_record(service_name: str) -> None:
+        try:
+            with open(DAEMON_RESTART_RECORD, "r+") as f:
+                fcntl.flock(f, fcntl.LOCK_EX)
+                try:
+                    record = json.load(f)
+                except json.JSONDecodeError:
+                    record = {}
+                if not isinstance(record, dict) or service_name not in record:
+                    return
+                record.pop(service_name, None)
+                f.seek(0)
+                json.dump(record, f)
+                f.truncate()
+        except OSError as exc:
+            write_logs(f"Failed to reset restart record for {service_name}: {exc}")
+
+    @staticmethod
     def safe_read_restart_record() -> Dict[str, int]:
         try:
             with open(DAEMON_RESTART_RECORD, "r") as f:
@@ -779,15 +857,19 @@ class DaemonManager:
                 record = json.load(f)
         except Exception:
             record = {}
-        return record
+        return record if isinstance(record, dict) else {}
 
 
 # 服务守护
 class RestartServices:
     COUNT = 30
+    MANUAL_STOP_GRACE = 960  # mysqld init default timeout 900s + 60s margin
+    MANUAL_START_GRACE = 120  # avoid racing an explicit start/restart in progress
+    MYSQL_INIT_SCRIPT = "/etc/init.d/mysqld"
+    MYSQL_STOP_TIMEOUT_DEFAULT = 900
+    MYSQL_STOP_GRACE_MARGIN = 60
 
-    @staticmethod
-    def __keep_flag_right(manual_info: dict) -> None:
+    def __keep_flag_right(self, manual_info: dict) -> None:
         try:
             with open(MANUAL_FLAG, "r+") as f:
                 try:
@@ -796,12 +878,122 @@ class RestartServices:
                     # noinspection PyTypeChecker
                     json.dump(manual_info, f)
                     f.truncate()
-                except:
-                    print("Error writing manual flag file")
+                except (OSError, TypeError, ValueError) as exc:
+                    write_logs(f"Failed to update manual flag: {exc}")
                 finally:
                     fcntl.flock(f.fileno(), fcntl.LOCK_UN)
-        except Exception as e:
-            print("Error keep_flag_right:", e)
+        except OSError as exc:
+            write_logs(f"Failed to open manual flag: {exc}")
+
+    @classmethod
+    def _manual_stop_in_progress(cls, manual_info: dict, service_name: str) -> bool:
+        if not isinstance(manual_info, dict):
+            return False
+        updated_at = manual_info.get(MANUAL_FLAG_TS_KEY)
+        if not isinstance(updated_at, dict):
+            updated_at = {}
+        try:
+            stop_at = float(updated_at.get(service_name, 0))
+        except (TypeError, ValueError):
+            stop_at = 0
+        if stop_at <= 0:
+            try:
+                stop_at = os.path.getmtime(MANUAL_FLAG)
+            except OSError:
+                return False
+        return time.time() - stop_at < cls._manual_stop_grace(service_name)
+
+    @classmethod
+    def _manual_stop_grace(cls, service_name: str) -> int:
+        if service_name not in ("mysql", "mariadb"):
+            return cls.MANUAL_STOP_GRACE
+        return max(
+            cls.MANUAL_STOP_GRACE,
+            cls._mysql_startup_timeout() + cls.MYSQL_STOP_GRACE_MARGIN,
+        )
+
+    @classmethod
+    def _mysql_startup_timeout(cls) -> int:
+        timeout = cls.MYSQL_STOP_TIMEOUT_DEFAULT
+        try:
+            with open(cls.MYSQL_INIT_SCRIPT, "r", encoding="utf-8", errors="ignore") as fp:
+                for line in fp:
+                    key, sep, value = line.strip().partition("=")
+                    if sep and key.strip() == "service_startup_timeout":
+                        timeout = int(value.strip().strip("\"'"))
+                        break
+        except (OSError, ValueError):
+            timeout = cls.MYSQL_STOP_TIMEOUT_DEFAULT
+        return timeout
+
+    @classmethod
+    def _start_grace(cls, service_name: str) -> int:
+        if service_name not in ("mysql", "mariadb"):
+            return cls.MANUAL_START_GRACE
+        return max(
+            cls.MANUAL_START_GRACE,
+            cls._mysql_startup_timeout() + cls.MYSQL_STOP_GRACE_MARGIN,
+        )
+
+    @classmethod
+    def _manual_start_in_progress(cls, manual_info: dict, service_name: str) -> bool:
+        if not isinstance(manual_info, dict):
+            return False
+        try:
+            if int(manual_info.get(service_name, 0)) != 0:
+                return False
+        except (TypeError, ValueError):
+            return False
+        updated_at = manual_info.get(MANUAL_FLAG_TS_KEY)
+        if not isinstance(updated_at, dict):
+            return False
+        try:
+            start_at = float(updated_at.get(service_name, 0))
+        except (TypeError, ValueError):
+            return False
+        return start_at > 0 and time.time() - start_at < cls._start_grace(service_name)
+
+    def _record_start_in_progress(self, manual_info: dict, service_name: str) -> None:
+        updated_at = manual_info.get(MANUAL_FLAG_TS_KEY)
+        if not isinstance(updated_at, dict):
+            updated_at = {}
+        updated_at[service_name] = time.time()
+        manual_info[MANUAL_FLAG_TS_KEY] = updated_at
+        self.__keep_flag_right(manual_info)
+
+    @classmethod
+    def _clear_start_in_progress(cls, manual_info: dict, service_name: str) -> bool:
+        if not isinstance(manual_info, dict):
+            return False
+        if cls._manual_stop_requested(manual_info, service_name):
+            return False
+        updated_at = manual_info.get(MANUAL_FLAG_TS_KEY)
+        if not isinstance(updated_at, dict):
+            return False
+        try:
+            start_at = float(updated_at.get(service_name, 0))
+        except (TypeError, ValueError):
+            return False
+        if start_at <= 0:
+            return False
+        updated_at[service_name] = 0
+        manual_info[MANUAL_FLAG_TS_KEY] = updated_at
+        return True
+
+    @staticmethod
+    def _manual_stop_requested(manual_info: dict, service_name: str) -> bool:
+        if not isinstance(manual_info, dict):
+            return False
+        try:
+            return int(manual_info.get(service_name, 0)) == 1
+        except (TypeError, ValueError):
+            return False
+
+    @staticmethod
+    def _service_check_list(raw_services: object) -> List[str]:
+        if not isinstance(raw_services, list):
+            return []
+        return [x for x in raw_services if isinstance(x, str) and x]
 
     def _overhead(self, nick_name) -> bool:
         return DaemonManager.update_restart_record(
@@ -819,35 +1011,42 @@ class RestartServices:
         services = read_file(DAEMON_SERVICE)
         try:
             manual_info = json.loads(manaul) if manaul else {}
-            check_list = json.loads(services) if services else []
+            if not isinstance(manual_info, dict):
+                manual_info = {}
+            check_list = self._service_check_list(json.loads(services) if services else [])
             check_list = ["panel"] + check_list  # panel 强制守护
         except Exception:
             manual_info = {}
             check_list = ["panel"]
 
         record = DaemonManager.safe_read_restart_record()
-        for service in [
-            x for x in list(set(check_list)) if record.get(x, 0) < self.COUNT
-        ]:
+        for service in list(set(check_list)):
             obj = ServicesHelper(service)
             if not obj.is_install:
                 continue
 
             running_state = obj.is_running
+            if running_state and record.get(obj.nick_name, 0):
+                DaemonManager.reset_restart_record(obj.nick_name)
+                record.pop(obj.nick_name, None)
+            if running_state and self._clear_start_in_progress(manual_info, obj.nick_name):
+                self.__keep_flag_right(manual_info)
             if not running_state:
-                if int(manual_info.get(obj.nick_name, 0)) == 1:
-                    # service closed maually, skip
+                if self._manual_stop_requested(manual_info, obj.nick_name):
+                    # Manual stop is authoritative until an explicit start/restart.
+                    continue
+                if self._manual_start_in_progress(manual_info, obj.nick_name):
                     continue
                 # if obj.nick_name != "panel":
                 #     write_logs(f"Service [ {obj.nick_name} ] is Not Running, Try to start it...")
 
                 if not self._overhead(obj.nick_name):
                     obj.script("restart")
-
-            if running_state and manual_info.get(obj.nick_name) == 1:
-                # service is running, fix the wrong flag
+                    self._record_start_in_progress(manual_info, obj.nick_name)
+            elif self._manual_stop_requested(manual_info, obj.nick_name):
+                if self._manual_stop_in_progress(manual_info, obj.nick_name):
+                    continue
                 manual_info[obj.nick_name] = 0
-                # under lock file read lock
                 self.__keep_flag_right(manual_info)
 
 

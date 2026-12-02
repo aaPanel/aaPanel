@@ -25,6 +25,43 @@ except:
 from public.validate import Param
 import subprocess
 
+
+_VERSION_PATTERNS = (
+    re.compile(r'(?i)\bDistrib\s+(\d+)\.(\d+)'),
+    re.compile(r'(?i)\bmariadb[_\-\s]+(\d+)\.(\d+)'),
+    re.compile(r'(?i)(\d+)\.(\d+)(?:\.\d+)?-mariadb\b'),
+)
+_PLAIN_VERSION_RE = re.compile(r'(?i)^\s*(?:mysql[_-]?|v)?(\d+)\.(\d+)')
+
+
+def supports_alter_user_password(version: object) -> bool:
+    """Return whether the server version supports MariaDB-style ALTER USER."""
+    if version is None:
+        return False
+    if isinstance(version, bytes):
+        version = version.decode('utf-8', errors='ignore')
+
+    text = str(version).strip()
+    for pattern in _VERSION_PATTERNS:
+        match = pattern.search(text)
+        if match:
+            return (int(match.group(1)), int(match.group(2))) >= (10, 4)
+
+    match = _PLAIN_VERSION_RE.match(text)
+    if not match:
+        return False
+    return (int(match.group(1)), int(match.group(2))) >= (10, 4)
+
+
+def _query_cache_is_unsupported(version: object) -> bool:
+    """Return whether the server has removed MySQL Query Cache."""
+    text = str(version or '').lower()
+    match = re.search(r'(\d+)\.(\d+)', text)
+    return 'mariadb' not in text and bool(match) and (
+        int(match.group(1)), int(match.group(2))
+    ) >= (8, 0)
+
+
 class database(datatool.datatools):
     _MYSQL_CNF = "/etc/my.cnf"
     try:
@@ -482,8 +519,7 @@ class database(datatool.datatools):
                     m_version = public.readFile(public.GetConfigValue('setup_path') + '/mysql/version.pl')
                     if ('5.7' not in m_version and '8.0' not in m_version and '8.4' not in m_version
                             and '9.0' not in m_version and '9.7' not in m_version
-                            and not any(mariadb_ver in m_version for mariadb_ver in
-                                        ['10.5.', '10.4.', '10.6.', '10.7.', '10.11.', '11.3.', '11.4.', '11.8'])):
+                            and not supports_alter_user_password(m_version)):
                         return public.fail_v2('Usernames cannot exceed 16 characters. To use usernames longer than 16 characters, please upgrade to MySQL-5.7/8.0/8.4/9.0/9.7 or MariaDB 10.x')
                 else:
                     return public.fail_v2('Usernames cannot exceed 16 characters. To use usernames longer than 16 characters, please upgrade to MySQL-5.7/8.0/8.4/9.0/9.7')
@@ -1194,7 +1230,7 @@ SetLink
                         mysql_obj.execute(
                             "ALTER USER `%s`@`%s` IDENTIFIED BY '%s'" % (admin_user, my_host[0], password)
                         )
-                elif any(mariadb_ver in m_version for mariadb_ver in ['10.5.', '10.4.', '10.6.', '10.7.', '10.11.', '11.3.', '11.4', '11.8']):
+                elif supports_alter_user_password(m_version):
                     accept = self.map_to_list(
                         mysql_obj.query("select Host from mysql.user where User='{}'".format(admin_user)))
                     for my_host in accept:
@@ -1280,9 +1316,7 @@ SetLink
             result = mysql_obj.execute("ALTER USER `%s`@`localhost` IDENTIFIED BY '%s'" % (username, newpassword))
             for my_host in accept:
                 mysql_obj.execute("ALTER USER `%s`@`%s` IDENTIFIED BY '%s'" % (username, my_host[0], newpassword))
-        elif any(mariadb_ver in m_version for mariadb_ver in [
-            '10.5.', '10.4.', '10.6.', '10.7.', '10.11.', '11.3.', '11.4.', '11.8'
-        ]):
+        elif supports_alter_user_password(m_version):
             accept = self.map_to_list(mysql_obj.query("select Host from mysql.user where User='" + username + "' AND Host!='localhost'"))
             result = mysql_obj.execute("ALTER USER `%s`@`localhost` IDENTIFIED BY '%s'" % (username, newpassword))
             for my_host in accept:
@@ -2786,8 +2820,10 @@ SetLink
         result['mem']['query_cache_supprot'] = None
         try:
             m_version = public.readFile('/www/server/mysql/version.pl')
-            if any(mysql_v in m_version for mysql_v in ['8.0', '8.4', '9.0']):
+            if _query_cache_is_unsupported(m_version):
                 result['mem']['query_cache_supprot'] = "disable"
+                for key in ('query_cache_type', 'query_cache_size'):
+                    result['mem'].pop(key, None)
         except:
             result['mem']['query_cache_supprot'] = None
 
@@ -2802,20 +2838,33 @@ SetLink
         emptys = ['max_connections', 'query_cache_type', 'thread_cache_size', 'table_open_cache']
         annotation = {'mysql_set': 'bt_mysql_set', 'memSize': 'bt_mem_size', 'query_cache_size': 'bt_query_cache_size'}
         mycnf = public.readFile('/etc/my.cnf')
+        if not mycnf:
+            return public.fail_v2('The configuration file does not exist.')
         n = 0
         m_version = public.readFile('/www/server/mysql/version.pl')
         if not m_version: m_version = ''
+        query_cache_unsupported = _query_cache_is_unsupported(m_version)
+        mycnf = re.sub(
+            r'(?mi)^[ \t]*#[ \t]*bt_(?:mysql_set|mem_size|query_cache_size)[ \t]*=.*(?:\n|$)',
+            '',
+            mycnf,
+        )
 
         # 保存选项
         for k, v in annotation.items():
+            value = get.get(k)
+            if value is None or str(value).strip() == '':
+                continue
+            if query_cache_unsupported and v == 'bt_query_cache_size':
+                continue
             reg = v + r"\s+=\s+\d+(\.\d+)?"
             if re.search(reg, mycnf):
-                bt_mysql_set = "{} = {}".format(v, get.get(k))
+                bt_mysql_set = "{} = {}".format(v, value)
                 mycnf = re.sub(v + r"\s+=\s+\d+(\.\d+)?", bt_mysql_set, mycnf, 1)
             else:
-                mycnf = mycnf + "\n# {} = {}".format(v, get.get(k))
+                mycnf = mycnf + "\n# {} = {}".format(v, value)
         for g in gets:
-            if any(mysql_v in m_version for mysql_v in ['8.0','8.4','9.0']) and g in ['query_cache_type', 'query_cache_size']:
+            if query_cache_unsupported and g in ['query_cache_type', 'query_cache_size']:
                 n += 1
                 continue
             if g == 'query_cache_supprot':
@@ -2838,6 +2887,8 @@ SetLink
             else:
                 mycnf = mycnf.replace('[mysqld]\n', '[mysqld]\n' + c)
             n += 1
+        if query_cache_unsupported:
+            mycnf = re.sub(r'(?mi)^[ \t]*query[_-]cache[_-][^\s=]+[ \t]*=.*(?:\n|$)', '', mycnf)
         public.writeFile('/etc/my.cnf', mycnf)
         return public.success_v2("Setup successfully!")
 
@@ -2901,10 +2952,8 @@ SetLink
 
         text = public.readFile(index_file)
 
-        m_version = public.readFile(public.GetConfigValue('setup_path') + '/mysql/version.pl')
-        if m_version.find('8.4') != -1 or m_version.find('9.0') != -1:
-            rows = panelMysql.panelMysql().query("SHOW BINARY LOG STATUS")
-        else:
+        rows = panelMysql.panelMysql().query("SHOW BINARY LOG STATUS")
+        if not isinstance(rows, list):
             rows = panelMysql.panelMysql().query("show master status")
         current_log = ""
         if not isinstance(rows, list):
@@ -3565,7 +3614,7 @@ SetLink
             result = mysql_obj.execute(
                 "ALTER USER `{}`@`{}` IDENTIFIED BY '{}';".format(username, host, newpassword)
             )
-        elif any(mariadb_ver in m_version for mariadb_ver in ['10.5.', '10.4.', '10.6.', '10.7.', '10.11.', '11.3.', '11.4', '11.8']):
+        elif supports_alter_user_password(m_version):
             accept = self.map_to_list(mysql_obj.query(
                 "select Host from mysql.user where User='{}' AND Host!='localhost'".format(username)
             ))

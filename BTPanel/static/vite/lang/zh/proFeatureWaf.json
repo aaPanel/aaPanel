@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "通过智能 Web 安全防护，保护网站免受恶意流量、CC 攻击、漏洞扫描和可疑请求的侵扰。",
+				"features": {
+					"cc": "CC 攻击防护",
+					"hacker": "阻止常见 Web 威胁",
+					"keyword": "关键词拦截",
+					"nginx": "仅支持 Nginx",
+					"scan": "恶意扫描检测"
+				},
+				"install": "立即安装",
+				"title": "Nginx WAF功能简介"
+			},
+			"tabs": {
+				"area": "地区限制",
+				"block": "防护事件",
+				"custom": "自定义规则",
+				"flow": "流量限制",
+				"map": "攻击地图",
+				"overview": "概览",
+				"report": "攻击报表",
+				"rules": "黑白名单",
+				"setting": "全局设置",
+				"site": "网站防护"
+			}
+		}
+	}
+}

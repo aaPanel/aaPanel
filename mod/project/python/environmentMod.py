@@ -30,6 +30,18 @@ from mod.project.python.pyenv_tool import (
 from mod.base import json_response
 EnvironmentReporter().init_report()
 
+
+_PANEL_PYENV_PATH = "/www/server/panel/pyenv"
+
+
+def is_panel_pyenv_path(bin_path):
+    """ 判断Python程序是否属于面板内置pyenv环境 """
+    if not bin_path:
+        return False
+    panel_pyenv = os.path.normpath(_PANEL_PYENV_PATH)
+    candidate = os.path.normpath(str(bin_path))
+    return candidate == panel_pyenv or candidate.startswith(panel_pyenv + os.sep)
+
 class main:
     @staticmethod
     def create_python_env(get):
@@ -75,8 +87,16 @@ class main:
                 can_create=i.can_create,
                 can_set_default=i.can_set_default,
                 path_name=i.path_name,
-                from_panel=any((i.bin_path.startswith(x) for x in
-                                (python_manager_path(), pyenv_path()))) and i.env_type == "system"
+                from_panel=(
+                    i.env_type == "system" and (
+                        any(i.bin_path.startswith(x) for x in
+                            (python_manager_path(), pyenv_path())) or
+                        is_panel_pyenv_path(i.bin_path)
+                    )
+                ),
+                # panel/pyenv 仅供面板自身使用，仍允许基于它创建 venv
+                # 但禁止直接拿它创建项目，避免破坏面板运行环境
+                can_create_project=not is_panel_pyenv_path(i.bin_path)
             ) for i in em.all_env
         }
         data = list(env_map.values())

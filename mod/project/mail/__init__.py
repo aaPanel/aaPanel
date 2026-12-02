@@ -49,6 +49,7 @@ from flask_compress import Compress
 
 cache = SimpleCache(5000)
 import public
+from public.websocket_csrf import INVALID_REQUEST_TOKEN_HEAD, check_csrf_websocket, remember_panel_origin
 
 # 初始化Flask应用
 app = Flask(
@@ -58,7 +59,6 @@ app = Flask(
 
 # 匹配你的 URL 格式：/apsess_xxx/...
 APSESS_PATH_RE = re.compile(r"^/((?:apsess_)+[A-Za-z0-9]{16,32})(/.*|$)")
-INVALID_REQUEST_TOKEN_HEAD = '__APSESS_INVALID__'
 PANEL_STATIC_EXTENSIONS = frozenset((
     'css', 'js', 'png', 'jpg', 'jpeg', 'gif', 'ico', 'svg',
     'woff', 'woff2', 'ttf', 'otf', 'eot', 'map', 'json'
@@ -227,6 +227,7 @@ if app.config['SSL']:
     app.config['SESSION_COOKIE_SECURE'] = True
 
 Session(app)
+app.after_request(remember_panel_origin)
 wrap_apsess_middleware(app)
 
 import common
@@ -407,7 +408,7 @@ except Exception as e:
 
 # ===================================Flask HOOK========================#
 # Flask请求勾子
-from flask import current_app
+from public.client_ip import INVALID_PROXY_IP, apply_client_ip, get_proxy_client_ip, init_cdn_config as _secure_init_cdn_config
 
 
 @app.before_request
@@ -417,21 +418,11 @@ def request_check():
         return apsess_response
     is_static_asset = is_static_asset_request()
     # 获取客户端真实IP，判断是否启动CDN代理
-    CDN_PROXY = current_app.config.get('CDN_PROXY', False)
-    if CDN_PROXY:
-        if 'CF-Connecting-IP' in request.headers:
-            x_real_ip = request.headers['CF-Connecting-IP']
-        elif 'X-Forwarded-For' in request.headers:
-            x_real_ip = request.headers['X-Forwarded-For'].split(',')[0].strip()
-        else:
-            x_real_ip = request.headers.get('X-Real-Ip')
-    else:
-        x_real_ip = request.headers.get('X-Real-Ip')
+    x_real_ip = get_proxy_client_ip()
+    if x_real_ip is INVALID_PROXY_IP:
+        return abort(404)
     if x_real_ip:
-        if not public.is_ipv4(x_real_ip) and not public.is_ipv6(x_real_ip):
-            return abort(404)
-        request.remote_addr = x_real_ip
-        request.environ.setdefault('REMOTE_PORT', public.get_remote_port())
+        apply_client_ip(x_real_ip)
     # 过滤菜单
     if not is_static_asset and 'uid' in session and session['uid'] != 1 and not public.user_router_authority():
         if public.M('users').where('id=?', (session['uid'],)).select():
@@ -3788,31 +3779,6 @@ def close_sock_shell():
     cache.delete(skey)
     return json.dumps(public.return_data(True,
                                          'Successful operation!')), json_header
-
-
-def check_csrf_websocket(ws, args):
-    '''
-        @name 检查websocket是否被csrf攻击
-        @author hwliang<2021-07-24>
-        @param ws<WebSocket> websocket对像
-        @return void
-    '''
-    if g.is_aes: return True
-    if g.api_request: return True
-    if public.is_debug(): return True
-    is_success = True
-    if not 'x-http-token' in args:
-        is_success = False
-
-    if is_success:
-        if public.get_csrf_sess_html_token_value() != args['x-http-token']:
-            is_success = False
-
-    if not is_success:
-        ws.send('token error')
-        return False
-
-    return True
 
 
 @sockets.route('/webssh')
@@ -7433,28 +7399,7 @@ def google_callback():
 
 
 # 初始化CDN的配置
-def init_cdn_config(app):
-    config_path = '/www/server/panel/config/cdn.conf'
-    config_dir = os.path.dirname(config_path)
-    # 确保配置目录存在
-    if not os.path.exists(config_dir):
-        app.config['CDN_PROXY'] = False
-        return
-    if not os.path.exists(config_path):
-        app.config['CDN_PROXY'] = False
-        with open(config_path, 'w') as f:
-            f.write('CDN_PROXY=False')
-        return
-    with open(config_path, 'r') as f:
-        content = f.read().strip()
-        if content == 'CDN_PROXY=True':
-            app.config['CDN_PROXY'] = True
-        else:
-            app.config['CDN_PROXY'] = False
-    return
-
-
-init_cdn_config(app)
+_secure_init_cdn_config(app)
 
 
 def _has_panel_static_extension(path):

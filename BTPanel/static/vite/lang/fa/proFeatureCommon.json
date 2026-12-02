@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "تایید کنید"
+			},
+			"field": {
+				"document_root": "ریشه سند",
+				"operate": "عمل کند",
+				"username": "نام کاربری"
+			},
+			"proFeature": {
+				"upgrade": "ارتقا به Pro"
+			}
+		}
+	}
+}

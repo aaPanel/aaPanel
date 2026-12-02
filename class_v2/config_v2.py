@@ -1227,6 +1227,10 @@ class config:
   `id` INTEGER PRIMARY KEY AUTOINCREMENT,
   `pro` INTEGER,
   `mem` INTEGER,
+  `swap_percent` INTEGER DEFAULT 0,
+  `swap_total` INTEGER DEFAULT 0,
+  `swap_used` INTEGER DEFAULT 0,
+  `swap_free` INTEGER DEFAULT 0,
   `addtime` INTEGER
 );
 """,
@@ -1268,6 +1272,7 @@ class config:
   `disk_top` REAL,
   `net_top` REAL,
   `all_top` REAL,
+  `swap_top` REAL DEFAULT '[]',
   `addtime` INTEGER
 );
 """
@@ -2714,6 +2719,34 @@ class config:
         return result
 
     @staticmethod
+    def get_hide_menu_ids() -> list:
+        hide_menu_file = 'config/hide_menu.json'
+        try:
+            if not os.path.exists(hide_menu_file):
+                public.writeFile(hide_menu_file, '[]')
+
+            hide_content = public.ReadFile(hide_menu_file)
+            if hide_content:
+                hide_parsed = json.loads(hide_content)
+                if isinstance(hide_parsed, list):
+                    return [item for item in hide_parsed if isinstance(item, str)]
+        except Exception:
+            pass
+        return []
+
+    @staticmethod
+    def __append_global_search_menu(result: list, hide_menu: list) -> list:
+        result.append({
+            'id': 'global_search',
+            'title': public.lang('Global Search'),
+            'href': '',
+            'class': 'menu_search',
+            'show': 'global_search' not in hide_menu,
+            'sort': 0,
+        })
+        return result
+
+    @staticmethod
     def __filter_users_menu(uid: int, menu_init_data: list, result: list) -> list:
         if not uid or not menu_init_data or not result:
             return []
@@ -2730,6 +2763,8 @@ class config:
                 try:  # "memuA" "dologin" must be enable
                     if i.get('id') == 'dologin' or i.get('id') == 'memuA':
                         i['show'] = True
+                    elif i['id'] not in menu_dict:
+                        i['show'] = False
                     elif menu_dict[i['id']] in user_authority['menu']:
                         i['show'] = True
                     else:
@@ -2752,7 +2787,6 @@ class config:
             @return list
         """
         menu_path = 'config/menu.json'
-        hide_menu_file = 'config/hide_menu.json'
         menu_init_data = []
         try:
             menu_file = public.ReadFile(menu_path)
@@ -2764,18 +2798,7 @@ class config:
         except (json.JSONDecodeError, TypeError, ValueError) as e:
             menu_init_data = []
 
-        hide_menu = []
-        try:
-            if not os.path.exists(hide_menu_file):
-                public.writeFile(hide_menu_file, '[]')
-
-            hide_content = public.ReadFile(hide_menu_file)
-            if hide_content:
-                hide_parsed = json.loads(hide_content)
-                if isinstance(hide_parsed, list):
-                    hide_menu = [item for item in hide_parsed if isinstance(item, str)]
-        except Exception as e:
-            hide_menu = []
+        hide_menu = self.get_hide_menu_ids()
 
         result = [
             {
@@ -2793,6 +2816,7 @@ class config:
         if session.get("tmp_login"):  # template login all mune
             return public.return_message(0, 0, sorted(result, key=lambda x: x['sort']))
 
+        result = self.__append_global_search_menu(result, hide_menu)
         if uid and uid != 1: # maybe other user
             result = self.__filter_users_menu(uid, menu_init_data, result)
             return public.return_message(0, 0, sorted(result, key=lambda x: x['sort']))
@@ -3663,6 +3687,63 @@ class config:
                 data[key] = x
         return data
 
+    # 只需处理一次、处理过（已提交或手动关闭）就不再展示的问卷类型 product_type
+    # 后续新增一次性问卷在此追加
+    # 固定编号: 18 = 安全概览页满意度调查
+    # 固定编号: 19 = 安装7天后自动弹窗 NPS 问卷
+    NPS_ONCE_PRODUCT_TYPES = (18, 19)
+
+    # 本地持久化「已处理」问卷类型的文件
+    NPS_HANDLED_FILE = 'data/nps_handled.json'
+
+    def _nps_handled_types(self):
+        """读取本地已处理（已提交或已关闭）的问卷类型集合。"""
+        try:
+            content = public.ReadFile(self.NPS_HANDLED_FILE)
+            data = json.loads(content or '[]')
+            if isinstance(data, list):
+                return {int(x) for x in data}
+        except Exception:
+            pass
+        return set()
+
+    def _mark_nps_handled(self, product_type):
+        """标记某个问卷类型已处理，后续 get_nps_new 不再展示。"""
+        handled = self._nps_handled_types()
+        handled.add(int(product_type))
+        public.WriteFile(self.NPS_HANDLED_FILE, json.dumps(sorted(handled)))
+
+    def _calc_install_days(self):
+        """安装完成时间 → 运行天数。"""
+        mark = '{}/data/install_finished.mark'.format(public.get_panel_path())
+        if os.path.exists(mark):
+            try:
+                return int((time.time() - os.path.getmtime(mark)) / 86400)
+            except Exception:
+                pass
+        # fallback：沿用现有 NPS 的首次检查时间戳
+        if os.path.exists('data/panel_nps_time.pl'):
+            try:
+                t = float(public.ReadFile('data/panel_nps_time.pl'))
+                return int((time.time() - t) / 86400)
+            except Exception:
+                pass
+        return 0
+
+    def get_nps_status(self, get=None):
+        """本地判定是否需要弹 NPS 问卷（内部方法，返回 dict，供 get_public_config_simple 合并）。"""
+        product_type = 19  # 7天后问卷调查题目编号
+        safe_day = self._calc_install_days()   # 安装后运行天数
+        handled = product_type in self.NPS_ONCE_PRODUCT_TYPES \
+            and product_type in self._nps_handled_types()   # 是否已处理（提交/关闭）
+        need_nps = (safe_day >= 7) and not handled
+        return {
+            'status': need_nps,          # 是否需要弹 NPS 问卷
+            'product_type': product_type,
+        }
+
+
+
     # 检查是否提交过问卷
     def check_nps(self, get):
         # 校验参数
@@ -3732,6 +3813,11 @@ class config:
                      'is_submit': res.get('res', False)
                  }}
 
+        # 一次性问卷
+        product_type = int(get.get('product_type', 1))
+        if product_type in self.NPS_ONCE_PRODUCT_TYPES and product_type in self._nps_handled_types():
+            datas['res']['is_submit'] = True
+
         cache.set(ikey, datas, 3600)
         # if res['success']:
         # return public.return_message(0, 0, public.lang("Questionnaire has been submitted"))
@@ -3754,25 +3840,66 @@ class config:
             public.print_log("error info: {}".format(ex))
             return public.return_message(-1, 0, str(ex))
 
+        product_type = int(get.get('product_type', 1))
+
+        # 一次性问卷
+        if product_type in self.NPS_ONCE_PRODUCT_TYPES \
+                and product_type in self._nps_handled_types():
+            # return public.return_message(0, 0, {'answered': True})
+            return public.return_message(0, 0, {})
+
         try:
             # 官网接口 需替换
             url = '{}/api/panel/nps/questions'.format(public.OfficialApiBase())
             data = {
-                'product_type': get.get('product_type', 1),
+                'product_type': product_type,
                 # 'action': "list",
                 # 'version': get.get('version', -1)
             }
             # request发送post请求并指定form_data参数
             res = public.httpPost(url, data)
-            # public.print_log("获取问卷@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@   {}".format(res))
+            # public.print_log("获取问卷  {}".format(res))
             try:
                 res = json.loads(res)
             except:
                 pass
+            res = self._normalize_nps_questions(res)
             return public.return_message(0, 0, res)
 
         except:
             return public.return_message(-1, 0, public.lang("Failed to obtain questionnaire"))
+
+    @staticmethod
+    def _normalize_nps_questions(res):
+        """
+        归一化官网题目：只增不删，保证每道题都带 options / max_select / question_type，
+        每个选项都带 value / label / description / allow_supplement（是否允许补充说明）。
+        结构不符或出现异常时原样返回，不影响旧版。
+        """
+        try:
+            if not isinstance(res, dict) or not isinstance(res.get('res'), list):
+                return res
+            for q in res['res']:
+                if not isinstance(q, dict):
+                    continue
+                options = q.get('options')
+                if not isinstance(options, list):
+                    options = []
+                for opt in options:
+                    if not isinstance(opt, dict):
+                        continue
+                    opt.setdefault('value', '')
+                    opt.setdefault('label', '')
+                    opt.setdefault('description', '')
+                    opt['allow_supplement'] = bool(opt.get('allow_supplement', False))
+                q['options'] = options
+                if 'question_type' not in q:
+                    q['question_type'] = 1 if options else 0
+                if 'max_select' not in q:
+                    q['max_select'] = len(options)
+        except Exception:
+            pass
+        return res
 
     def write_nps_new(self, get):
         '''
@@ -3883,9 +4010,31 @@ class config:
             }
 
         if res['success']:
+            # 一次性问卷 提交成功后本地标记
+            product_type = int(get.get('product_type', 1))
+            if product_type in self.NPS_ONCE_PRODUCT_TYPES:
+                self._mark_nps_handled(product_type)
             return public.return_message(0, 0, public.lang("Submitted successfully"))
 
         return public.return_message(-1, 0, res['res'] if 'res' in res else "The submission failed, please check to connect to the node")
+
+    def mark_nps_handled(self, get):
+        """
+        一次性问卷 已处理:标记后该问卷类型不再展示
+        """
+        try:
+            get.validate([
+                Param('product_type').Integer(),
+            ], [
+                public.validate.trim_filter(),
+            ])
+        except Exception as ex:
+            public.print_log("error info: {}".format(ex))
+            return public.return_message(-1, 0, str(ex))
+
+        product_type = int(get.get('product_type', 1))
+        self._mark_nps_handled(product_type)
+        return public.return_message(0, 0, public.lang("Success"))
 
     # Get all translations
     def get_translations(self, args: public.dict_obj):
@@ -4053,23 +4202,13 @@ class config:
     # 设置CDN代理状态
     def set_cdn_status(self, get):
         from flask import current_app
+        from public.client_ip import write_cdn_config
         try:
             cdn_switch = int(get.get('cdn_switch', 0))
-            config_path = '/www/server/panel/config/cdn.conf'
-            config_dir = os.path.dirname(config_path)
-
-            # 确保配置目录存在
-            if not os.path.exists(config_dir):
-                os.makedirs(config_dir)
-
-            # 写入配置文件
-            with open(config_path, 'w') as f:
-                if cdn_switch == 1:
-                    current_app.config['CDN_PROXY'] = True
-                    f.write('CDN_PROXY=True')
-                elif cdn_switch == 0:
-                    current_app.config['CDN_PROXY'] = False
-                    f.write('CDN_PROXY=False')
+            if cdn_switch == 1:
+                write_cdn_config(cdn_proxy=True, app=current_app)
+            elif cdn_switch == 0:
+                write_cdn_config(cdn_proxy=False, app=current_app)
             return public.success_v2(f"CDN proxy status updated successfully")
         except Exception as e:
             return public.fail_v2(str(e))

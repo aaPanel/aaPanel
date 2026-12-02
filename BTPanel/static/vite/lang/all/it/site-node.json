@@ -79,5 +79,16 @@
 	"3b5e49a81a141e2d63b8dad2964e33dc": "Indirizzo locale",
 	"c7dea2e82a3d73a2ec514438b7f8a879": "Disabilita mappatura!, Vuoi continuare?",
 	"1e0987441b69ab74d07cb865b2828245": "Abilita la mappatura!, Vuoi continuare?",
-	"63d7b382680de0dacf15b200233990b1": "Il formato del nome del dominio legato non è corretto"
+	"63d7b382680de0dacf15b200233990b1": "Il formato del nome del dominio legato non è corretto",
+	"a0d4cc0f54602c3f247c72f15a7d2dbf": "Suggerimenti",
+	"1ca1c9240421c61d67c7c5d1f50db29b": "Nome dell’applicazione PM2",
+	"163f5c58d139e1ba3df7fdb46c4fb76c": "Identificato dal processo PM2 in esecuzione",
+	"cd09be67eb9f5f485217b6772022a644": "Modalità di esecuzione",
+	"c934d13bae6e02e5f33e2ea0cf77d914": "Cluster · {0} istanze",
+	"36c81967df3424f919e89b09ed34c90d": "Fork",
+	"c209265965f3eb2808bd698a6b405376": "Configurazione di esecuzione PM2 attuale",
+	"3edec46a6567c71e7137bcd7500980eb": "Importazione tramite scansione PM2",
+	"1dfb147ec1db6461c2a23f6c32e38eb6": "Progetto PM2 non Node",
+	"33ba5035d23315c68e0ccac23a217839": "Progetto PM2 arrestato",
+	"a507d6140a64f360a17a1353d39476d2": "Progetto PM2 già importato"
 }

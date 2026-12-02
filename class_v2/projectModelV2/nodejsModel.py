@@ -1197,6 +1197,36 @@ export PATH
         cmd_text = ' '.join([str(i).lower() for i in cmdline])
         return cmd_text.find('pm2') != -1
 
+    def _is_pm2_managed_process(self, pid):
+        '''
+            @name 判断进程是否由 PM2 God Daemon 托管（父进程链上存在 God Daemon）
+            用于扫描导入去重：pm2 start npm/yarn 时，npm/yarn 进程的父进程即
+            God Daemon，该进程应只在 PM2 候选呈现，避免与 PM2 候选重复
+        '''
+        try:
+            p = psutil.Process(int(pid))
+        except:
+            return False
+        seen = set()
+        for _ in range(8):
+            try:
+                parent = p.parent()
+            except:
+                return False
+            if parent is None:
+                return False
+            if parent.pid in seen:
+                return False
+            seen.add(parent.pid)
+            try:
+                cmd_text = ' '.join([str(i) for i in parent.cmdline()])
+            except:
+                cmd_text = ''
+            if 'God' in cmd_text and 'PM2' in cmd_text.upper():
+                return True
+            p = parent
+        return False
+
     def _is_docker_process(self, pid):
         try:
             cgroup_file = '/proc/{}/cgroup'.format(pid)
@@ -1403,6 +1433,7 @@ export PATH
         manager = package_command['manager']
         if not manager: return None, 'not_package_manager'
         if self._is_pm2_cmdline(process_info['cmdline']): return None, 'unsupported'
+        if self._is_pm2_managed_process(pid): return None, 'pm2_managed'
         if self._is_docker_process(pid): return None, 'unsupported'
         project_cwd = self._find_package_root(process_info.get('cwd', ''))
         if not project_cwd: return None, 'no_package_json'
@@ -1461,9 +1492,160 @@ export PATH
         }
         return candidate, ''
 
+    def _get_existing_pm2_keys(self):
+        '''
+            @name 已导入 PM2 项目的关联键集合（instance_id|pm2_name）
+            用于扫描导入时判定 PM2 项目是否已导入
+        '''
+        keys = set()
+        try:
+            project_list = public.M('sites').where('project_type=?', ('Node',)).field(
+                'project_config').select() or []
+            for project in project_list:
+                try:
+                    cfg = json.loads(project.get('project_config', '{}'))
+                    if cfg.get('start_type') == 'pm2' or cfg.get('import_source') == 'pm2':
+                        iid = str(cfg.get('pm2_instance_id', '') or '')
+                        name = str(cfg.get('pm2_name', '') or '')
+                        if iid and name:
+                            keys.add('{}|{}'.format(iid, name))
+                except:
+                    pass
+        except:
+            pass
+        return keys
+
+    def _is_pm2_node_project(self, entry):
+        '''
+            @name 判断 PM2 jlist 项是否为 Node.js 项目
+            过滤 Python / Shell / 普通二进制程序
+        '''
+        pm2_env = entry.get('pm2_env') or {}
+        interpreter = str(pm2_env.get('exec_interpreter', '') or '').lower()
+        if 'node' in interpreter:
+            return True
+        exec_path = str(pm2_env.get('pm_exec_path', '') or '')
+        if re.search(r'\.(js|cjs|mjs|ts|mts|cts)$', exec_path, re.IGNORECASE):
+            return True
+        return False
+
+    def _pm2_jlist_to_candidates(self, instance, jlist, existing_paths, existing_names, existing_pm2_keys, panel_pm2_by_user=None):
+        '''
+            @name 将 PM2 实例的 jlist 映射为扫描导入候选（同构于 npm 候选）
+            @return (candidates, skipped) skipped 含 non_node/stopped/already_imported
+        '''
+        candidates = []
+        skipped = {'non_node': 0, 'stopped': 0, 'already_imported': 0}
+        instance_id = instance.get('instance_id', '')
+        # 按 name 分组（cluster 模式多个 pm_id 共享同名）
+        groups = {}
+        order = []
+        for entry in jlist:
+            if not isinstance(entry, dict):
+                continue
+            name = entry.get('name', '')
+            if name in ('pm2-sysmonit', 'pm2-logrotate'):
+                continue
+            if name not in groups:
+                groups[name] = []
+                order.append(name)
+            groups[name].append(entry)
+        for name in order:
+            entries = groups[name]
+            rep = entries[0]
+            pm2_env = rep.get('pm2_env') or {}
+            status = pm2_env.get('status', '')
+            if status != 'online':
+                skipped['stopped'] += 1
+                continue
+            if not self._is_pm2_node_project(rep):
+                skipped['non_node'] += 1
+                continue
+            project_cwd = os.path.realpath(pm2_env.get('pm_cwd') or '')
+            if not project_cwd:
+                skipped['non_node'] += 1
+                continue
+            pm2_key = '{}|{}'.format(instance_id, name)
+            # 已导入判定：1) 扫描/Monitor 导入的 PM2 项目（instance_id|pm2_name）
+            #             2) 面板创建的 ecosystem PM2 项目（run_user|pm2_name，无 instance_id）
+            panel_names = (panel_pm2_by_user or {}).get(instance.get('user', ''), set())
+            if pm2_key in existing_pm2_keys or name in panel_names:
+                skipped['already_imported'] += 1
+                continue
+            # pids + 监听端口（PM2 fork 包装 npm/yarn 时，真正监听端口的
+            # 是 jlist pid 的子/孙进程，需递归展开子进程再探测）
+            pids = []
+            for e in entries:
+                pid = e.get('pid', 0)
+                if pid:
+                    pids.extend(self._collect_child_pids(int(pid)))
+            pids = sorted(set(pids))
+            listen_info = self._get_listen_info_by_pids(pids)
+            primary_listen = self._get_primary_listen(listen_info)
+            port = int(primary_listen.get('port', 0)) if primary_listen else 0
+            if not port:
+                try:
+                    port = int(pm2_env.get('env', {}).get('PORT', 0) or 0)
+                except:
+                    port = 0
+            raw_name = name
+            project_name = self._make_unique_project_name(name, existing_names, rep.get('pid', 0))
+            existing_names.add(project_name)
+            exec_mode = pm2_env.get('exec_mode', 'fork_mode') or 'fork_mode'
+            warnings = []
+            if project_name != raw_name:
+                warnings.append('Project name normalized from [{}] to [{}].'.format(raw_name, project_name))
+            if not port:
+                warnings.append('No listening port was detected, please confirm manually.')
+            script_path = pm2_env.get('pm_exec_path', '') or ''
+            scan_source = '{}:{}:{}'.format(instance_id, name, rep.get('pm_id', 0))
+            candidate = {
+                'scan_id': hashlib.sha1(scan_source.encode('utf-8')).hexdigest()[:16],
+                'pid': int(rep.get('pid', 0) or 0),
+                'pids': pids,
+                'ppid': 0,
+                'process_name': name,
+                'process_cwd': project_cwd,
+                'cmdline': [],
+                'detected_command': 'pm2 {}'.format(name),
+                'project_cwd': project_cwd,
+                'project_name': project_name,
+                'raw_project_name': raw_name,
+                'normalized_project_name': self._normalize_project_name(name, rep.get('pm_id', 0)),
+                'package_manager': 'pm2',
+                'pkg_manager': 'pm2',
+                'project_script': script_path,
+                'start_command': 'pm2 restart {}'.format(name),
+                'script_source': 'pm2 {}'.format(name),
+                'port': port,
+                'ports': [i['port'] for i in listen_info],
+                'listen_addr': primary_listen.get('local_addr', '') if primary_listen else '',
+                'listen_info': listen_info,
+                'run_user': instance.get('user', 'www') or 'www',
+                'nodejs_version': self._extract_nodejs_version_from_path(pm2_env.get('exec_interpreter', '') or '') or pm2_env.get('node_version', '') or instance.get('node_version', '') or '',
+                'status': 'importable' if port else 'need_confirm',
+                'warnings': warnings,
+                'start_type': 'pm2',
+                # PM2 关联字段
+                'pm2_instance_id': instance_id,
+                'pm2_name': name,
+                'pm2_namespace': pm2_env.get('namespace', 'default'),
+                'pm2_pm_id': rep.get('pm_id', 0),
+                'pm2_exec_path': script_path,
+                'pm2_exec_interpreter': pm2_env.get('exec_interpreter', '') or '',
+                'pm2_exec_mode': exec_mode,
+                'pm2_instances': len(entries),
+                'pm2_args': pm2_env.get('args', '') or '',
+                'pm2_env': pm2_env.get('env', {}) or {},
+                'pm2_node_version': self._extract_nodejs_version_from_path(pm2_env.get('exec_interpreter', '') or '') or pm2_env.get('node_version', '') or '',
+                'pm2_autorestart': bool(pm2_env.get('autorestart', True)),
+            }
+            candidates.append(candidate)
+        return candidates, skipped
+
     def scan_import_projects(self, get):
         '''
-            @name 扫描可导入的Node项目
+            @name 扫描可导入的Node项目（npm/pnpm/yarn + PM2）
             @return dict
         '''
         # 先挂载系统/NVM node（幂等，60s 内重复扫描直接取缓存）：
@@ -1477,7 +1659,12 @@ export PATH
             'no_script_match': 0,
             'already_imported': 0,
             'unreadable': 0,
-            'duplicated': 0
+            'duplicated': 0,
+            'pm2_managed': 0,
+            # PM2 扫描专用计数
+            'pm2_non_node': 0,
+            'pm2_stopped': 0,
+            'pm2_already_imported': 0,
         }
         candidates = []
         seen_keys = set()
@@ -1505,11 +1692,38 @@ export PATH
             seen_keys.add(scan_key)
             existing_names.add(candidate['project_name'])
             candidates.append(candidate)
+
+        # ---- PM2 项目扫描（复用 PM2 实例发现底座） ----
+        try:
+            from mod.project.nodejs import pm2Mod
+            pm2_obj = pm2Mod.main()
+            existing_pm2_keys = self._get_existing_pm2_keys()
+            panel_pm2_by_user = pm2_obj._panel_created_pm2_names()
+            for instance in pm2_obj.scan_pm2_instances():
+                jlist, reason = pm2_obj.get_pm2_instance_jlist(instance)
+                if reason:
+                    continue
+                pm2_candidates, pm2_skipped = self._pm2_jlist_to_candidates(
+                    instance, jlist, existing_paths, existing_names, existing_pm2_keys,
+                    panel_pm2_by_user)
+                skipped['pm2_non_node'] += pm2_skipped.get('non_node', 0)
+                skipped['pm2_stopped'] += pm2_skipped.get('stopped', 0)
+                skipped['pm2_already_imported'] += pm2_skipped.get('already_imported', 0)
+                for candidate in pm2_candidates:
+                    scan_key = 'pm2|{}|{}'.format(candidate['pm2_instance_id'], candidate['pm2_name'])
+                    if scan_key in seen_keys:
+                        skipped['duplicated'] += 1
+                        continue
+                    seen_keys.add(scan_key)
+                    candidates.append(candidate)
+        except Exception as ex:
+            public.print_log('scan PM2 import projects error: {}'.format(ex))
+
         data = {
             'total': len(candidates),
             'matched_processes': matched_processes,
             'skipped': skipped,
-            'supported_package_managers': ['npm', 'pnpm', 'yarn'],
+            'supported_package_managers': ['npm', 'pnpm', 'yarn', 'pm2'],
             'data': candidates
         }
         public.set_module_logs('node_site', 'scan_import_projects')
@@ -1534,6 +1748,9 @@ export PATH
         '''
         if not isinstance(get, public.dict_obj):
             get = public.to_dict_obj(get)
+        # PM2 候选走独立导入分支（只写库 + 关联，不执行 pm2 start）
+        if str(get.get('start_type', '') or '') == 'pm2' or str(get.get('pm2_instance_id', '') or ''):
+            return self.create_pm2_import_project(get)
         try:
             pid = int(get.get('pid', 0))
         except:
@@ -1646,6 +1863,183 @@ export PATH
         if 'status' in return_message: del return_message['status']
         public.set_module_logs('node_site', 'create_scan_import_project')
         return public.return_message(0, 0, return_message)
+
+    def create_pm2_import_project(self, get):
+        '''
+            @name 导入 PM2 项目（扫描导入 / PM2 Monitor 共用）
+            仅建立面板记录与 PM2 关联，不执行 pm2 start，避免重复启动与端口冲突
+            @param get<dict_obj>{
+                pm2_instance_id: str<PM2 实例唯一标识>
+                pm2_name: str<PM2 应用名称>
+                project_name: str<面板项目名称>
+                project_cwd: str<项目目录>
+                port: int<项目端口，已停止项目允许为空>
+                run_user: str<运行用户>
+                nodejs_version: str<nodejs版本>
+                bind_extranet: int<是否绑定外网>
+                domains: list<域名列表>
+                project_ps: str<项目备注>
+                is_power_on: int<是否开机启动>
+                max_memory_limit: int<最大内存限制>
+            }
+            @return dict
+        '''
+        if not isinstance(get, public.dict_obj):
+            get = public.to_dict_obj(get)
+        from mod.project.nodejs import pm2Mod
+        instance_id = str(get.get('pm2_instance_id', '') or '').strip()
+        pm2_name = str(get.get('pm2_name', '') or '').strip()
+        if not instance_id or not pm2_name:
+            return self._nodejs_error('Missing PM2 instance or application name.')
+        project_cwd = os.path.realpath(str(get.get('project_cwd', '') or '').strip())
+        if not project_cwd or not os.path.exists(project_cwd):
+            return self._nodejs_error('The project directory does not exist: {}'.format(project_cwd))
+        # 定位实例
+        instance = None
+        for it in pm2Mod.main().scan_pm2_instances():
+            if it.get('instance_id') == instance_id:
+                instance = it
+                break
+        if not instance:
+            return self._nodejs_error('The PM2 instance no longer exists, please rescan.')
+        # 读 jlist 校验项目仍存在
+        jlist, reason = pm2Mod.main().get_pm2_instance_jlist(instance)
+        if reason:
+            return self._nodejs_error('Failed to read PM2 instance: {}'.format(reason))
+        matched = None
+        for entry in jlist:
+            if entry.get('name') == pm2_name:
+                matched = entry
+                break
+        if not matched:
+            return self._nodejs_error('The PM2 project no longer exists in the instance: {}'.format(pm2_name))
+        pm2_env = matched.get('pm2_env') or {}
+        status = pm2_env.get('status', '')
+        try:
+            port = int(str(get.get('port', '') or '').strip() or 0)
+        except:
+            port = 0
+        if port < 0 or port > 65535:
+            return self._nodejs_error('The project port is invalid: {}'.format(port))
+        if port == 443:
+            return self._nodejs_error(public.lang('Do not use system ports 443.'))
+        if port and self.check_port_is_used(port, True):
+            return self._nodejs_error('This port is already occupied by an aaPanel Node project, port: {}'.format(port))
+        # 已导入检查（PM2 关联双通道：instance_id|pm2_name + 面板创建项目 run_user|pm2_name）
+        _, existing_names = self._get_existing_node_scan_targets()
+        existing_pm2_keys = self._get_existing_pm2_keys()
+        panel_pm2_by_user = pm2Mod.main()._panel_created_pm2_names()
+        _panel_names = panel_pm2_by_user.get(instance.get('user', ''), set())
+        if '{}|{}'.format(instance_id, pm2_name) in existing_pm2_keys or pm2_name in _panel_names:
+            return self._nodejs_error('The PM2 project has already been imported.')
+        project_name = self._make_unique_project_name(
+            get.get('project_name', pm2_name), existing_names, matched.get('pid', 0))
+        run_user = str(get.get('run_user', instance.get('user', 'www')) or 'www').strip()
+        nodejs_version = str(get.get('nodejs_version', '') or '').strip()
+        if not nodejs_version:
+            nodejs_version = self._extract_nodejs_version_from_path(pm2_env.get('exec_interpreter', '') or '') or pm2_env.get('node_version', '') or instance.get('node_version', '') or ''
+        if not nodejs_version:
+            nodejs_version = self._get_default_nodejs_version()
+        # PM2 项目由原实例的 node 运行，nodejs_version 仅作展示/参考，不阻塞导入
+        try:
+            bind_extranet = int(get.get('bind_extranet', 0) or 0)
+        except:
+            bind_extranet = 0
+        try:
+            is_power_on = int(get.get('is_power_on', 0) or 0)
+        except:
+            is_power_on = 0
+        try:
+            max_memory_limit = int(get.get('max_memory_limit', 0) or 0)
+        except:
+            max_memory_limit = 0
+        format_domains, error_msg = self._format_and_validate_domains(bind_extranet, get.get('domains', []), port)
+        if error_msg: return self._nodejs_error(error_msg)
+        project_config = {
+            'project_name': project_name,
+            'project_cwd': project_cwd,
+            'project_script': pm2_env.get('pm_exec_path', '') or '',
+            'config_file': pm2_env.get('pm_exec_path', '') or '',
+            'project_type': 'pm2',
+            'start_type': 'pm2',
+            'import_source': 'pm2',
+            'pkg_manager': 'pm2',
+            'package_manager': 'pm2',
+            'bind_extranet': bind_extranet,
+            'domains': [],
+            'is_power_on': is_power_on,
+            'run_user': run_user,
+            'max_memory_limit': max_memory_limit,
+            'nodejs_version': nodejs_version,
+            'port': port,
+            # PM2 关联字段（instance_id + pm2_name 作为稳定唯一键）
+            'pm2_instance_id': instance_id,
+            'pm2_name': pm2_name,
+            'pm2_namespace': pm2_env.get('namespace', 'default'),
+            'pm2_pm_id': matched.get('pm_id', 0),
+            'pm2_exec_path': pm2_env.get('pm_exec_path', '') or '',
+            'pm2_exec_interpreter': pm2_env.get('exec_interpreter', '') or '',
+            'pm2_exec_mode': pm2_env.get('exec_mode', 'fork_mode') or 'fork_mode',
+            'pm2_instances': pm2_env.get('instances', 1) or 1,
+            'pm2_args': pm2_env.get('args', '') or '',
+            'pm2_env': pm2_env.get('env', {}) or {},
+            'pm2_node_version': self._extract_nodejs_version_from_path(pm2_env.get('exec_interpreter', '') or '') or pm2_env.get('node_version', '') or '',
+            'pm2_status': status,
+        }
+        pdata = {
+            'name': project_name,
+            'path': project_cwd,
+            'ps': str(get.get('project_ps', get.get('ps', 'PM2 Imported')) or 'PM2 Imported'),
+            'status': 1,
+            'type_id': 0,
+            'project_type': 'Node',
+            'project_config': json.dumps(project_config),
+            'addtime': public.getDate()
+        }
+        project_id = public.M('sites').insert(pdata)
+        # 在线项目写 pid 文件（便于状态检测）；已停止项目不写
+        pid = int(matched.get('pid', 0) or 0)
+        if pid:
+            pid_file = "{}/{}.pid".format(self._node_pid_path, project_name)
+            public.writeFile(pid_file, str(pid))
+        if bind_extranet:
+            get.project_name = project_name
+            get.domains = format_domains
+            self.project_add_domain(get)
+        public.WriteLog(self._log_name, 'Import PM2 project {}'.format(project_name))
+        return_message = public.return_data(True, 'Imported PM2 project successfully', project_id)
+        return_message['project_name'] = project_name
+        return_message['pm2_status'] = status
+        if 'status' in return_message: del return_message['status']
+        public.set_module_logs('node_site', 'create_pm2_import_project')
+        return public.return_message(0, 0, return_message)
+
+    def unlink_pm2_project(self, get):
+        '''
+            @name 解除 PM2 项目关联（保留面板记录，清除 pm2_* 字段）
+            用于 PM2 项目失联后的「解除关联」操作
+        '''
+        if not isinstance(get, public.dict_obj):
+            get = public.to_dict_obj(get)
+        project_name = str(get.get('project_name', '') or '').strip()
+        if not project_name:
+            return self._nodejs_error('Missing project name.')
+        project_find = self.get_project_find(project_name)
+        if not project_find:
+            return self._nodejs_error('Project does not exist.')
+        cfg = project_find['project_config']
+        if cfg.get('start_type') != 'pm2' and cfg.get('import_source') != 'pm2':
+            return self._nodejs_error('This project is not a PM2-imported project.')
+        for key in list(cfg.keys()):
+            if key.startswith('pm2_'):
+                cfg.pop(key, None)
+        cfg['start_type'] = 'package_script'
+        cfg['import_source'] = 'scan'
+        cfg['project_type'] = 'nodejs'
+        public.M('sites').where('name=?', (project_name,)).update({'project_config': json.dumps(cfg)})
+        public.WriteLog(self._log_name, 'Unlink PM2 project {}'.format(project_name))
+        public.set_module_logs('node_site', 'unlink_pm2_project')
+        return public.return_message(0, 0, 'PM2 association removed.')
 
     def create_project(self, get):
         '''
@@ -2021,7 +2415,8 @@ export PATH
                     res = comMod.main().set_project_status(public.to_dict_obj(
                         {"project_name": project['name'], "project_type": p_type, "status": operation_type,
                          "pm2_name": project['project_config'].get('pm2_name'),
-                         "run_user": project['project_config'].get('run_user')}))
+                         "run_user": project['project_config'].get('run_user'),
+                         "instance_id": project['project_config'].get('pm2_instance_id')}))
 
                 if res['status'] != 0:
                     msg_list.append({'name': project['name'], 'status': False, 'msg': res['message']['result']})
@@ -2256,6 +2651,11 @@ export PATH
         self.set_nginx_config(project_find)
         self.set_apache_config(project_find)
         self.set_ols_config(project_find)
+        try:
+            from script.node_requests_compat import sync_site_total
+            sync_site_total(project_name)
+        except Exception as exc:
+            public.print_log('Node site_total configuration [{}]: {}'.format(project_name, exc))
         public.serviceReload()
         return True
 
@@ -2898,6 +3298,14 @@ export PATH
             del return_message['status']
             return public.return_message(-1, 0, return_message)
 
+        # PM2 导入项目走实例 pm2 restart（不生成启动脚本、不改 pid 文件）
+        if project_find['project_config'].get('start_type') == 'pm2' or project_find['project_config'].get(
+                'import_source') == 'pm2':
+            from mod.project.nodejs import pm2Mod
+            pm2_name = project_find['project_config'].get('pm2_name', get.project_name)
+            instance_id = project_find['project_config'].get('pm2_instance_id', '')
+            return pm2Mod.main().restart(name=pm2_name, instance_id=instance_id, project_name=get.project_name)
+
         if not os.path.exists(project_find['path']):
             error_msg = 'Startup failed, Nodejs project {}, running directory {} does not exist!'.format(
                 get.project_name, project_find['path'])
@@ -3070,6 +3478,15 @@ echo $! > {pid_file}
             return_message = public.return_error(public.lang('Project does not exist'))
             del return_message['status']
             return public.return_message(-1, 0, return_message)
+
+        # PM2 导入项目走实例 pm2 stop
+        if project_find['project_config'].get('start_type') == 'pm2' or project_find['project_config'].get(
+                'import_source') == 'pm2':
+            from mod.project.nodejs import pm2Mod
+            pm2_name = project_find['project_config'].get('pm2_name', get.project_name)
+            instance_id = project_find['project_config'].get('pm2_instance_id', '')
+            return pm2Mod.main().stop(name=pm2_name, instance_id=instance_id, project_name=get.project_name)
+
         project_script = project_find['project_config']['project_script'].strip().replace('  ', ' ')
         pid_file = "{}/{}.pid".format(self._node_pid_path, get.project_name)
         if project_script.find('pm2 start') != -1:  # 处理PM2启动的项目
@@ -3175,6 +3592,21 @@ cd {}
 
         project_find = self.get_project_find(get.project_name)
         if not project_find: return public.returnMsg(False, '项目不存在')
+        # PM2 项目：日志存于 PM2 实例的 {PM2_HOME}/logs/{name}-out.log / -error.log
+        _cfg = project_find['project_config']
+        if (_cfg.get('project_type') == 'pm2' or _cfg.get('start_type') == 'pm2'
+                or _cfg.get('import_source') == 'pm2'):
+            from mod.project.nodejs import pm2Mod
+            pm2_name = _cfg.get('pm2_name', '') or project_find['name']
+            instance = pm2Mod.main()._resolve_instance(
+                instance_id=_cfg.get('pm2_instance_id', ''), name=pm2_name)
+            pm2_home = instance.get('pm2_home', '') if instance else ''
+            if pm2_home:
+                for _suffix in ('-out.log', '-error.log'):
+                    _log_file = os.path.join(pm2_home, 'logs', '{}{}'.format(pm2_name, _suffix))
+                    if os.path.exists(_log_file):
+                        return public.return_message(0, 0, self.xsssec(public.GetNumLines(_log_file, 200)))
+            return public.return_message(-1, 0, public.lang("The log file does not exist."))
         if "log_path" not in project_find['project_config']:
             log_file = "{}/{}.log".format(self._node_logs, project_find["name"])
         else:
@@ -3490,22 +3922,34 @@ cd {}
             pm2_list = pm2Mod.main().get_jlist()
             project_info['run'] = False
             pm2_name = project_info['project_config'].get("pm2_name", project_info['name'])
+            pm2_instance_id = project_info['project_config'].get('pm2_instance_id', '')
             pm2_pids = []
             project_info['project_config']['watch'] = True if project_info['project_config'].get('watch', False) in [
                 'True', 'true', True] else False
+            # PM2 项目无 ecosystem 配置文件，补 config_file 供前端展示启动文件（兼容历史导入数据）
+            if not project_info['project_config'].get('config_file'):
+                project_info['project_config']['config_file'] = (
+                    project_info['project_config'].get('pm2_exec_path')
+                    or project_info['project_config'].get('project_script') or '')
 
+            pm2_found = False
             for pm2_info in pm2_list:
                 if pm2_info.get("name") in ("pm2-sysmonit", "pm2-logrotate"):
+                    continue
+                if pm2_instance_id and pm2_info.get('pm2_instance_id') != pm2_instance_id:
                     continue
                 env_projectname = ""
                 if "pm2_env" in pm2_info and "NODE_PROJECT_NAME" in pm2_info["pm2_env"]:
                     env_projectname = pm2_info["pm2_env"]["NODE_PROJECT_NAME"]
                 if pm2_name != pm2_info.get("name") and pm2_name != env_projectname:
                     continue
+                pm2_found = True
                 project_info['run'] = pm2_info.get("pm2_env").get("status") == "online"
                 if project_info['run']:
                     pm2_pids.append(pm2_info.get("pid"))
                     break
+            # 已导入 PM2 项目在原实例中找不到 -> 标记失联
+            project_info['pm2_lost'] = not pm2_found
             project_info['load_info'] = self.get_pm2_load_info_new(pm2_pids)
         else:
             project_info['run'] = self._get_project_run_state(project_name=project_info['name'])
@@ -3563,8 +4007,21 @@ cd {}
                 from mod.project.nodejs import pm2Mod
                 pm2_list = pm2Mod.main().get_jlist()
                 pm2_name = project_name
+                pm2_instance_id = ''
+                # 已导入 PM2 项目按 project_config 关联精确匹配
+                try:
+                    row = public.M('sites').where('name=?', (project_name,)).field('project_config').find()
+                    if row:
+                        cfg = json.loads(row.get('project_config', '{}'))
+                        if cfg.get('start_type') == 'pm2' or cfg.get('import_source') == 'pm2':
+                            pm2_name = cfg.get('pm2_name', project_name)
+                            pm2_instance_id = cfg.get('pm2_instance_id', '')
+                except:
+                    pass
                 for pm2_info in pm2_list:
                     if pm2_info.get("name") in ("pm2-sysmonit", "pm2-logrotate"):
+                        continue
+                    if pm2_instance_id and pm2_info.get('pm2_instance_id') != pm2_instance_id:
                         continue
                     env_projectname = ""
                     if "pm2_env" in pm2_info and "NODE_PROJECT_NAME" in pm2_info["pm2_env"]:

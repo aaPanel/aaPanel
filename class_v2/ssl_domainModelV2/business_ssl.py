@@ -7,6 +7,7 @@ import os
 import re
 import threading
 import time
+import copy
 
 import public
 from BTPanel import app
@@ -94,19 +95,21 @@ class BusinessSSL(object):
 
     # 发送请求
     def request(self, dname):
-        try:
-            temp = json.dumps(self.__PDATA.get("data"))
-        except:
-            temp = self.__PDATA.get("data")
+        d = copy.deepcopy(self.__PDATA)
 
-        self.__PDATA["data"] = temp
+        try:
+            temp = json.dumps(d.get("data"))
+        except:
+            temp = d.get("data")
+
+        d["data"] = temp
         if not self.__userInfo.get("token"):
             raise public.HintException("Please Login First")
         url_headers = {
             "authorization": "bt {}".format(self.__userInfo["token"])
         }
         try:
-            response_data = public.httpPost(self.__APIURL + "/" + dname, data=self.__PDATA, headers=url_headers)
+            response_data = public.httpPost(self.__APIURL + "/" + dname, data=d, headers=url_headers)
         except Exception as ex:
             raise public.error_conn_cloud(str(ex))
         try:

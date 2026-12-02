@@ -6,7 +6,7 @@
 # +-------------------------------------------------------------------
 # | Author: hwliang <hwl@aapanel.com>
 # +-------------------------------------------------------------------
-import sys,os,re,time,json
+import sys,os,re,time,json,shlex
 from datetime import datetime, timedelta
 
 import requests
@@ -312,6 +312,35 @@ class data:
             pass
         return default
 
+    def _safe_rows(self, rows):
+        """
+            @name 归一化 db.Sql 查询结果
+            @desc db.Sql 出错时返回 "error: xxx" 字符串而非抛异常，
+                  这里统一转成空列表并记录日志，避免下游对字符串做下标操作
+        """
+        if isinstance(rows, list):
+            return rows
+        if rows:
+            public.print_log("GetSql select failed: {}".format(rows))
+        return []
+
+    def _ensure_sites_rname(self):
+        """
+            @name 确保 sites 表存在 rname 列
+        """
+        try:
+            cols = public.M('sites').query("PRAGMA table_info(sites)", ())
+            # 查询失败返回 error 字符串；表不存在返回空列表
+            if not isinstance(cols, list) or not cols:
+                return
+            for c in cols:
+                if isinstance(c, (list, tuple)) and len(c) > 1 and c[1] == 'rname':
+                    return
+        except Exception:
+            return
+        # execute 失败(如列已存在)仅返回 error 字符串，不会抛异常，幂等安全
+        public.M('sites').execute("ALTER TABLE 'sites' ADD 'rname' text DEFAULT ''", ())
+
     '''
      * 取数据列表
      * @param String _GET['tab'] 数据库表名
@@ -337,12 +366,9 @@ class data:
             public.print_log("error info: {}".format(ex))
             return public.return_message(-1, 0, str(ex))
 
-        # 如果网站列表包含 rname 字段排序  先检查表内是否有 rname字段
-        if hasattr(get, "order") and get.table == 'sites':
-            if get.order.startswith('rname'):
-                data = public.M('sites').find()
-                if 'rname' not in data.keys():
-                    public.M('sites').execute("ALTER TABLE 'sites' ADD 'rname' text DEFAULT ''", ())
+        # 网站列表用到 rname 字段 先确保表内已有 rname 列
+        if get.table == 'sites':
+            self._ensure_sites_rname()
         # 先检查tasks表内是否有 install_status、message字段
         if get.table == 'tasks':
             data = public.M('tasks').find()
@@ -354,6 +380,9 @@ class data:
                 public.M('tasks').execute("ALTER TABLE 'tasks' ADD 'message' TEXT DEFAULT ''", ())
         table = get.table
         data = self.GetSql(get)
+        # get.list 场景 GetSql 直接返回列表
+        if isinstance(data, list):
+            return public.return_message(0, 0, data)
         SQL = public.M(table)
         user_Data = self.get_user_power()
         if user_Data != 'all' and table in ['sites', 'databases', 'ftps']:
@@ -402,6 +431,7 @@ class data:
                 site_ids=[]
                 if table == 'databases':
                     type = '1'
+
                 for i in range(len(data['data'])):
                     #将data['data'][i]['id']添加到site_ids列表中
                     site_ids.append(data['data'][i]['id'])
@@ -913,8 +943,7 @@ class data:
 
         #是否直接返回所有列表
         if hasattr(get,'list'):
-            data = SQL.table(get.table).where(where,param).field(field).order(order).select()
-            return data
+            return self._safe_rows(SQL.table(get.table).where(where,param).field(field).order(order).select())
 
         #取总行数
         count = SQL.table(get.table).where(where,param).count()
@@ -952,10 +981,10 @@ class data:
 
         o_list = order.split(' ')
         if o_list[0] in self.__SORT_DATA:
-            data['data'] = SQL.table(get.table).where(where,param).field(field).select()
+            data['data'] = self._safe_rows(SQL.table(get.table).where(where,param).field(field).select())
             data['plist'] = {'shift':page.SHIFT,'row':page.ROW,'order':order}
         else:
-            data['data'] = SQL.table(get.table).where(where,param).order(order).field(field).limit(str(page.SHIFT)+','+str(page.ROW)).select()      #取出数据
+            data['data'] = self._safe_rows(SQL.table(get.table).where(where,param).order(order).field(field).limit(str(page.SHIFT)+','+str(page.ROW)).select())      #取出数据
 
         data['search_history'] =  public.get_search_history(get.table,search_key)
 
@@ -1204,14 +1233,37 @@ class data:
         """
             2026/2/26 调整由前端传入site_type控制输出
         """
-        project_type = ['PHP', 'WP2',' proxy' , 'Node' , 'Python', 'Go']
+        DEFAULT_PROJECT_TYPES = ['PHP', 'WP', 'WP2', 'proxy', 'Node', 'Python', 'Go']
+        TYPE_MAP = {
+            'PHP': ['PHP'],
+            'WordPress': ['WP', 'WP2'],
+            'WP': ['WP'],
+            'WP2': ['WP', 'WP2'],
+            'Node.js': ['Node'],
+            'Node': ['Node'],
+            'Go': ['Go'],
+            'Python': ['Python'],
+            'Reverse Proxy': ['proxy'],
+            'proxy': ['proxy'],
+            'all': DEFAULT_PROJECT_TYPES,
+        }
+
+        project_type = DEFAULT_PROJECT_TYPES
+        site_name = None
         if get is not None:
-            if get.get("site_type", None) in project_type:
-                project_type = [get.get("site_type")]
+            st = get.get("site_type", None)
+            if st in TYPE_MAP:
+                project_type = TYPE_MAP[st]
+            elif st in DEFAULT_PROJECT_TYPES:
+                project_type = [st]
+            site_name = (get.get('site_name') or get.get('name') or '').strip()
 
         #检测插件是否安装
         if not os.path.exists(os.path.join(public.get_panel_path(),"plugin/monitor/info.json")):
-            site_names = [ i.get('name','') for i in public.S('sites').where_in('project_type',project_type).field('name').select() if i.get('name','') !='' ]
+            query = public.S('sites').where_in('project_type', project_type)
+            if site_name:
+                query = query.where('name=?', (site_name,))
+            site_names = [ i.get('name','') for i in query.field('name').select() if i.get('name','') !='' ]
             start_date= None if get==None else get.get('start_date',None)
             end_date= None if get==None else get.get('end_date',None)
             return {'status': 0, "timestamp": int(time.time()), "message": self.get_multi_site_stats(site_names=site_names,start_date=start_date,end_date=end_date)}
@@ -1226,7 +1278,10 @@ class data:
             if int(version_list[0])==4 and int(version_list[1])<1 and int(version_list[2])<2:return {'status': 0, "timestamp": int(time.time()), "message": result}
             #取网站域名列表
             try:
-                domain_list = public.S('sites').where_in('project_type',project_type).field('name').select()
+                query = public.S('sites').where_in('project_type', project_type)
+                if site_name:
+                    query = query.where('name=?', (site_name,))
+                domain_list = query.field('name').select()
             except Exception as ex:
                 domain_list = []
             now_time = int(time.time())
@@ -1286,10 +1341,21 @@ class data:
 
     # 简化版获取网站请求数用于排序
     def get_site_request(self,get=None):
-        project_type = ['PHP', 'WP2',' proxy' , 'Node' , 'Python', 'Go']
+        DEFAULT_PROJECT_TYPES = ['PHP', 'WP', 'WP2', 'proxy', 'Node', 'Python', 'Go']
+        project_type = DEFAULT_PROJECT_TYPES
         if get is not None:
-            if get.get("site_type") and get.get("site_type") in project_type:
-                project_type = [get.get("site_type")]
+            st = get.get("site_type")
+            if st:
+                type_map = {
+                    'WordPress': ['WP', 'WP2'],
+                    'Reverse Proxy': ['proxy'],
+                    'Node.js': ['Node'],
+                    'all': DEFAULT_PROJECT_TYPES
+                }
+                if st in type_map:
+                    project_type = type_map[st]
+                elif st in DEFAULT_PROJECT_TYPES:
+                    project_type = [st]
 
         #保留免费版
         if not os.path.exists(os.path.join(public.get_panel_path(),"plugin/monitor/info.json")):
@@ -1589,6 +1655,7 @@ class data:
 
             # 处理搜索条件
             if search:
+                self._ensure_sites_rname()
                 query = query.where('s.name LIKE ? or s.rname LIKE ? or s.ps LIKE ?', (f'%{search}%', f'%{search}%', f'%{search}%'))
 
             # 获取网站类型过滤
@@ -1804,6 +1871,7 @@ class data:
 
             query = public.S('sites').prefix('').where('parent_id = ? AND project_type = ?', (parent_id, 'WP2'))
             if search:
+                self._ensure_sites_rname()
                 query = query.where('(name LIKE ? OR rname LIKE ? OR ps LIKE ?)', (f'%{search}%', f'%{search}%', f'%{search}%'))
             data = query.select()
 
@@ -2079,3 +2147,1050 @@ class data:
             pass
 
         return {'webname' : webname,'version': version}
+
+# ================================================ 网站汇总 统一展示页=====================================================
+    # 汇总获取所有类型网站/项目列表
+    def get_all_project_list(self, get=None):
+        """
+            @name 汇总获取所有类型网站/项目列表
+            @desc PHP / WordPress / Node.js / Go / Python / 反向代理 统一列表
+            @param get { search, type, status, p, limit }
+            @return {"status":0, "message":{"data":[...], "total":N, "statistics":{...}}}
+        """
+        try:
+            p = int(get.get('p', 1))
+            limit = int(get.get('limit', 10))
+        except Exception:
+            p, limit = 1, 10
+        if p < 1: p = 1
+        if limit < 1: limit = 10
+
+        search = get.get('search', '').strip()
+        type_filter = get.get('type', '').strip()        # all | PHP | WordPress | Node.js | Go | Python | Reverse Proxy
+
+        # 展示类型 -> project_type 映射
+        type_map = {
+            'PHP': ['PHP'],
+            'WordPress': ['WP', 'WP2'],
+            'Node.js': ['Node'],
+            'Go': ['Go'],
+            'Python': ['Python'],
+            'Reverse Proxy': ['proxy'],
+        }
+
+        where = "project_type IN ('PHP','WP','WP2','Node','Go','Python','proxy')"
+        args = []
+        if type_filter and type_filter != 'all':
+            pts = type_map.get(type_filter)
+            if not pts:
+                return public.return_message(-1, 0, "Unknown type: {}".format(type_filter))
+            where = "project_type IN ({})".format(','.join(['?'] * len(pts)))
+            args.extend(pts)
+        if search:
+            self._ensure_sites_rname()
+            like = "%{}%".format(search)
+            where += " AND (name LIKE ? OR rname LIKE ? OR ps LIKE ?)"
+            args.extend([like, like, like])
+
+        # stopped 仅统计 sites.status=0 的站点，不包含"进程未运行"的 Node/Go/Python
+        statistics = self._get_base_statistics()
+
+        # 先分页再补充配置和运行信息，避免翻页时探测全部项目。
+        count = public.M('sites').where(where, tuple(args)).count()
+        page_data = public.M('sites').where(where, tuple(args)).order('addtime desc').limit(
+            limit, (p - 1) * limit).select()
+        if isinstance(page_data, str):
+            return public.return_message(-1, 0, page_data)
+        if not page_data:
+            return public.return_message(0, 0, {'data': [], 'total': count, 'statistics': statistics})
+
+        # 批量备份数：WordPress 的备份记录在 wordpress_backups 表(s_id)，其余类型在 backup 表(pid, type=0)
+        wp_ids = [i['id'] for i in page_data if i.get('project_type') in ('WP', 'WP2')]
+        site_ids = [i['id'] for i in page_data if i.get('project_type') not in ('WP', 'WP2')]
+        backup_map = {}
+        if site_ids:
+            try:
+                for j in public.S('backup').where_in('pid', site_ids).where('type=?', ('0',)).group('pid').field(
+                        'pid,count(*) as cnt,max(addtime) as last_backup_time').select():
+                    backup_map[j['pid']] = j
+            except Exception:
+                pass
+        if wp_ids:
+            try:
+                for j in public.S('wordpress_backups').where_in('s_id', wp_ids).group('s_id').field(
+                        's_id,count(*) as cnt,max(bak_time) as last_backup_time').select():
+                    backup_map[j['s_id']] = j
+            except Exception:
+                # 旧环境没有 wordpress_backups 表时按 0 处理
+                pass
+
+        # 只初始化当前页需要的运行时模型。
+        node_model = go_model = python_model = None
+        if any(i.get('project_type') == 'Node' for i in page_data):
+            try:
+                from projectModelV2 import nodejsModel
+                node_model = nodejsModel.main()
+            except Exception:
+                node_model = None
+        if any(i.get('project_type') == 'Go' for i in page_data):
+            try:
+                from projectModelV2 import goModel
+                go_model = goModel.main()
+            except Exception:
+                go_model = None
+        if any(i.get('project_type') == 'Python' for i in page_data):
+            try:
+                from projectModelV2 import pythonModel
+                python_model = pythonModel.main()
+            except Exception:
+                python_model = None
+
+        # WAF 状态与拦截映射 {name: {'blocks': N, 'status': bool}}
+        waf_map = self._get_site_waf_map()
+
+        # 当日请求数映射 {name: request}，带缓存
+        req_map = self._get_site_request_map()
+
+        wp_fields = self._get_wp_project_fields(page_data)
+        wp_cache_ctx = {}   # 同一请求内共享 WP 缓存状态判断所需的上下文，只在页内有 WP 行时才会用到
+        python_env_cache = {}
+        result = []
+        for row in page_data:
+            item = self._normalize_project_row(row, backup_map.get(row['id'], {}))
+            if item['project_type'] in ('PHP', 'WP', 'WP2', 'proxy'):
+                waf_info = waf_map.get(row.get('name', ''), {'blocks': 0, 'status': False})
+                item['waf'] = waf_info
+                item['blocks'] = waf_info.get('blocks', 0)
+            item['requests'] = req_map.get(row.get('name', ''))
+            # 版本补充：Go 手动创建的项目无 go_version 需检测；WP 补 wp_version
+            if item['project_type'] == 'Go' and go_model and not item['version']:
+                item['version'] = self._get_go_version(go_model, row)
+            elif item['project_type'] in ('WP', 'WP2'):
+                item.update(wp_fields.get(row['id'], {}))
+                item['php_version'] = item['version']
+                item['cache_status'] = self._get_wp_cache_status(item, wp_cache_ctx)
+                if item.get('parent_id') != -1:
+                    item['wp_version'] = self._get_wp_version(row)
+            if item['project_type'] == 'Python':
+                item.update(self._get_python_project_fields(python_model, item, python_env_cache))
+            model = {'Node': node_model, 'Go': go_model, 'Python': python_model}.get(item['project_type'])
+            if model:
+                item.update(self._get_runtime_load(model, item['project_type'], row))
+                if item.get('run') is False:
+                    item['state'] = 'stopped'
+                elif item.get('run') is True:
+                    item['state'] = 'running'
+                if item['project_type'] == 'Python' and item['run'] is not None:
+                    item['project_config']['status'] = int(item['run'])
+            result.append(item)
+
+        return public.return_message(0, 0, {
+            'data': result,
+            'total': count,
+            'statistics': statistics,
+        })
+
+    # 将 sites 行归一化为统一展示结构
+    def _normalize_project_row(self, row, backup_info):
+        pt = row.get('project_type', '')
+        type_display = {
+            'PHP': 'PHP',
+            'WP': 'WordPress',
+            'WP2': 'WordPress',
+            'Node': 'Node.js',
+            'Go': 'Go',
+            'Python': 'Python',
+            'proxy': 'Reverse Proxy',
+        }.get(pt, pt or 'PHP')
+
+        status = row.get('status', 1)
+        # sites.status 是文本列（'0'/'1'），不能直接和整数 0 比较
+        if str(status).strip() == '0':
+            state = 'stopped'
+        elif pt == 'proxy':
+            state = 'enabled'
+        else:
+            state = 'running'
+
+        # 域名：PHP/WP/反代 的 name 即主域名；运行时项目域名单独绑定，此处留空
+        domain = row.get('name', '') if pt in ('PHP', 'WP', 'WP2', 'proxy') else ''
+
+        # 端口/版本/反代目标：从 project_config 解析，PHP 取 php_version
+        port, version, target = '', '', ''
+        try:
+            cfg = row.get('project_config') or {}
+            if isinstance(cfg, str):
+                cfg = json.loads(cfg)
+            cfg = dict(cfg) if isinstance(cfg, dict) else {}
+        except (ValueError, TypeError):
+            cfg = {}
+        port = cfg.get('port') or ''
+        version = (cfg.get('nodejs_version') or cfg.get('go_version')
+                   or cfg.get('python_version') or cfg.get('runtime_version')
+                   or cfg.get('version') or '')
+        if pt == 'proxy':
+            proxy_info = cfg.get('proxy_info')
+            if isinstance(proxy_info, list) and proxy_info and isinstance(proxy_info[0], dict):
+                target = proxy_info[0].get('proxy_pass', '') or ''
+
+        if pt in ('PHP', 'WP', 'WP2'):
+            try:
+                version = self.get_php_version(row.get('name', ''))
+            except Exception:
+                version = ''
+
+        # SSL 剩余天数：PHP/WP/反代 证书名与站点名一致；运行时项目此处不解析
+        ssl = -1
+        if pt in ('PHP', 'WP', 'WP2', 'proxy'):
+            try:
+                info = self.get_site_ssl_info(row.get('name', ''))
+                ssl = info.get('endtime') if isinstance(info, dict) else -1
+            except Exception:
+                ssl = -1
+
+        item = {
+            'id': row.get('id'),
+            'name': row.get('name', ''),
+            'type': type_display,
+            'project_type': pt,
+            'state': state,
+            'status': status,
+            'domain': domain,
+            'path': row.get('path', ''),
+            'port': port,
+            'version': version,
+            'wp_version': '',
+            'target': target,
+            'pid': '',
+            'cpu': None,
+            'ram': None,
+            'ssl': ssl,
+            'waf': {'blocks': 0, 'status': False},
+            'requests': None,
+            # 'blocks': 0,
+            'backups': backup_info.get('cnt', 0),
+            'expiry': row.get('edate', ''),
+            'note': row.get('ps', ''),
+            'addtime': row.get('addtime', ''),
+            'ps': row.get('ps', ''),
+            'edate': row.get('edate', ''),
+            'type_id': row.get('type_id', 0),
+            'service_type': row.get('service_type', ''),
+        }
+        if pt in ('Node', 'Go', 'Python'):
+            item['project_config'] = cfg
+        return item
+
+    def _get_python_project_fields(self, model, item, env_cache):
+        """补充 Python 弹窗配置；不调用会写环境映射/激活脚本的完整详情方法。"""
+        cfg = item['project_config']
+        for key in ('start_sh', 'stop_sh', 'check_sh'):
+            cfg.pop(key, None)
+        cfg.setdefault('pjname', item['name'])
+        cfg.setdefault('path', item['path'])
+        cfg.setdefault('stype', 'python')
+        cfg.setdefault('env_file', '')
+        cfg.setdefault('env_list', [])
+        cfg.setdefault('processes', 4)
+        cfg.setdefault('threads', 2)
+        cfg['is_http'] = bool(cfg.get('is_http', True))
+        cfg.setdefault('status', item['status'])
+        cfg['prep_status'] = 'failure'
+        fields = {'pyenv_data': {}, 'shell_active': '', 'config_file': None,
+                  'pids': [], 'listen': [], 'run': None, 'mem': None}
+        if cfg['stype'] != 'python':
+            filename = 'uwsgi.ini' if cfg['stype'] == 'uwsgi' else 'gunicorn_conf.py'
+            fields['config_file'] = '{}/{}'.format(cfg['path'], filename)
+        if model is None:
+            return fields
+        try:
+            cfg['prep_status'] = model.prep_status(cfg)
+        except Exception:
+            pass
+        python_path = cfg.get('python_bin') or cfg.get('vpath')
+        if not python_path:
+            return fields
+        # 同一环境在本页只解析一次；manager 自身只读一次环境报告，不扫描环境。
+        if python_path not in env_cache:
+            try:
+                env_cache[python_path] = model.environment_manager.get_env_py_path(python_path)
+            except Exception:
+                env_cache[python_path] = None
+        pyenv = env_cache[python_path]
+        if pyenv is None:
+            return fields
+        fields['pyenv_data'] = pyenv.to_dict()
+        env_data = fields['pyenv_data']
+        bin_path = env_data.get('bin_path')
+        if not bin_path:
+            return fields
+        # 只拼接激活命令：不调用 get_active_shell（它会改写项目到环境的映射文件、写 conda 激活脚本）
+        env_file = '{}/{}.env'.format(model._env_path, item['name'])
+        if env_data.get('type') == 'conda':
+            activate = pyenv.activate_shell() or ''
+            fields['shell_active'] = '{}\nsource {}\n'.format(activate, shlex.quote(env_file))
+        else:
+            # 直接指定环境目录，脚本不再依赖映射文件
+            env_home = os.path.dirname(os.path.dirname(bin_path))
+            fields['shell_active'] = 'export _BT_PROJECT_ENV={} && source {} {} && source {}'.format(
+                shlex.quote(env_home),
+                shlex.quote('{}/script/btpyprojectenv.sh'.format(public.get_panel_path())),
+                shlex.quote(item['name']), shlex.quote(env_file))
+        return fields
+
+    # 全局统计（只查库，不探测进程）；stopped 仅含 sites.status=0 的行
+    def _get_base_statistics(self):
+        statistics = {'total': 0, 'php_wordpress': 0, 'runtime': 0, 'reverse_proxy': 0, 'stopped': 0}
+        try:
+            stats_rows = public.S('sites').where(
+                "project_type IN ('PHP','WP','WP2','Node','Go','Python','proxy')"
+            ).field('project_type,status,count(*) as cnt').group('project_type,status').select()
+            if isinstance(stats_rows, list):
+                for r in stats_rows:
+                    pt = r.get('project_type', '')
+                    cnt = int(r.get('cnt') or 0)
+                    statistics['total'] += cnt
+                    if int(r.get('status') or 0) == 0:
+                        statistics['stopped'] += cnt
+                    if pt in ('PHP', 'WP', 'WP2'):
+                        statistics['php_wordpress'] += cnt
+                    elif pt in ('Node', 'Go', 'Python'):
+                        statistics['runtime'] += cnt
+                    elif pt == 'proxy':
+                        statistics['reverse_proxy'] += cnt
+        except Exception:
+            pass
+        return statistics
+
+    # 按需统计（含运行时项目的真实停止数）
+    def get_project_statistics(self, get=None):
+        """
+            @name 获取网站/项目统计数（含 Node/Go/Python 进程已停止的数量）
+            @desc 与 get_all_project_list 返回的 statistics 同名字段同含义，区别是 stopped 额外包含
+                  进程未运行的运行时项目。需要逐个探测运行时项目进程，所以单独做成按需接口，
+                  列表接口不调用它；探测结果复用 15 秒缓存
+            @return {"status":0, "message":{total, php_wordpress, runtime, reverse_proxy,
+                     stopped, stopped_disabled, stopped_runtime, running_runtime, unknown_runtime}}
+        """
+        statistics = self._get_base_statistics()
+        statistics['stopped_disabled'] = statistics['stopped']     # 被停用（sites.status=0）的站点
+        statistics['stopped_runtime'] = 0                          # 进程未运行的 Node/Go/Python
+        statistics['running_runtime'] = 0                          # 进程在运行的 Node/Go/Python
+        statistics['unknown_runtime'] = 0                          # 探测失败，无法判断（不计入 stopped）
+
+        rows = public.S('sites').where_in('project_type', ('Node', 'Go', 'Python')).where(
+            'status!=?', (0,)).select()
+        if isinstance(rows, str):
+            return public.return_message(-1, 0, rows)
+        models = {}
+        loaders = {'Node': 'nodejsModel', 'Go': 'goModel', 'Python': 'pythonModel'}
+        for row in rows or []:
+            pt = row.get('project_type', '')
+            if pt not in models:
+                try:
+                    # 等价于 from projectModelV2 import xxxModel
+                    pkg = __import__('projectModelV2', fromlist=[loaders[pt]])
+                    models[pt] = getattr(pkg, loaders[pt]).main()
+                except Exception:
+                    models[pt] = None
+            run = None
+            if models[pt] is not None:
+                try:
+                    load = self._get_runtime_load(models[pt], pt, row)
+                    run = load.get('run') if isinstance(load, dict) else None
+                except Exception:
+                    run = None
+            if run is True:
+                statistics['running_runtime'] += 1
+            elif run is False:
+                statistics['stopped_runtime'] += 1
+            else:
+                statistics['unknown_runtime'] += 1
+        statistics['stopped'] = statistics['stopped_disabled'] + statistics['stopped_runtime']
+        return public.return_message(0, 0, statistics)
+
+    def _get_wp_project_fields(self, rows):
+        """批量补充 WP 主子站元数据，父站不要求位于当前页。"""
+        wp_rows = [row for row in rows if row.get('project_type') in ('WP', 'WP2')]
+        if not wp_rows:
+            return {}
+        parent_ids = {int(row.get('parent_id') or 0) for row in wp_rows}
+        parent_ids = [pid for pid in parent_ids if pid > 0]
+        parents = {}
+        if parent_ids:
+            parent_rows = public.S('sites').where_in('id', parent_ids).field('id,name,service_type').select()
+            if isinstance(parent_rows, list):
+                parents = {row['id']: row for row in parent_rows}
+        counts = public.S('sites').where_in('parent_id', [row['id'] for row in wp_rows]).field(
+            'parent_id,count(*) as cnt').group('parent_id').select()
+        counts = {row['parent_id']: row['cnt'] for row in counts} if isinstance(counts, list) else {}
+        multi_service = public.get_multi_webservice_status()
+        webserver = public.get_webserver()
+        vhost_path = public.get_vhost_path()
+        result = {}
+        for row in wp_rows:
+            parent_id = int(row.get('parent_id') or 0)
+            is_child = parent_id > 0
+            parent = parents.get(parent_id, {})
+            name, path = row.get('name', ''), row.get('path', '')
+            parts = name.strip('/').split('/')
+            display_name = '/'.join(parts[1:]) if is_child and len(parts) > 1 else name
+            service_type = (parent if is_child else row).get('service_type') or 'nginx'
+            if not multi_service:
+                service_type = webserver
+            rewrite_path = ''
+            if is_child:
+                if service_type == 'nginx' and parent.get('name'):
+                    rewrite_path = '{}/nginx/sub_dir/rewrite/{}/{}.conf'.format(
+                        vhost_path, parent['name'], display_name.replace('/', '_'))
+                elif service_type != 'nginx' and path:
+                    rewrite_path = '{}/.htaccess'.format(path)
+            result[row['id']] = {
+                'parent_id': parent_id, 'is_child': is_child, 'main_site': parent_id == 0,
+                'parent_name': parent.get('name', ''), 'sub_site': int(counts.get(row['id'], 0)),
+                'display_name': display_name, 'service_type': service_type,
+                'maintenance': bool(path and os.path.exists(os.path.join(path, '.maintenance'))),
+                'login_url': '/v2/wp/login/{}'.format(row['id']) if parent_id != -1 else '',
+                'rewrite_path': rewrite_path,
+            }
+        return result
+
+    # WP 站点缓存开关状态
+    def _get_wp_cache_status(self, item, ctx):
+        try:
+            if item.get('parent_id') == -1:      # 空壳主站，没有安装 WP
+                return False
+            if 'multi' not in ctx:
+                ctx['multi'] = bool(public.get_multi_webservice_status())
+                ctx['vhost'] = public.get_vhost_path()
+            service = item.get('service_type') or 'nginx'   # 已是实际生效的 Web 服务
+            name = item.get('name', '')
+
+            if service == 'openlitespeed':
+                return self._get_wp_ols_cache_status(item, ctx)
+
+            if service == 'apache':
+                # apache 下缓存由 nginx 前置配置实现；多服务模式的子站取主站名
+                site_name = item.get('parent_name') if (ctx['multi'] and item.get('is_child')) else name
+                content = public.readFile('{}/nginx/{}.conf'.format(ctx['vhost'], site_name)) or ''
+                return ('proxy_cache_path /www/server/fastcgi_cache/{}'.format(site_name) in content
+                        and 'NGINX-CACHE-START' in content)
+
+            # nginx：站点配置里是否 include 了 enable-php-<版本>-wpfastcgi.conf
+            php_v = str(item.get('version') or '').replace('.', '')
+            if not php_v:
+                return False
+            names = public.get_parent_site_name(name)
+            if names:
+                conf_path = '{}/nginx/sub_dir/{}/{}.conf'.format(ctx['vhost'], names[0], names[1])
+            else:
+                conf_path = '{}/nginx/{}.conf'.format(ctx['vhost'], name)
+            content = public.readFile(conf_path) or ''
+            return 'include enable-php-{}-wpfastcgi.conf;'.format(php_v) in str(content)
+        except Exception:
+            return False
+
+    # OLS 的缓存开关在 WP 自己的数据库里，需连库；结果缓存 30 秒，
+    def _get_wp_ols_cache_status(self, item, ctx):
+        cache_key = 'site_wp_cache_status_{}'.format(item.get('id'))
+        try:
+            cached = cache.get(cache_key) if cache else None
+            if isinstance(cached, dict) and 'v' in cached:
+                return cached['v']
+        except Exception:
+            pass
+        if ctx.get('ols_down'):
+            return False
+
+        value = False
+        conn = None
+        try:
+            from wp_toolkit import wpmgr
+            conn, prefix = wpmgr(item['id'])._get_db_connection()
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT option_value FROM {}options WHERE option_name = 'litespeed.conf.cache'".format(
+                    prefix))
+                res = cursor.fetchone()
+            value = bool(res) and res['option_value'] in ('1', 1)
+        except Exception:
+            ctx['ols_down'] = True
+            value = False
+        finally:
+            try:
+                if conn:
+                    conn.close()
+            except Exception:
+                pass
+        try:
+            if cache:
+                cache.set(cache_key, {'v': value}, 30)
+        except Exception:
+            pass
+        return value
+
+    # 运行时项目 cpu/内存（Node/Go/Python），带短缓存避免切页重复探测
+    def _get_runtime_load(self, model, project_type, row):
+        """
+            @name 获取运行时项目 cpu/内存（Node/Go/Python），带短缓存避免切页重复探测
+            @param model<object> projectModelV2 对应 model 实例
+            @param project_type<string> Node / Go / Python
+            @param row<dict> sites 行
+            @return dict cpu 为百分比，ram 为 MB，探测失败均为 None；
+                    Python 额外返回 run/pids/listen/mem(bytes)，同一次进程采样，探测失败 run 为 None
+        """
+        name = row.get('name', '')
+        cache_key = 'site_load_{}_{}'.format(project_type, name)
+        try:
+            cached = cache.get(cache_key) if cache else None
+            if cached:
+                return cached
+        except Exception:
+            cached = None
+
+        cpu = ram = None
+        extra = {}
+        try:
+            if project_type == 'Python':
+                extra = {'run': None, 'pids': [], 'listen': [], 'mem': None}
+                pids = model.get_project_run_state(name) or []
+                if pids:
+                    mem_bytes, cpu = model.get_mem_and_cpu(pids)
+                    cpu = round(float(cpu or 0), 2)
+                    ram = round(float(mem_bytes or 0) / 1024.0 / 1024.0, 2)
+                    extra = {'run': True, 'pids': pids, 'listen': model._list_listen(pids),
+                             'mem': int(mem_bytes or 0)}
+                else:
+                    extra = {'run': False, 'pids': [], 'listen': [], 'mem': 0}
+            else:
+                extra = {'run': None, 'pids': [], 'listen': [], 'mem': None}
+                stat = model.get_project_stat(dict(row))
+                if isinstance(stat, dict):
+                    run = stat.get('run')
+                    listen = stat.get('listen') or []
+                    load_info = stat.get('load_info')
+                    pids = []
+                    total_cpu = 0.0
+                    total_mem = 0
+                    if isinstance(load_info, dict) and load_info:
+                        for pid_str, info in load_info.items():
+                            if str(pid_str).isdigit():
+                                pids.append(int(pid_str))
+                            if isinstance(info, dict):
+                                total_cpu += float(info.get('cpu_percent') or 0)
+                                total_mem += int(info.get('memory_used') or 0)
+                        cpu = round(total_cpu, 2)
+                        ram = round(total_mem / 1024.0 / 1024.0, 2)
+                        mem = int(total_mem)
+                    else:
+                        mem = 0 if run is False else None
+                    extra = {'run': run, 'pids': pids, 'listen': listen, 'mem': mem}
+        except Exception:
+            cpu = ram = None
+            extra = {'run': None, 'pids': [], 'listen': [], 'mem': None}
+
+        result = dict(extra, cpu=cpu, ram=ram)
+        try:
+            if cache:
+                cache.set(cache_key, result, 15)
+        except Exception:
+            pass
+        return result
+
+    # Go 项目版本（project_config 无 go_version 时检测二进制，带缓存）
+    def _get_go_version(self, model, row):
+        name = row.get('name', '')
+        cache_key = 'site_go_version_{}'.format(name)
+        try:
+            cached = cache.get(cache_key) if cache else None
+            if cached:
+                return cached
+        except Exception:
+            cached = None
+
+        version = ''
+        try:
+            cfg = row.get('project_config')
+            if isinstance(cfg, str):
+                cfg = json.loads(cfg)
+            exe = cfg.get('project_exe', '') if isinstance(cfg, dict) else ''
+            if exe:
+                status, version = model._detect_go_binary(exe)
+                if status != 'go':
+                    version = ''
+        except Exception:
+            version = ''
+
+        try:
+            if cache:
+                cache.set(cache_key, version, 300)
+        except Exception:
+            pass
+        return version
+
+    # WP 站点 wp 版本（只读 wp-includes/version.php）
+    def _get_wp_version(self, row):
+        site_id = row.get('id')
+        cache_key = 'site_wp_version_{}'.format(site_id)
+        try:
+            cached = cache.get(cache_key) if cache else None
+            if cached:
+                return cached
+        except Exception:
+            cached = None
+
+        version = ''
+        try:
+            content = public.readFile('{}/wp-includes/version.php'.format(row.get('path', '')))
+            if isinstance(content, str):
+                m = re.search(r"\$wp_version\s*=\s*['\"]([^'\"]+)['\"]", content)
+                version = m.group(1) if m else ''
+        except Exception:
+            version = ''
+
+        try:
+            if cache:
+                cache.set(cache_key, version, 300)
+        except Exception:
+            pass
+        return version
+
+    # 站点请求数映射 {name: request}
+    def _get_site_request_map(self):
+        cache_key = 'site_request_map_all'
+        try:
+            cached = cache.get(cache_key) if cache else None
+            if cached:
+                return cached
+        except Exception:
+            cached = None
+
+        req_map = {}
+        monitor_path = os.path.join(public.get_panel_path(), 'plugin/monitor/info.json')
+        if not os.path.exists(monitor_path):
+            # 免费版：按需读各站点流量统计目录
+            try:
+                names = [i.get('name', '') for i in public.S('sites')
+                         .where_in('project_type', ('PHP', 'WP', 'WP2', 'Node', 'Go', 'Python', 'proxy'))
+                         .field('name').select() if i.get('name', '')]
+                stats = self.get_multi_site_stats(site_names=names)
+                if isinstance(stats, dict):
+                    for name, v in stats.items():
+                        total = v.get('total') if isinstance(v, dict) else None
+                        if isinstance(total, dict):
+                            try:
+                                req_map[name] = int(total.get('request') or 0)
+                            except Exception:
+                                req_map[name] = 0
+            except Exception:
+                req_map = {}
+        else:
+            # 监控版：读监控报表缓存
+            try:
+                path = os.path.join(public.get_panel_path(), 'plugin/monitor/site_thirty_total.json')
+                re_data = json.loads(public.readFile(path))
+                if isinstance(re_data, dict):
+                    for name, v in re_data.items():
+                        total = v.get('total') if isinstance(v, dict) else None
+                        if isinstance(total, dict):
+                            try:
+                                req_map[name] = int(total.get('request') or 0)
+                            except Exception:
+                                req_map[name] = 0
+            except Exception:
+                req_map = {}
+
+        try:
+            if cache:
+                cache.set(cache_key, req_map, 60)
+        except Exception:
+            pass
+        return req_map
+
+    # 站点 WAF 开关与拦截总数映射 {name: {'blocks': N, 'status': bool}}
+    def _get_site_waf_map(self):
+        cache_key = 'site_waf_map_all'
+        try:
+            cached = cache.get(cache_key) if cache else None
+            if cached:
+                return cached
+        except Exception:
+            cached = None
+
+        waf_map = {}
+        # 1. 读 btwaf 开关 (总开关 + site.json)
+        site_json_path = '/www/server/btwaf/site.json'
+        config_json_path = '/www/server/btwaf/config.json'
+        global_open = True
+        site_status = {}
+        try:
+            if os.path.exists(config_json_path):
+                cfg = json.loads(public.readFile(config_json_path))
+                if isinstance(cfg, dict) and 'open' in cfg:
+                    global_open = bool(cfg['open'])
+            if os.path.exists(site_json_path) and global_open:
+                raw_sites = json.loads(public.readFile(site_json_path))
+                if isinstance(raw_sites, dict):
+                    for name, v in raw_sites.items():
+                        site_status[name] = bool(v.get('open')) if isinstance(v, dict) else False
+        except Exception:
+            site_status = {}
+
+        # 2. 读拦截数 (从 site_waf_config_php.json)
+        site_blocks = {}
+        try:
+            report_file = os.path.join(public.get_panel_path(), "plugin/btwaf/site_waf_config_php.json")
+            if not os.path.exists(report_file):
+                report_file = "/www/server/btwaf/site_waf_config_php.json"
+            if os.path.exists(report_file):
+                report_data = json.loads(public.readFile(report_file))
+                rows = report_data.get("data", []) if isinstance(report_data, dict) else []
+                if isinstance(rows, list):
+                    for row in rows:
+                        if not isinstance(row, dict):
+                            continue
+                        sname = row.get("siteName") or row.get("name")
+                        if not sname:
+                            continue
+                        total_cnt = 0
+                        totals = row.get("total")
+                        if isinstance(totals, list):
+                            for t in totals:
+                                if isinstance(t, dict):
+                                    try:
+                                        total_cnt += int(t.get("value") or 0)
+                                    except Exception:
+                                        pass
+                        elif isinstance(totals, (int, float)):
+                            total_cnt = int(totals)
+                        elif row.get("defense_count"):
+                            try:
+                                total_cnt = int(row.get("defense_count") or 0)
+                            except Exception:
+                                pass
+                        site_blocks[sname] = total_cnt
+        except Exception:
+            pass
+
+        # 3. 组合
+        for name in set(site_status.keys()) | set(site_blocks.keys()):
+            waf_map[name] = {
+                'blocks': site_blocks.get(name, 0),
+                'status': site_status.get(name, False)
+            }
+
+        try:
+            if cache:
+                cache.set(cache_key, waf_map, 60)
+        except Exception:
+            pass
+        return waf_map
+
+
+    def _batch_msg(self, result, default):
+        msg = result.get('message') if isinstance(result, dict) else None
+        return self._batch_text(msg) or default
+
+    def _batch_text(self, value, depth=0):
+        if value is None or depth > 3:
+            return ''
+        if isinstance(value, str):
+            return value.strip()
+        if isinstance(value, dict):
+            for key in ('result', 'msg', 'message', 'error', 'data'):
+                if key in value:
+                    text = self._batch_text(value[key], depth + 1)
+                    if text:
+                        return text
+            for v in value.values():
+                text = self._batch_text(v, depth + 1)
+                if text:
+                    return text
+            return ''
+        if isinstance(value, (list, tuple)):
+            return '; '.join(t for t in (self._batch_text(v, depth + 1) for v in value) if t)
+        if isinstance(value, bool):
+            return ''
+        return str(value)
+
+    # 解析批量操作的 ids 参数：支持 '1,2,3' / '[1,2,3]' / [1,2,3]
+    def _parse_project_ids(self, get):
+        ids = get.get('ids', '')
+        if isinstance(ids, list):
+            raw = ids
+        elif isinstance(ids, str):
+            s = ids.strip()
+            if not s:
+                return []
+            if s.startswith('['):
+                try:
+                    raw = json.loads(s)
+                except Exception:
+                    raw = [x for x in s.strip('[]').split(',') if x.strip()]
+            else:
+                raw = [x.strip() for x in s.split(',') if x.strip()]
+        else:
+            raw = [ids]
+        result = []
+        for x in raw:
+            try:
+                result.append(int(x))
+            except (ValueError, TypeError):
+                continue
+        return result
+
+    # 批量启停网站/项目（反代不参与启停）
+    def batch_set_project_status(self, get=None):
+        """
+            @name 批量启停网站/项目
+            @param get { ids, op } ids 为站点 id 列表；op: start | stop | restart
+            @return {success:[...], error:[...], skipped:[...]}
+        """
+        ids = self._parse_project_ids(get)
+        if not ids:
+            return public.return_message(-1, 0, 'No ids provided')
+        action = get.get('op', '').strip()
+        if action not in ('start', 'stop', 'restart'):
+            return public.return_message(-1, 0, 'Unknown action: {}'.format(action))
+
+        rows = public.M('sites').where('id IN ({})'.format(','.join(['?'] * len(ids))), tuple(ids)).field(
+            'id,name,project_type').select()
+        if isinstance(rows, str) or not rows:
+            return public.return_message(-1, 0, 'No valid sites')
+
+        success, error, skipped = [], [], []
+        site_obj = node_model = go_model = python_model = None
+
+        for row in rows:
+            pt = row.get('project_type', '')
+            name = row.get('name', '')
+            sid = row.get('id')
+            try:
+                if pt in ('PHP', 'WP', 'WP2'):
+                    if site_obj is None:
+                        from panel_site_v2 import panelSite
+                        site_obj = panelSite()
+                    g = public.dict_obj()
+                    g.id = sid
+                    g.name = name
+                    if action == 'start':
+                        r = site_obj.SiteStart(g, multiple=1)
+                    elif action == 'stop':
+                        r = site_obj.SiteStop(g, multiple=1)
+                    else:
+                        r = site_obj.SiteStop(g, multiple=1)
+                        if not isinstance(r, dict) or r.get('status') == -1:
+                            raise Exception(r.get('message') if isinstance(r, dict) else 'stop failed')
+                        r = site_obj.SiteStart(g, multiple=1)
+                elif pt == 'Node':
+                    if node_model is None:
+                        from projectModelV2 import nodejsModel
+                        node_model = nodejsModel.main()
+                    g = public.dict_obj()
+                    g.project_name = name
+                    r = getattr(node_model, '{}_project'.format(action))(g)
+                elif pt == 'Go':
+                    if go_model is None:
+                        from projectModelV2 import goModel
+                        go_model = goModel.main()
+                    g = public.dict_obj()
+                    g.project_name = name
+                    r = getattr(go_model, '{}_project'.format(action))(g)
+                elif pt == 'Python':
+                    if python_model is None:
+                        from projectModelV2 import pythonModel
+                        python_model = pythonModel.main()
+                    g = public.dict_obj()
+                    g.project_name = name
+                    r = getattr(python_model, '{}_project'.format(action))(g)
+                elif pt == 'proxy':
+                    skipped.append({'id': sid, 'name': name, 'msg': 'Reverse proxy does not support start/stop'})
+                    continue
+                else:
+                    skipped.append({'id': sid, 'name': name, 'msg': 'Unsupported project type'})
+                    continue
+
+                if isinstance(r, dict) and r.get('status') == -1:
+                    error.append({'id': sid, 'name': name, 'msg': self._batch_msg(r, 'Operation failed')})
+                else:
+                    success.append({'id': sid, 'name': name, 'msg': self._batch_msg(r, 'Success')})
+            except Exception as e:
+                error.append({'id': sid, 'name': name, 'msg': str(e)})
+
+        # 站点启停后统一重载 web 服务
+        if any(r.get('project_type') in ('PHP', 'WP', 'WP2') for r in rows) and action in ('start', 'stop'):
+            try:
+                public.serviceReload()
+            except Exception:
+                pass
+
+        return public.return_message(0, 0, {'success': success, 'error': error, 'skipped': skipped})
+
+    # 批量备份网站/项目（PHP/WP 走站点异步备份，Node 走 nodejs_backup；Go/Python/反代暂不支持）
+    def batch_backup_project(self, get=None):
+        """
+            @name 批量备份网站/项目
+            @param get { ids, backup_type } ids 站点 id 列表；backup_type 备份类型(可选整数，原样透传给各类型原备份接口)
+            @return {"result": "<一句话汇总>"}  至少提交成功一组时 status=0，否则 status=-1
+        """
+        ids = self._parse_project_ids(get)
+        if not ids:
+            return public.return_message(-1, 0, {'result': 'No ids provided'})
+
+        # backup_type 可选：不传则保持各类型原默认行为；传了必须是非负整数
+        backup_type = get.get('backup_type', None)
+        if backup_type is None or str(backup_type).strip() == '':
+            backup_type = None
+        else:
+            try:
+                backup_type = int(str(backup_type).strip())
+                if backup_type < 0:
+                    raise ValueError
+            except (ValueError, TypeError):
+                return public.return_message(-1, 0, {'result': 'Invalid backup_type: {}'.format(backup_type)})
+
+        rows = public.M('sites').where('id IN ({})'.format(','.join(['?'] * len(ids))), tuple(ids)).field(
+            'id,name,project_type').select()
+        if isinstance(rows, str) or not rows:
+            return public.return_message(-1, 0, {'result': 'No valid sites'})
+
+        php_ids = [r['id'] for r in rows if r.get('project_type') == 'PHP']
+        wp_ids = [r['id'] for r in rows if r.get('project_type') in ('WP', 'WP2')]
+        node_ids = [r['id'] for r in rows if r.get('project_type') == 'Node']
+        skipped_names = [r['name'] for r in rows if r.get('project_type') in ('Go', 'Python', 'proxy')]
+
+        success, error = [], []   # 内部汇总用：success=(类型, 数量)；error=(类型, 原因)
+        if php_ids or wp_ids:
+            try:
+                from panel_site_v2 import panelSite
+                site_obj = panelSite()
+                for label, site_type, group_ids in (('PHP', 'php', php_ids), ('WordPress', 'wp', wp_ids)):
+                    if not group_ids:
+                        continue
+                    g = public.dict_obj()
+                    g.id = group_ids
+                    g.site_type = site_type
+                    if backup_type is not None:
+                        # php_wp_backup 的文档写 backup_type、代码读 bak_type，两个都带上
+                        g.backup_type = backup_type
+                        g.bak_type = backup_type
+                    r = site_obj.php_wp_backup(g)
+                    if isinstance(r, dict) and r.get('status') == -1:
+                        error.append((label, self._batch_msg(r, 'Backup failed')))
+                    else:
+                        success.append((label, len(group_ids)))
+            except Exception as e:
+                error.append(('PHP/WP', str(e)))
+
+        if node_ids:
+            try:
+                from mod.project.nodejs.comMod import main as nodejsComMod
+                g = public.dict_obj()
+                g.id = node_ids
+                g.backup_type = 0 if backup_type is None else backup_type
+                r = nodejsComMod().nodejs_backup(g)
+                if isinstance(r, dict) and r.get('status') == -1:
+                    error.append(('Node.js', self._batch_msg(r, 'Backup failed')))
+                else:
+                    success.append(('Node.js', len(node_ids)))
+            except Exception as e:
+                error.append(('Node.js', str(e)))
+
+
+        parts = []
+        if success:
+            total = sum(n for _, n in success)
+            parts.append('Backup task submitted for {} site(s) ({}).'.format(
+                total, ', '.join('{} {}'.format(label, n) for label, n in success)))
+        if error:
+            parts.append('Failed: {}.'.format('; '.join('{} - {}'.format(label, msg) for label, msg in error)))
+        if skipped_names:
+            shown = ', '.join(skipped_names[:5]) + (' ...' if len(skipped_names) > 5 else '')
+            parts.append('Skipped {} site(s) that do not support backup: {}.'.format(len(skipped_names), shown))
+        if not parts:
+            parts.append('No backup-capable sites selected.')
+        return public.return_message(0 if success else -1, 0, {'result': ' '.join(parts)})
+
+    # 批量删除网站/项目（当前仅反代支持；其余类型请走各自原接口）
+    def batch_delete_project(self, get=None):
+        """
+            @name 批量删除网站/项目（所有类型均支持）
+            @param get { ids, remove_path } ids 站点 id 列表；remove_path 是否删除站点目录 0/1
+            @return {success:[...], error:[...], skipped:[...]}
+        """
+        ids = self._parse_project_ids(get)
+        if not ids:
+            return public.return_message(-1, 0, 'No ids provided')
+        remove_path = int(get.get('remove_path', 0) or 0)
+
+        rows = public.M('sites').where('id IN ({})'.format(','.join(['?'] * len(ids))), tuple(ids)).field(
+            'id,name,project_type').select()
+        if isinstance(rows, str) or not rows:
+            return public.return_message(-1, 0, 'No valid sites')
+
+        success, error, skipped = [], [], []
+        site_obj = node_model = go_model = python_model = proxy_obj = None
+
+        for row in rows:
+            pt = row.get('project_type', '')
+            name = row.get('name', '')
+            sid = row.get('id')
+            try:
+                if pt in ('PHP', 'WP', 'WP2'):
+                    if site_obj is None:
+                        from panel_site_v2 import panelSite
+                        site_obj = panelSite()
+                    g = public.dict_obj()
+                    g.id = sid
+                    g.webname = name
+                    g.ftp = '0'
+                    g.database = '0'
+                    g.path = '1' if remove_path else '0'
+                    g.port = '0'
+                    r = site_obj.DeleteSite(g, multiple=1)
+                elif pt == 'Node':
+                    if node_model is None:
+                        from projectModelV2 import nodejsModel
+                        node_model = nodejsModel.main()
+                    g = public.dict_obj()
+                    g.project_name = name
+                    r = node_model.remove_project(g)
+                elif pt == 'Go':
+                    if go_model is None:
+                        from projectModelV2 import goModel
+                        go_model = goModel.main()
+                    g = public.dict_obj()
+                    g.project_name = name
+                    r = go_model.remove_project(g)
+                elif pt == 'Python':
+                    if python_model is None:
+                        from projectModelV2 import pythonModel
+                        python_model = pythonModel.main()
+                    g = public.dict_obj()
+                    g.project_name = name
+                    r = python_model.remove_project(g)
+                elif pt == 'proxy':
+                    if proxy_obj is None:
+                        from mod.project.proxy.comMod import main as proxyComMod
+                        proxy_obj = proxyComMod()
+                    g = public.dict_obj()
+                    g.id = sid
+                    g.site_name = name
+                    g.remove_path = remove_path
+                    g.reload = 0
+                    r = proxy_obj.delete(g)
+                else:
+                    skipped.append({'id': sid, 'name': name, 'msg': 'Unsupported project type'})
+                    continue
+
+                if isinstance(r, dict) and r.get('status') == -1:
+                    error.append({'id': sid, 'name': name, 'msg': self._batch_msg(r, 'Operation failed')})
+                else:
+                    success.append({'id': sid, 'name': name, 'msg': self._batch_msg(r, 'Success')})
+            except Exception as e:
+                error.append({'id': sid, 'name': name, 'msg': str(e)})
+
+        try:
+            public.serviceReload()
+        except Exception:
+            pass
+        return public.return_message(0, 0, {'success': success, 'error': error, 'skipped': skipped})

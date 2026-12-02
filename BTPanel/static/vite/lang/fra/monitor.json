@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "Statut de surveillance",
-			"index_2": "Nombre de jours à conserver: ",
+			"index_2": "Durée de conservation (jours) : ",
 			"index_3": "Modifier",
 			"index_4": "Nettoyer les journaux",
 			"index_5": "Veuillez saisir le nombre de jours pour économiser",

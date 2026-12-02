@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "Bảo vệ các quá trình máy chủ quan trọng khỏi hành vi xâm nhập phổ biến với kiểm soát liên tục, cấp tài khoản.",
+					"feature1": "Tránh các chương trình từ hanging",
+					"feature2": "Xóa mã hóa khai thác malware",
+					"feature3": "Khả năng ưu tiên leo thang",
+					"title": "Bảo vệ chống xâm nhập"
+				},
+				"tabs": {
+					"index_5": "Tổng quan",
+					"index_6": "Quy trình Danh sách trắng",
+					"index_7": "Nhật ký hoạt động"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "Cài đặt ngay bây giờ",
+					"description": "Kiểm tra quét độc hại xung quanh đồng hồ và phát hiện và chặn lưu lượng truy cập đáng ngờ trước khi nó đe dọa máy chủ của bạn.",
+					"feature1": "Xác định IPs quét độc hại 24/7",
+					"feature2": "Khám phá và ngăn chặn giao thông bất thường",
+					"feature3": "Kiểm tra hoạt động quét trong thời gian thực",
+					"title": "Scan Detection - Tính năng"
+				},
+				"tabs": {
+					"blocked": "Blocked Records Đánh giá",
+					"operationLog": "Log hoạt động",
+					"overview": "Tổng quan",
+					"realtimeLog": "Thời gian thực Log"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "Quản lý tài khoản hệ thống SSH",
+					"feature_log_commands": "Kiểm tra và ghi lại lệnh người dùng",
+					"feature_manage_accounts": "Quản lý hệ thống tài khoản và truy cập",
+					"feature_restrict_commands": "Giới hạn lệnh rủi ro cao",
+					"install_plugin": "Cài đặt plugin",
+					"overview": "Tổng quan",
+					"professional_desc": "Tạo, xóa và cấu hình tài khoản người dùng để kiểm soát truy cập máy chủ và đảm bảo rằng chỉ có người sử dụng được ủy quyền mới có thể kết nối thông qua SSH."
+				},
+				"logs": {
+					"featureDescription": "Kiểm tra hoạt động đăng nhập SSH và hồ sơ truy cập để xác định các tín hiệu đáng ngờ và giữ quyền truy cập máy chủ dưới sự kiểm soát.",
+					"feature_detect_failures": "Khám phá những nỗ lực login thất bại",
+					"feature_monitor_activity": "• Kiểm tra hoạt động SSH login",
+					"feature_track_logins": "Track login IPs và timestamps",
+					"free_1": "Nhật ký đăng nhập SSH"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "Bảo vệ các tập tin và quá trình hệ thống quan trọng với các kiểm soát bảo mật giúp ngăn chặn những thay đổi độc hại.",
+					"feature1": "ngăn chặn hệ thống được cấy ghép với một người Trojan",
+					"feature2": "Harden cấu hình an ninh hệ thống",
+					"feature3": "Phát hiện và ngăn chặn các quá trình bất thường",
+					"title": "Hệ thống Hardening phòng ngừa tính năng"
+				},
+				"tabs": {
+					"index_10": "Nhật ký hoạt động",
+					"index_8": "Bảo vệ",
+					"index_9": "Chặn IP"
+				}
+			}
+		}
+	}
+}

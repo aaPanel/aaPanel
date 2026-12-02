@@ -22,6 +22,34 @@ import traceback
 import public
 
 
+def _split_cloud_object_path(object_name):
+    """将完整对象路径拆成 dirname 和 basename。
+
+    统一上传层传入的是完整对象路径，部分插件接口需要分开的目录与文件名。
+    """
+    path = str(object_name or '').replace('\\', '/').strip().lstrip('/')
+    if not path:
+        return '', ''
+    if '/' not in path:
+        return '', path
+    parent, name = path.rsplit('/', 1)
+    parent = parent.strip('/')
+    return (parent + '/' if parent else ''), name
+
+
+def _normalize_cloud_delete_path(object_name):
+    """规范化删除路径，拒绝空路径、根路径和目录穿越。"""
+    path = str(object_name or '').replace('\\', '/').strip()
+    if not path:
+        return ''
+    leading_slash = path.startswith('/')
+    parts = [part for part in path.split('/') if part and part != '.']
+    if not parts or any(part == '..' for part in parts):
+        return ''
+    normalized = '/'.join(parts)
+    return (('/' if leading_slash else '') + normalized)
+
+
 # 七牛云
 class qiniu:
     flag = True
@@ -169,6 +197,7 @@ class gdrive:
             self.gc_obj.resumable_upload = self.resumable_upload
             self.gc_obj.delete_object=self.delete_object
             self.gc_obj.build_object_name=self.build_object_name
+            self.gc_obj.get_list=self.get_list
             self.gc_obj.__get_folder_id=self.__get_folder_id
             
             if not self.gc_obj.set_creds():
@@ -182,12 +211,23 @@ class gdrive:
         else:
             return False
 
+    def get_list(self, path):
+        get = public.to_dict_obj({"path": path})
+        return self.gc_obj.list_drive_files(get)
+
     def resumable_upload(self, file_name, object_name, *args, **kwargs):
-        
+        object_dir, _ = _split_cloud_object_path(object_name)
+        if hasattr(self.gc_obj, 'upload_drive_file'):
+            get = public.to_dict_obj({
+                "file_path": file_name,
+                "path": object_dir or "/"
+            })
+            return self.gc_obj.upload_drive_file(get)
+
         get = public.to_dict_obj(
             {
                 "filename": file_name,
-                "filepath": object_name
+                "filepath": object_dir
             }
         )
         return self.gc_obj.upload_file(get)
@@ -225,9 +265,16 @@ class gdrive:
         return object_name
         
     def delete_object(self,filename=None,data_type=None):
-        filename = filename.split('/')[-1]
+        object_name = str(filename or '').replace('\\', '/').strip()
+        if hasattr(self.gc_obj, 'delete_drive_file') and '/' in object_name.strip('/'):
+            get = public.to_dict_obj({"filename": object_name})
+            return self.gc_obj.delete_drive_file(get)
+        filename = object_name.rsplit('/', 1)[-1]
         file_id = self.gc_obj._get_file_id(filename)
+        if not file_id:
+            return False
         self.gc_obj._delete_file(file_id)
+        return True
 
         
     def __get_folder_id(self, floder_name):
@@ -278,6 +325,8 @@ class gcloud_storage:
             from gcloud_storage_main import gcloud_storage_main as gsc
             self.gsc_obj = gsc()
             self.gsc_obj.resumable_upload = self.resumable_upload
+            self.gsc_obj.get_list = self.get_list
+            self.gsc_obj.delete_object = self.delete_object
             self.gsc_obj.backup_path="bt_backup"
         except:
             print(traceback.format_exc())         
@@ -288,15 +337,26 @@ class gcloud_storage:
             return self.gsc_obj
         else:
             return False
+
+    def get_list(self, path):
+        get = public.to_dict_obj({"path": path})
+        return self.gsc_obj.list_blobs_with_prefix(get)
             
     def resumable_upload(self, file_name, object_name, *args, **kwargs):
+        object_dir, _ = _split_cloud_object_path(object_name)
         get = public.to_dict_obj(
             {
-                "path": object_name,
+                "path": object_dir,
                 "filename": file_name
             }
         )
         return self.gsc_obj.upload_file(get)
+
+    def delete_object(self, filename=None, data_type=None):
+        get = public.to_dict_obj({
+            "filename": str(filename or '').replace('\\', '/').lstrip('/')
+        })
+        return self.gsc_obj.delete_blob(get)
 
 
 # 华为云
@@ -509,6 +569,14 @@ class CloudStoraUpload:
                 self.cloud_list.append(lib['opt'])
 
     def run(self, cloud_name):
+        cloud_name = {
+            'Google Cloud': 'gcloud_storage',
+            'Google Cloud Storage': 'gcloud_storage',
+            'Google Drive': 'gdrive',
+            'S3 Storage': 'aws_s3',
+            'AWS S3': 'aws_s3',
+            'FTP Storage': 'ftp',
+        }.get(cloud_name, cloud_name)
         if cloud_name not in self.cloud_list or cloud_name not in self.cloud_obj.keys():
             return False
         obj = self.cloud_obj[cloud_name]()
@@ -559,21 +627,38 @@ class CloudStoraUpload:
     def cloud_delete_dir(self, file_path: str, *args, **kwargs):
         """删除文件夹
         """
+        file_path = _normalize_cloud_delete_path(file_path)
+        if not file_path:
+            return False
         try:
-
             dir_list = self.obj.get_list(file_path)
+            if isinstance(dir_list, dict) and dir_list.get("status") is False:
+                return False
+            deleted_all = True
             for info in dir_list["list"]:
-                path = os.path.join(file_path, info['name'])
-                self.obj.delete_object(path, *args, **kwargs)
-            return True
+                name = os.path.basename(str(info.get('name', '') or '').replace('\\', '/').rstrip('/'))
+                if not name or name in ('.', '..'):
+                    deleted_all = False
+                    continue
+                path = str(file_path or '').rstrip('/') + '/' + name
+                result = self.obj.delete_object(path, *args, **kwargs)
+                if result is False or (isinstance(result, dict) and result.get("status") is False):
+                    deleted_all = False
+            return deleted_all
         except Exception as e:
             return False
 
     def cloud_delete_file(self, file_path: str, *args, **kwargs):
         """删除文件
         """
+        file_path = _normalize_cloud_delete_path(file_path)
+        if not file_path:
+            return False
         try:
-            return self.obj.delete_object(file_path, *args, **kwargs)
+            result = self.obj.delete_object(file_path, *args, **kwargs)
+            if isinstance(result, dict):
+                return bool(result.get('status'))
+            return bool(result)
         except Exception as e:
             print(e)
             return False

@@ -7,7 +7,7 @@
 # | Author: hwliang <hwl@aapanel.com>
 # +-------------------------------------------------------------------
 
-import public,os,sys,db,time,json,re
+import public,os,sys,db,time,json,re,ipaddress
 from BTPanel import session,cache,json_header
 from flask import request,redirect
 
@@ -44,6 +44,7 @@ class userlogin:
         if not re.match(r"^\w+$",post.password):
             self.__login_error()
             return public.return_msg_gettext(False, format_error),json_header
+        limit_username = post.username
 
         last_login_token = session.get('last_login_token',None)
         if not last_login_token:
@@ -75,6 +76,11 @@ class userlogin:
             if wcount > 1: break
             # 否则, 尝试清理临时文件, 阻塞
             public.clear_tmp_file()
+        if userInfo and isinstance(userInfo, dict):
+            limit_username = userInfo.get('username', limit_username)
+        if self.limit_address('?', username=limit_username) < 1:
+            self.__login_error()
+            return public.returnJson(False,public.lang('You have failed to log in many times, please try again in {} seconds!',int(self.limit_expire_time - time.time()))),json_header
 
         if 'code' in session:
             if session['code'] and not 'is_verify_password' in session:
@@ -101,7 +107,7 @@ class userlogin:
                     return public.returnJson(False, disk_msg), json_header
 
                 public.WriteLog('TYPE_LOGIN','LOGIN_ERR_PASS',('****','******',public.GetClientIp()))
-                num = self.limit_address('+')
+                num = self.limit_address('+', username=limit_username)
                 if not num:
                     return public.returnJson(False,public.lang('You have failed to log in many times, please try again in {} seconds!',int(self.limit_expire_time - time.time()))),json_header
                 return public.returnJson(False,public.lang('wrong user name or password，<span style="color:red;">please refresh the page and try again</span>，You can retry {} more times',num)),json_header
@@ -114,7 +120,7 @@ class userlogin:
             s_username = public.md5(public.md5(userInfo['username'] + last_login_token))
             if s_username != post.username or userInfo['password'] != password:
                 public.write_log_gettext('Login','Password is incorrect, Username:{}, Password:{}, Login IP:{}',('****','******',public.GetClientIp()))
-                num = self.limit_address('+')
+                num = self.limit_address('+', username=limit_username)
                 self.__login_error()
                 if not num:
                     return public.returnJson(False,public.lang('You failed to log in many times, please try again in {} seconds!',int(self.limit_expire_time - time.time()))),json_header
@@ -139,7 +145,7 @@ class userlogin:
                 if not re.match(r"^\d+$",post.vcode):
                     self.__login_error()
                     return  public.returnJson(False,public.lang('Incorrect format of verification code')),json_header
-                if self.limit_address('?',v="vcode") < 1:
+                if self.limit_address('?',v="vcode", username=limit_username) < 1:
                     self.__login_error()
                     return  public.returnJson(False,public.lang('You have failed verification many times, forbidden for 10 minutes')),json_header
                 import pyotp
@@ -153,12 +159,12 @@ class userlogin:
                     if public.sync_date(): result = t.verify(post.vcode)
                     if not result:
                         self.__login_error()
-                        num = self.limit_address('++',v="vcode")
+                        num = self.limit_address('++',v="vcode", username=limit_username)
                         return  public.returnJson(False,public.lang( 'Invalid Verification code. You have [{}] times left to try!',num)), json_header
                 now = int(time.time())
                 # public.run_thread(public.login_send_body,("account",userInfo['username'],public.GetClientIp(),str(int(request.environ.get('REMOTE_PORT')))))
                 public.writeFile("/www/server/panel/data/dont_vcode_ip.txt",json.dumps({"client_ip":public.GetClientIp(),"add_time":now}))
-                self.limit_address('--',v="vcode")
+                self.limit_address('--',v="vcode", username=limit_username)
                 self.set_cdn_host(post)
                 return self._set_login_session(userInfo)
 
@@ -172,7 +178,7 @@ class userlogin:
                 public.run_thread(public.login_send_body,("account",userInfo['username'],public.GetClientIp(),port_str))
                 self.set_cdn_host(post)
                 return self._set_login_session(userInfo, acc_client_ip)
-            self.limit_address('-')
+            self.limit_address('-', username=limit_username)
             session['is_verify_password'] = True
             return "1"
         except Exception as ex:
@@ -183,7 +189,7 @@ class userlogin:
                 public.ServiceReload()
                 return  public.returnJson(False,public.lang('USER_INODE_ERR')),json_header
             public.write_log_gettext('Login','Password is incorrect, Username:{}, Password:{}, Login IP:{}',('****','******',public.GetClientIp()))
-            num = self.limit_address('+')
+            num = self.limit_address('+', username=locals().get('limit_username', ''))
             if not num:
                 return  public.returnJson(False,public.lang('You have failed to log in many times, please wait {} seconds and try again!',int(self.limit_expire_time - time.time()))),json_header
 
@@ -253,7 +259,7 @@ class userlogin:
             session['client_hash'] = public.md5(request.remote_addr)
             ids=public.WriteLog('TYPE_LOGIN','Login success',(userInfo['username'],public.GetClientIp()+ ":" + str(request.environ.get('REMOTE_PORT'))))
             public.cache_set(public.GetClientIp() + ":" + str(request.environ.get('REMOTE_PORT')), ids)
-            self.limit_address('-')
+            self.limit_address('-', username=userInfo.get('username', ''))
             cache.delete('panelNum')
             cache.delete('dologin')
             session['session_timeout'] = time.time() + public.get_session_timeout()
@@ -315,7 +321,7 @@ class userlogin:
             ids = public.write_log_gettext('Login','Login succeed, Username: {}, Login IP: {}',(userInfo['username'],login_addr))
             public.cache_set(public.GetClientIp()+ ":" + str(request.environ.get('REMOTE_PORT')),ids)
             public.M('temp_login').where('id=?',(data['id'],)).update({"login_time":s_time,'state':1,'login_addr':login_addr})
-            self.limit_address('-')
+            self.limit_address('-', username=userInfo.get('username', ''))
             cache.delete('panelNum')
             cache.delete('dologin')
             session['session_timeout'] = time.time() + public.get_session_timeout()
@@ -395,46 +401,85 @@ class userlogin:
         if num > 6: session['code'] = True
 
     #IP限制
-    def limit_address(self,type,v=""):
-        clientIp = public.GetClientIp()
-        numKey = 'limitIpNum_' + v + clientIp
+    def get_limit_client_ip(self):
+        clientIp = request.environ.get('REMOTE_ADDR', '') or request.remote_addr or ''
+        try:
+            clientIp = ipaddress.ip_address(clientIp.strip())
+            if getattr(clientIp, 'ipv4_mapped', None):
+                return str(clientIp.ipv4_mapped)
+            return str(clientIp)
+        except:
+            return 'Unknown IP address'
+
+    def get_limit_username(self, username=""):
+        username = str(username or '').strip()
+        if not username:
+            username = request.form.get('username', '').strip()
+        if not username:
+            username = str(session.get('username', '') or '').strip()
+        if not username:
+            return 'unknown'
+        return public.md5(username)
+
+    def limit_address(self,type,v="", username=""):
+        clientIp = self.get_limit_client_ip()
+        username = self.get_limit_username(username)
+        numKey = 'limitIpNum_' + v + clientIp + '_' + username
+        ipNumKey = 'limitIpNum_' + v + clientIp + '_total'
+        oldNumKey = 'limitIpNum_' + v + clientIp
         limit = 5
+        ipLimit = 20
         outTime = 300
         try:
+            cache.delete(oldNumKey)
             #初始化
             num1 = cache.get(numKey)
             if not num1:
                 cache.set(numKey,0,outTime)
                 num1 = 0
+            ipNum = cache.get(ipNumKey)
+            if not ipNum:
+                cache.set(ipNumKey,0,outTime)
+                ipNum = 0
 
             self.limit_expire_time = cache.get_expire_time(numKey)
+            if ipNum >= ipLimit:
+                self.limit_expire_time = cache.get_expire_time(ipNumKey)
 
             #计数
             if type == '+':
                 cache.inc(numKey,1)
+                cache.inc(ipNumKey,1)
+                if ipNum + 1 == ipLimit:
+                    public.write_log_gettext('Login','Login total failure limit reached, Login IP: {}',(clientIp,))
                 self.error_num()
                 session['code'] = True
-                return limit - (num1+1)
+                return min(limit - (num1+1), ipLimit - (ipNum+1))
 
             #计数验证器
             if type == '++':
                 cache.inc(numKey,1)
+                cache.inc(ipNumKey,1)
+                if ipNum + 1 == ipLimit:
+                    public.write_log_gettext('Login','Login total failure limit reached, Login IP: {}',(clientIp,))
                 self.error_num()
                 session['code'] = False
-                return limit - (num1+1)
+                return min(limit - (num1+1), ipLimit - (ipNum+1))
 
             #清空
             if type == '-':
                 cache.delete(numKey)
+                cache.delete(ipNumKey)
                 session['code'] = False
                 return 1
 
             #清空验证器
             if type == '--':
                 cache.delete(numKey)
+                cache.delete(ipNumKey)
                 session['code'] = False
                 return 1
-            return limit - num1
+            return min(limit - num1, ipLimit - ipNum)
         except:
             return limit
 
@@ -445,7 +490,7 @@ class userlogin:
             session['username'] = userInfo['username']
             session['uid'] = userInfo['id']
             session['login_user_agent'] = public.md5(request.headers.get('User-Agent',''))
-            self.limit_address('-')
+            self.limit_address('-', username=userInfo.get('username', ''))
             cache.delete('panelNum')
             cache.delete('dologin')
             session['session_timeout'] = time.time() + public.get_session_timeout()
@@ -509,7 +554,7 @@ class userlogin:
                 public.ServiceReload()
                 return  public.returnJson(False,public.lang('Disk inode has been exhausted, the panel has attempted to release the inode. Please try again ...')),json_header
             public.write_log_gettext('Login','Password is incorrect, Username:{}, Password:{}, Login IP:{}',('****','******',public.GetClientIp()))
-            num = self.limit_address('+')
+            num = self.limit_address('+', username=userInfo.get('username', ''))
             self.__login_error()
             return public.returnJson(False,public.lang('Invalid username or password. You have [{}] times left to try!',str(num))),json_header
 

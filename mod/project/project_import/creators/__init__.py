@@ -14,13 +14,15 @@ from .php import (
     prepare_php_runtime,
 )
 from .python import PythonCreator
+from .go import GoCreator
 
 
 CREATORS = {
     "php": PHPCreator,
     "static": StaticCreator,
     "node": NodeCreator,
-    # "python": PythonCreator,
+    "python": PythonCreator,
+    "go": GoCreator,
 }
 
 

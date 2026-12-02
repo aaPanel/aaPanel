@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "Limited-Time Offer",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -117,10 +117,41 @@
 		"serverRestartedAt": "Your server restarted at {time}.",
 		"iKnow": "I Know",
 		"memoEmpty": "Current content is empty, click to edit",
+		"StateDisk": {
+			"spaceUsageLabel": "Disk space usage: {value}",
+			"spaceWarning": "Disk space usage is high",
+			"usage": "Usage",
+			"diskUsage": "Disk usage",
+			"basicInfo": "Basic info",
+			"inodeInfo": "Inodes",
+			"inodeUsage": "Inode usage",
+			"status": "Status",
+			"usageHint": "Click a category to view its main directory and available actions.",
+			"statsSchedule": "Statistics update daily at 2 AM; re-enabling does not run them immediately",
+			"statistics": "Statistics",
+			"statsScope": "Control category statistics for all disks",
+			"statsPaused": "Statistics are paused for all disks; existing results are retained",
+			"statsPending": "The first statistics will be ready at 2 AM",
+			"updatedAt": "Updated: {time}",
+			"projectFiles": "Project files",
+			"databases": "Databases",
+			"backups": "Backups",
+			"systemLogs": "System & logs",
+			"otherFiles": "Other files",
+			"statusNormal": "Normal",
+			"statusWarning": "Warning",
+			"statusPending": "Pending",
+			"usageAlarm": "Usage alarm",
+			"alarmThreshold": "Notify at {threshold}",
+			"inodeUsedPercent": "{value} used",
+			"inodeHealthy": "Inode capacity is healthy.",
+			"inodeUsageLabel": "Inode usage: {value}",
+			"analysisFailed": "Unable to open disk analysis. Please try again."
+		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		},
 		"Install": {
 			"index_1_1": "Recommended to use the following one-click packages, please choose on demand or in {soft_} choose by yourself, recommended to install LEMP.",
@@ -370,6 +401,14 @@
 						"title": "AI Website Builder",
 						"description": "Build a stunning website in seconds with AI.",
 						"action": "Start building"
+					},
+					"go": {
+						"description": "Deploy and manage a Go application.",
+						"title": "Create Go project"
+					},
+					"python": {
+						"description": "Deploy and manage a Python application.",
+						"title": "Create Python project"
 					}
 				}
 			},
@@ -491,7 +530,10 @@
 					"reading": "Reading project files and dependencies...",
 					"checking": "Checking configuration and database backups...",
 					"detecting": "Detecting the project type and runtime...",
-					"complete": "Analysis complete. Preparing the review..."
+					"complete": "Analysis complete. Preparing the review...",
+					"failedTitle": "Project analysis failed",
+					"failedDescription": "Analysis could not be completed. Return to configuration and try again.",
+					"queryFailed": "Unable to retrieve analysis progress. Retrying automatically..."
 				},
 				"review": {
 					"title": "Review project settings",
@@ -502,7 +544,7 @@
 					"domain": "Domain name",
 					"applySsl": "Apply for SSL",
 					"domainRequiredHint": "Required for PHP and Static websites.",
-					"domainOptionalHint": "Optional. Leave blank if the application will be accessed by IP and port.",
+					"domainOptionalHint": "Leave blank to access your app by IP and port.",
 					"projectName": "Project name",
 					"phpVersion": "PHP version",
 					"nodeVersion": "Node.js version",
@@ -516,8 +558,14 @@
 					"types": {
 						"php": "PHP Website",
 						"node": "Node.js Project",
-						"static": "Static Website"
-					}
+						"static": "Static Website",
+						"go": "Go Project",
+						"python": "Python Project"
+					},
+					"environmentValues": "Variables",
+					"environmentValuesHint": "Enter one KEY=value per line.",
+					"environmentFile": "Environment file",
+					"pythonInterpreterHint": "Select an environment or enter an absolute interpreter path. The panel's own pyenv cannot be used."
 				},
 				"database": {
 					"title": "Database import",
@@ -610,7 +658,12 @@
 					"databaseFileRequired": "Please select a database backup",
 					"databaseCredentialsRequired": "Database name, user and password are required",
 					"databaseFormat": "Select an SQL, SQL.GZ or GZ backup file",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "Use only letters, numbers and underscores.",
+					"goDomainPortInvalid": "Go project domains cannot use port 443.",
+					"pythonProjectNameInvalid": "Enter a project name without \\ / : * < > | \" ' # & $ ^ ) (.",
+					"pythonInterpreterInvalid": "Enter an absolute Python interpreter path outside the panel's pyenv.",
+					"pythonEntryRequired": "Please enter the application entry file path."
 				}
 			},
 			"form": {
@@ -633,6 +686,26 @@
 					"title": "Launch Node.js project",
 					"description": "Configure your project details and select the target Node.js runtime.",
 					"submit": "Launch Node.js project"
+				},
+				"go": {
+					"description": "Configure and launch a Go application.",
+					"submit": "Create Go project",
+					"title": "Create Go project"
+				},
+				"python": {
+					"appNameInvalid": "Enter a valid application name, such as app or application.",
+					"asgiHint": "ASGI mode requires gunicorn and uvicorn-worker in the selected environment.",
+					"description": "Configure your Python environment and application startup settings.",
+					"entryInvalid": "Enter a relative Python entry path, such as app.py or myproject/wsgi.py.",
+					"entryPlaceholder": "app.py or myproject/wsgi.py",
+					"nameInvalid": "Use 1–64 letters, numbers, hyphens or underscores, starting with a letter or number.",
+					"pathInvalid": "Enter an absolute project path beginning with /.",
+					"requirementsInvalid": "Select a .txt or .in dependency file.",
+					"requirementsPlaceholder": "Select requirements.txt",
+					"resetCommand": "Reset to default",
+					"submit": "Create Python project",
+					"title": "Create Python project",
+					"userInvalid": "Enter a valid system username."
 				}
 			},
 			"fields": {
@@ -667,7 +740,10 @@
 				"targetHostPlaceholder": "Target IP or domain (e.g., 127.0.0.1)",
 				"httpHostHeader": "HTTP host header",
 				"proxyCache": "Proxy cache",
-				"enableProxyCaching": "Enable proxy caching"
+				"enableProxyCaching": "Enable proxy caching",
+				"directory": "Website Path",
+				"projectRemark": "Project Remark",
+				"repositoryHelp": "How to get it?"
 			},
 			"validation": {
 				"domainRequired": "Domain cannot be empty",
@@ -687,7 +763,9 @@
 				"portInvalid": "Please enter a valid port",
 				"portFrameworkMismatch": "Port does not match the selected framework",
 				"protocolRequired": "Please select a protocol",
-				"targetHostRequired": "Target host cannot be empty"
+				"targetHostRequired": "Target host cannot be empty",
+				"databaseUserMaxLength": "Account cannot exceed 16 characters",
+				"directoryRequired": "Please select the website path"
 			},
 			"progress": {
 				"processing": "Processing",
@@ -701,8 +779,11 @@
 					"wordpress": "WordPress",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "Reverse Proxy"
-				}
+					"proxy": "Reverse Proxy",
+					"go": "Go"
+				},
+				"minimizedDescription": "Deployment in progress. Click to restore.",
+				"minimizedTitle": "Website deployment"
 			},
 			"success": {
 				"title": "Success! Your website is officially live.",
@@ -755,9 +836,30 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "Website - PHP Project",
 					"proxyButton": "Website - Proxy Project",
-					"nodeButton": "Website - Node.js Project"
-				}
-			}
+					"nodeButton": "Website - Node.js Project",
+					"goButton": "Website - Go Project",
+					"goPrefix": "Tip: Advanced configuration and project settings can be managed in ",
+					"goSuffix": ".",
+					"pythonButton": "Website - Python Project",
+					"pythonPrefix": "Tip: Advanced configuration and project settings can be managed in ",
+					"pythonSuffix": "."
+				},
+				"goDomains": "Domains",
+				"goExecutable": "Executable",
+				"goManage": "Manage Go project",
+				"goPort": "Port",
+				"goProjectName": "Project name",
+				"goRunUser": "Run user"
+			},
+			"environmentFile": {
+				"hint": "Use KEY=value pairs, one per line. The file is read in your browser.",
+				"readError": "Unable to read this file. Please choose it again.",
+				"title": "Choose an environment file"
+			},
+			"site_go_add_validation_environment_invalid": "Environment variables must use KEY=VALUE, one per line",
+			"site_go_add_validation_port_invalid": "Please enter a valid project port",
+			"site_python_form_variable_file": "Load from File",
+			"site_python_form_variable_text": "Specify Variables"
 		}
 	}
 }

@@ -110,7 +110,7 @@
 			}
 		},
 		"TableRow": {
-			"index_1": "WordPress",
+			"index_1": "워드프레스",
 			"index_2": "WP 설정",
 			"index_3": "보호",
 			"index_4": "무결성 검사",
@@ -137,9 +137,9 @@
 			"index_9": "누군가 로그인하지 않은 상태에서 wp-login.php 페이지와 wp-admin 디렉터리에 액세스하려고 하면 URL을 리디렉션합니다.",
 			"index_10": "보안 도구",
 			"index_11": "다중 서비스 기능을 활성화하지 않았습니다",
-			"index_12": "Multi-WebServer Hosting",
+			"index_12": "다중 웹서버 호스팅",
 			"index_13": "Multi-WebServer Hosting 서비스 아키텍처로 전환한 후 각 웹사이트에 대해 WebEngine을 지정할 수 있습니다.",
-			"index_14": "WebEngine",
+			"index_14": "웹엔진",
 			"index_15": "유연성: 웹사이트의 웹 서버를 자유롭게 전환할 수 있습니다.",
 			"index_16": "효율성: Nginx 정적 및 동적 캐싱으로 웹사이트 액세스 가속화",
 			"index_17": "보안: 선택한 웹 서버에 관계없이 웹사이트는 Nginx 방화벽으로 보호됩니다.",
@@ -172,6 +172,21 @@
 			"index_44": "참고: 검색 엔진에서 웹사이트 순위가 낮아지는 것을 방지하려면 유지 관리 모드를 장시간 활성화하지 마세요.",
 			"index_45": "템플릿의 경우 HTML 파일 업로드를 권장하고, 템플릿의 정적 파일의 경우 데이터 URL을 사용하세요.",
 			"index_46": "템플릿에서 aaPanel의 템플릿 구성 기능을 사용하려면 유지 관리 모드를 한 번 시작하고 /wp-content/mintensionce/mintensione-template.html 파일을 수정하여 {'{'}{'{'}{'}'}{'}'} 자리 표시자를 유지하면 됩니다."
+		},
+		"protection": "보안 보호",
+		"securityTools": {
+			"securityChecks": "보안 점검",
+			"fileDescription": "보호된 파일의 변경을 제한하여 변조 위험을 줄입니다.",
+			"wafDescription": "보안 규칙을 사용하여 공격과 악성 요청을 차단합니다.",
+			"hotlinkDescription": "다른 웹사이트가 이미지와 리소스를 직접 링크하지 못하도록 방지합니다.",
+			"scanDescription": "플러그인과 테마의 알려진 취약점을 정기적으로 검사합니다.",
+			"integrityDescription": "핵심 파일을 공식 WordPress 릴리스와 비교하여 예기치 않은 변경을 감지합니다.",
+			"settings": "설정",
+			"scheduledScan": "예약된 취약점 검사",
+			"checkFiles": "파일 검사",
+			"notChecked": "아직 검사하지 않음",
+			"verificationPassed": "마지막 검증: 통과",
+			"verificationFailed": "마지막 검증: 실패"
 		},
 		"Label": {
 			"index_1": "비밀번호 재설정",
@@ -272,7 +287,7 @@
 			"index_6": "보안 토큰",
 			"index_7": "연결 토큰을 입력하세요.",
 			"index_8": "보안 키를 사용하여 웹사이트를 추가하는 방법은 다음 단계를 따르세요.",
-			"index_9": "aaPanel WP Toolkit",
+			"index_9": "Aapanel WP Toolkit",
 			"index_10": "웹사이트에 플러그인 업로드",
 			"index_11": "웹사이트에서 플러그인 활성화",
 			"index_12": "웹사이트 /wp-admin/plugins.php 페이지에서 보안 키 보기 링크를 클릭하세요.",

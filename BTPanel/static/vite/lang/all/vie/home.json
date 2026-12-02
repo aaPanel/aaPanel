@@ -168,7 +168,7 @@
 	"5c1b6a4f7b977e2df04204f054771e95": "Nâng cấp ngay bây giờ",
 	"409c483fc515d1986711a04d9a9eba2a": "{0} cpu, {1} lõi vật lý, {2} lõi logic",
 	"ddf442f60fbb963c25c85625c6d9ea3a": "Tên quy trình",
-	"2b55387dd066c5bac646ac61543d152d": "CPU",
+	"2b55387dd066c5bac646ac61543d152d": "Bộ vi xử lý",
 	"292ed5e525d66c64f13a3bf54a17c06a": "Giết",
 	"ade4b940c2eec53661210790c8e948ab": "Quá trình tiêu diệt",
 	"469ac774d0118f4e92f4929063a1dfad": "Giết quá trình [{0}] sẽ khiến {1} không thể chạy bình thường. Nó đã kết thúc?",
@@ -273,7 +273,7 @@
 	"dd9d28bfefd68e9dd263dcac9a515831": "Cập nhật ngay bây giờ",
 	"e08ef39f88adae7a6d32ade4e1ee2e09": "Hướng dẫn cho người kiểm tra beta",
 	"f9c8e264681070b0a0f25a0ccc8b122f": "Nhật ký cập nhật beta linux",
-	"7fe236332ed052aa60fc46c06b877b8f": "Tôi đã kiểm tra {title} {chờ}",
+	"7fe236332ed052aa60fc46c06b877b8f": "Tôi đã kiểm tra {title} {wait}",
 	"cbec16e9170a091c98d24de86452a8f4": "\"Hướng dẫn cho người thử nghiệm beta\"",
 	"a973d32e0bfec3702633b1f09c8d9533": "{0} thứ hai (s) Chờ nhấp vào",
 	"f37f00ee6579faf1a329096ec5b10dae": "Cập nhật phiên bản Beta Linux",
@@ -430,5 +430,8 @@
 	"1eb79d43dbb97d5ceb3c157fdb27fa60": "Trung bình",
 	"960b44c579bc2f6818d2daaf9e4c16f0": "Bình thường",
 	"c146a1bd71e190b848e36475d75b94dd": "Cốt lõi | lõi",
-	"a3173d2d27edcf8227a96b54dd59d96f": "Nội dung hiện tại đang trống, nhấp để chỉnh sửa"
+	"a3173d2d27edcf8227a96b54dd59d96f": "Nội dung hiện tại đang trống, nhấp để chỉnh sửa",
+	"24efa7ee4511563b16144f39706d594f": "Thông báo",
+	"1335c9ec5bb73f917389c19c23e69a87": "Môi trường chạy Node.js",
+	"675db48cd8d5ec259dfd9dfd1b3f1dba": "Tên miền công cộng"
 }

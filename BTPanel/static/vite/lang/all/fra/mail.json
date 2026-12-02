@@ -38,7 +38,7 @@
 	"ab64e3d5feb645333b320d80a84c8255": "Version PHP",
 	"da4e694347a2e42e0a882a22f9e47cd4": "Veuillez saisir le domaine",
 	"3c7c0cfbc4a3aec75a369c8a9e2516a7": "Veuillez sélectionner la version PHP",
-	"a7d6475ec8993b7224d6facc8cb0ead6": "Site",
+	"a7d6475ec8993b7224d6facc8cb0ead6": "Sites",
 	"dc24ae8e64e8de3276582a72fcf213b5": "Veuillez sélectionner le site",
 	"9b757214ce64776b6481e2dc5f3383f6": "Empirer le temps de sauvegarde",
 	"4fcef03e74b4834aaf3fc0cbcaca6717": "Toujours garder",
@@ -414,5 +414,6 @@
 	"8119826775cf7f778ccd4a30c78ebee3": "Répondre au contenu",
 	"7a6112cfa16880530f27063aa3ae30f1": "Veuillez saisir votre contenu de réponse",
 	"aacd2fa475470f932853f99046d1028f": "n'indique pas d'intervalle d'envoi",
-	"aa5a712d739c82a02be278fc5a8eef63": "Création, veuillez attendre ..."
+	"aa5a712d739c82a02be278fc5a8eef63": "Création, veuillez attendre ...",
+	"34b6cd75171affba6957e308dcbd92be": "Version du tableau"
 }

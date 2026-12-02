@@ -21,7 +21,7 @@
 			"index_1": "Ottieni passwd non riuscito, fai clic su {error}!",
 			"index_2": "reset"
 		},
-		"index_16": "Backup",
+		"index_16": "Copia di sicurezza",
 		"index_17": "Esiste ({0})",
 		"index_18": "Non esiste",
 		"index_19": "Posizione",
@@ -219,7 +219,7 @@
 			"index_30": "Le password in due input sono incoerenti!",
 			"index_31": "Versione PHP",
 			"index_32": "Seleziona la versione PHP-CLI",
-			"index_33": "The Adminer driver depends on the currently running PHP version environment. If you find that the driver is missing, please go to PHP extensions to install php_mongodb and pdo_pgsql"
+			"index_33": "Il driver amministratore dipende dall'ambiente di versione PHP attualmente in esecuzione. Se scopri che il driver è mancante, vai su PHP Extensions per installare PHP_MONGODB e PDO_PGSQL"
 		},
 		"Api": {
 			"Index_1": "Connessione al server remoto, per favore attendi ...",
@@ -240,7 +240,7 @@
 			"index_2": "Dopo aver aggiunto un database, è possibile attivare il backup automatico per garantire la sicurezza dei dati.",
 			"index_3": "Setup avanzato",
 			"index_4": "Accesso al privilegio",
-			"index_5": "Server",
+			"index_5": "Servitore",
 			"index_6": "Si prega di inserire IP specificato",
 			"index_7": "Aggiungi l'utente",
 			"index_8": "Nota: i dati dell'utente qui sono ottenuti direttamente collegando MySQL, non connessi al database del pannello, si consiglia di funzionare solo sugli utenti appena creati qui per prevenire gli incidenti.",
@@ -265,9 +265,9 @@
 			"index_27": "Dopo l'impostazione, riavviare manualmente il database per avere effetto",
 			"index_28": "Scarica il certificato autofirmato Mysql SSL",
 			"type": {
-				"import": "Import",
+				"import": "Importare",
 				"recover": "Recover",
-				"backup": "Backup"
+				"backup": "Copia di sicurezza"
 			},
 			"logs": {
 				"index_1": "{0} database file, please wait...",
@@ -280,19 +280,19 @@
 		},
 		"adminerManager": {
 			"service": {
-				"currentStatus": "Current Status: ",
-				"fixed": "Fixed",
-				"install": "Install",
-				"uninstall": "Uninstall",
-				"confirmFixed": "Are you sure you want to fixed?",
-				"confirmInstall": "Are you sure you want to install?",
-				"confirmUninstall": "Are you sure you want to uninstall?",
-				"jumpingToAdminer": "Jumping to Adminer, please wait..."
+				"currentStatus": "Stato attuale: ",
+				"fixed": "Fisso",
+				"install": "Installare",
+				"uninstall": "Disinstalla",
+				"confirmFixed": "Sei sicuro di voler correggere?",
+				"confirmInstall": "Sei sicuro di voler installare?",
+				"confirmUninstall": "Sei sicuro di voler disinstallare?",
+				"jumpingToAdminer": "Saltando da amministratore, per favore aspetta ..."
 			},
-			"switchingPhp": "Switching PHP version, please wait...",
-			"installing": "Installing, please wait...",
-			"uninstalling": "Uninstalling, please wait...",
-			"switchingPort": "Switching port, please wait..."
+			"switchingPhp": "Cambiando la versione PHP, aspetta ...",
+			"installing": "Installazione, per favore aspetta ...",
+			"uninstalling": "Disinstallazione, per favore aspetta ...",
+			"switchingPort": "Porta di commutazione, per favore aspetta ..."
 		}
 	}
 }

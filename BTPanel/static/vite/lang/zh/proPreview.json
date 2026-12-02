@@ -1,0 +1,16 @@
+{
+	"proPreview": {
+		"payGateAi": "连接自定义 API 账户，使用专属模型。",
+		"payGateSsl": "连接域名服务商，在 aaPanel 中管理 DNS 解析。",
+		"payGateBackup": "通过本地或服务器备份文件，一次批量导入多个网站。",
+		"payGateClone": "将站点克隆到其他域名或目录。",
+		"payGateDataCopy": "在站点间复制主题、插件和数据库表。",
+		"payGateMaintenance": "自定义维护页面和自动恢复时间。",
+		"multiUserTitle": "aaPanel子账户 - 多用户",
+		"multiUserDescription": "专业版可提供 100 个子账户，每个子账户可独立管理分配给它的资源。",
+		"multiUserAccounts": "资源配额",
+		"multiUserResources": "独立用户区域",
+		"multiUserIsolation": "像aaPanel一样简单",
+		"dataCopyTitle": "数据复制"
+	}
+}

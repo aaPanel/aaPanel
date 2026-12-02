@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "Liste des logs"
+			},
+			"pro": {
+				"auditDescription": "Collecter, analyser et audit des informations telles que diverses opérations, événements et situations anormales enregistrées par le système, le réseau et les programmes d'application.",
+				"auditFeature": "Analyser et analyser les journaux communs",
+				"auditLoginActivity": "Suivez l’activité d’utilisateur login",
+				"auditTitle": "Audit des journaux - Introduction",
+				"auditTroubleshooting": "Résolution de troubles du serveur",
+				"ftpDescription": "Enregistrer les informations de journal du journal de connexion et du fichier du client de l'utilisateur FTP FTP",
+				"ftpFeature": "Enregistrer et afficher le journal de connexion FTP actuel et le journal de fonctionnement",
+				"ftpLoginActivity": "Suivez l’activité de login FTP",
+				"ftpTitle": "Journaux FTP - Introduction",
+				"ftpUserOperations": "L’audit des opérations d’utilisateurs FTP",
+				"sshDescription": "Enregistrer les informations de journaux de connexion SSH actuels",
+				"sshFailedLogins": "Identifier les tentatives de login échouées",
+				"sshFeature": "Enregistrer et afficher les journaux de connexion SSH actuels",
+				"sshLoginSources": "Tracer les sources et l'activité de login",
+				"sshTitle": "Journaux de connexion SSH - Introduction"
+			},
+			"software": {
+				"ftp": "Logs FTP"
+			},
+			"tabs": {
+				"ssh": "Journaux de connexion SSH"
+			}
+		}
+	}
+}

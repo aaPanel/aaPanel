@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "로그 리스트"
+			},
+			"pro": {
+				"auditDescription": "시스템, 네트워크 및 애플리케이션에서 기록한 작업, 이벤트, 이상 상태 등의 정보를 수집·분석하고 감사 기록으로 제공합니다.",
+				"auditFeature": "공통 로그 분석 및 구문 분석",
+				"auditLoginActivity": "사용자 로그인 활동 추적",
+				"auditTitle": "로그 감사 - 소개",
+				"auditTroubleshooting": "간단한 서버 문제 해결",
+				"ftpDescription": "FTP 사용자 클라이언트 로그인 로그 및 파일 작업 로그 정보를 기록합니다.",
+				"ftpFeature": "현재 FTP 로그인 로그와 작업 로그를 기록하고 확인합니다.",
+				"ftpLoginActivity": "FTP 로그인 활동 추적",
+				"ftpTitle": "FTP 로그 - 소개",
+				"ftpUserOperations": "FTP 사용자 운영을 검토",
+				"sshDescription": "현재 SSH 로그인 로그 정보 기록",
+				"sshFailedLogins": "실패한 로그인 시도를 확인하기",
+				"sshFeature": "현재 SSH 로그인 로그 기록 및 보기",
+				"sshLoginSources": "로그인 출처 및 활동을 추적",
+				"sshTitle": "SSH 로그인 로그 - 소개"
+			},
+			"software": {
+				"ftp": "FTP 로고"
+			},
+			"tabs": {
+				"ssh": "SSH 로그인 로그"
+			}
+		}
+	}
+}

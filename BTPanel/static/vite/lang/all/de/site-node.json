@@ -85,5 +85,16 @@
 	"c7122f4c7fcb8fa9156415b35acc2e0d": "Nachdem ausgewählte Projekte stapelweise gestartet wurden, sind die Projekte zugänglich",
 	"335d619ca69887831a59ee15de944384": "Nachdem ausgewählte Projekte stapelweise gestoppt wurden, wird die Ausführung der Projekte gestoppt",
 	"c728fa4b32fe3880398e628ad427199e": "Nach dem stapelweisen Neustart ausgewählter Projekte werden die Projekte neu gestartet",
-	"c2e30cfdf1b2be46c5c480b962e4b9e0": "Batch-Betrieb, bitte warten..."
+	"c2e30cfdf1b2be46c5c480b962e4b9e0": "Batch-Betrieb, bitte warten...",
+	"a0d4cc0f54602c3f247c72f15a7d2dbf": "Hinweise",
+	"1ca1c9240421c61d67c7c5d1f50db29b": "PM2-Anwendungsname",
+	"163f5c58d139e1ba3df7fdb46c4fb76c": "Aus dem laufenden PM2-Prozess erkannt",
+	"cd09be67eb9f5f485217b6772022a644": "Ausführungsmodus",
+	"c934d13bae6e02e5f33e2ea0cf77d914": "Cluster · {0} Instanzen",
+	"36c81967df3424f919e89b09ed34c90d": "Fork",
+	"c209265965f3eb2808bd698a6b405376": "Aktuelle PM2-Laufzeitkonfiguration",
+	"3edec46a6567c71e7137bcd7500980eb": "PM2-Scan-Import",
+	"1dfb147ec1db6461c2a23f6c32e38eb6": "PM2-Projekt ohne Node",
+	"33ba5035d23315c68e0ccac23a217839": "Gestopptes PM2-Projekt",
+	"a507d6140a64f360a17a1353d39476d2": "PM2-Projekt bereits importiert"
 }

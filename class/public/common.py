@@ -1168,6 +1168,9 @@ def get_url(timeout=0.5):
 
 
 # ================== 节点容灾切换 ==================
+    # dev测试 上线前切换 改/www/server/panel/data/node_state.json
+    # 'offical_base':      ['http://dev.aapanel.com',         'http://dev.aapanel.com'],
+
 NODES_CONFIG = {
     # 要拿的url              主                                 备
     'offical_base':      ['https://www.aapanel.com',         'https://sg1-www.aapanel.com'],
@@ -1308,7 +1311,9 @@ def _patched_session_request(self, method, url, *args, **kwargs):
     success = False
     try:
         resp = _original_session_request(self, method, url, *args, **kwargs)
-        success = _is_node_ok(resp.status_code)
+        # 节点可达性判定：只要拿到响应且非 5xx 即认为节点存活。
+        # 4xx 是节点正常返回的业务/参数错误（如 400 插件版本不存在），不代表节点故障，不能触发容灾切换。
+        success = resp.status_code < 500
         return resp
     except Exception:
         success = False
@@ -4542,7 +4547,7 @@ def get_menus_for_session_router() -> list:
                 'class': x.get('class'),
                 'id': x.get('id'),
                 'sort': x.get('sort'),
-            } for x in menu_list.get('message', []) if x.get('show', False) is True
+            } for x in menu_list.get('message', []) if x.get('show', False) is True and x.get('id') != 'global_search'
         ]
         return result
     else:
@@ -6642,7 +6647,7 @@ def get_php_versions(reverse=False):
     if os.path.exists(_file):
         version_list = json.loads(readFile(_file))
     else:
-        version_list = ['52', '53', '54', '55', '56', '70', '71', '72', '73', '74', '80', '81', '82', '83', '84', '85']
+        version_list = ['52', '53', '54', '55', '56', '70', '71', '72', '73', '74', '80', '81', '82', '83', '84', '85', '86']
 
     return sorted(version_list, reverse=reverse)
 
@@ -7128,7 +7133,7 @@ def get_search_history(mod_name, key):
     @mod_name string 模块名称
     @key string 关键字
     """
-    print(mod_name, key)
+    # print(mod_name, key)
     result = []
     d_file = get_panel_path() + '/data/search.json'
     try:
@@ -7793,13 +7798,17 @@ def is_process_exists_by_exe(_exe):
     if not isinstance(_exe, list):
         return False
 
-    for process in psutil.process_iter():
-        try:
-            _exe_bin = process.exe()
-            for _e in _exe:
-                if _exe_bin.find(_e) != -1: return True
-        except:
-            continue
+    try:
+        for _pid_num in psutil.pids():
+            try:
+                process = psutil.Process(_pid_num)
+                _exe_bin = process.exe()
+                for _e in _exe:
+                    if _exe_bin.find(_e) != -1: return True
+            except:
+                continue
+    except:
+        return False
     return False
 
 
@@ -10519,31 +10528,32 @@ def kill_process_strictly(target, force=False):
     target_pid = int(target) if target_is_num else None
     target_name = str(target).lower() if not target_is_num else None
 
-    for proc in psutil.process_iter(['pid', 'name']):
+    for pid in psutil.pids():
         try:
+            proc = psutil.Process(pid)
             is_match = False
 
             if target_is_num:
                 # 严格匹配 PID
-                if proc.info['pid'] == target_pid:
+                if pid == target_pid:
                     is_match = True
             else:
                 # 严格匹配进程名（去除两端空格，忽略大小写）
-                if proc.info['name'].lower() == target_name:
+                if (proc.name() or '').lower() == target_name:
                     is_match = True
 
             if is_match:
-                p = psutil.Process(proc.info['pid'])
                 if force:
-                    p.kill()
+                    proc.kill()
                 else:
-                    p.terminate()
+                    proc.terminate()
 
                 # 等待确认进程已退出
-                p.wait(timeout=3)
+                proc.wait(timeout=3)
                 count += 1
 
-        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess,
+                FileNotFoundError, ProcessLookupError):
             continue
         except psutil.TimeoutExpired:
             continue

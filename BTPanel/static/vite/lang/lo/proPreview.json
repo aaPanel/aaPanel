@@ -1,0 +1,16 @@
+{
+	"proPreview": {
+		"payGateAi": "ການເຊື່ອມຕໍ່ຂໍ້ມູນ API ຂອງທ່ານສໍາລັບການ custom models.",
+		"payGateSsl": "ການເຊື່ອມຕໍ່ຜູ້ສະຫນອງ Domain ສໍາລັບການຄວບຄຸມຂໍ້ມູນ DNS ໃນ aaPanel.",
+		"payGateBackup": "ສະບັບສະຫນູນເວັບໄຊທ໌ຫຼາຍຈາກສະຖານທີ່ຫຼືການບໍລິໂພດ backup file ໃນ 1 ການ.",
+		"payGateClone": "Clone site ຂອງທ່ານກັບ domain ຫຼື directory ທີ່ອື່ນໆ.",
+		"payGateDataCopy": "ດາວນ໌ໂຫລດ Themes, Plugins ແລະ tables database ໃນໄລຍະເວັບໄຊທ໌.",
+		"payGateMaintenance": "ການຄຸ້ມຄອງການບໍລິຫານແລະເວລາການປິ່ນປົວ",
+		"multiUserTitle": "ບັນຊີຍ່ອຍ aaPanel - ຫຼາຍຜູ້ໃຊ້",
+		"multiUserDescription": "ການບໍລິການນີ້ສາມາດສະຫນອງ 100 subaccounts ສໍາລັບ Pro edition. ໃນປັດຈຸບັນ, each sub-accounts can independently manage the resources allocated to it.",
+		"multiUserAccounts": "ໂຄຕ້າຊັບພະຍາກອນ",
+		"multiUserResources": "ແຍກພື້ນທີ່ຜູ້ໃຊ້",
+		"multiUserIsolation": "ງ່າຍດາຍຄືກັບ aaPanel",
+		"dataCopyTitle": "ຄັດລອກຂໍ້ມູນ"
+	}
+}

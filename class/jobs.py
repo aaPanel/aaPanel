@@ -41,6 +41,7 @@ def control_init_now():
 
 def control_init_delay():
     delay_list = [
+        (repair_node_requests,),
         (install_packages,),
         (rep_websocket_conf,),
         (clear_other_files,),
@@ -78,6 +79,10 @@ def control_init_delay():
 def control_init_new():
     control_init_now()
     control_init_delay()
+
+def repair_node_requests():
+    from script.node_requests_compat import run
+    run()
 
 def install_packages():
     try:
@@ -401,47 +406,46 @@ def sql_pacth():
         public.M('crontab').execute("ALTER TABLE 'crontab' ADD 'notice_channel' TEXT DEFAULT ''",())
 
     sql = db.Sql()
-    # 发布前临时禁用磁盘统计表及索引初始化，后续上线时恢复
-    # # 创建磁盘分类统计结果、dirty 事件和文件缓存表
-    # csql = '''CREATE TABLE IF NOT EXISTS `disk_category_stats` (
-    #  INTEGER PRIMARY KEY AUTOINCREMENT,
-    # egory` TEXT NOT NULL,
-    # t_path` TEXT NOT NULL,
-    # e` INTEGER DEFAULT 0,
-    # tialized` INTEGER DEFAULT 0,
-    # ated_at` INTEGER DEFAULT 0,
-    # UE (`category`, `unit_path`)
-    # )'''
-    # # 保存每个分类 unit 的当前大小和是否已建立 baseline
-    # sql.execute(csql, ())
-    # csql = '''CREATE TABLE IF NOT EXISTS `disk_category_dirty` (
-    #  INTEGER PRIMARY KEY AUTOINCREMENT,
-    # egory` TEXT NOT NULL,
-    # t_path` TEXT NOT NULL,
-    # h` TEXT NOT NULL,
-    # _path` TEXT DEFAULT '',
-    # nt_type` TEXT DEFAULT '',
-    # dir` INTEGER DEFAULT 0,
-    # ated_at` INTEGER DEFAULT 0,
-    # ated_at` INTEGER DEFAULT 0,
-    # UE (`category`, `unit_path`, `path`)
-    # )'''
-    # # 保存 watcher 产生的待处理事件及 rename 相关字段
-    # sql.execute(csql, ())
-    # sql.execute('CREATE INDEX IF NOT EXISTS `disk_category_dirty_unit` ON `disk_category_dirty` (`category`, `unit_path`, `updated_at`)', ())
-    # csql = '''CREATE TABLE IF NOT EXISTS `disk_category_file_cache` (
-    # h` TEXT PRIMARY KEY,
-    # egory` TEXT NOT NULL,
-    # t_path` TEXT NOT NULL,
-    # e` INTEGER DEFAULT 0,
-    # ` INTEGER DEFAULT 0,
-    # de` INTEGER DEFAULT 0,
-    # me_ns` INTEGER DEFAULT 0,
-    # ated_at` INTEGER DEFAULT 0
-    # )'''
-    # # 保存文件级增量计算所需的稀疏元数据
-    # sql.execute(csql, ())
-    # sql.execute('CREATE INDEX IF NOT EXISTS `disk_category_file_unit` ON `disk_category_file_cache` (`category`, `unit_path`)', ())
+    # 创建磁盘分类统计结果、dirty 事件和文件缓存表
+    csql = '''CREATE TABLE IF NOT EXISTS `disk_category_stats` (
+    `id` INTEGER PRIMARY KEY AUTOINCREMENT,
+    `category` TEXT NOT NULL,
+    `unit_path` TEXT NOT NULL,
+    `size` INTEGER DEFAULT 0,
+    `initialized` INTEGER DEFAULT 0,
+    `updated_at` INTEGER DEFAULT 0,
+    UNIQUE (`category`, `unit_path`)
+    )'''
+    # 保存每个分类 unit 的当前大小和是否已建立 baseline
+    sql.execute(csql, ())
+    csql = '''CREATE TABLE IF NOT EXISTS `disk_category_dirty` (
+    `id` INTEGER PRIMARY KEY AUTOINCREMENT,
+    `category` TEXT NOT NULL,
+    `unit_path` TEXT NOT NULL,
+    `path` TEXT NOT NULL,
+    `old_path` TEXT DEFAULT '',
+    `event_type` TEXT DEFAULT '',
+    `is_dir` INTEGER DEFAULT 0,
+    `created_at` INTEGER DEFAULT 0,
+    `updated_at` INTEGER DEFAULT 0,
+    UNIQUE (`category`, `unit_path`, `path`)
+    )'''
+    # 保存 watcher 产生的待处理事件及 rename 相关字段
+    sql.execute(csql, ())
+    sql.execute('CREATE INDEX IF NOT EXISTS `disk_category_dirty_unit` ON `disk_category_dirty` (`category`, `unit_path`, `updated_at`)', ())
+    csql = '''CREATE TABLE IF NOT EXISTS `disk_category_file_cache` (
+    `path` TEXT PRIMARY KEY,
+    `category` TEXT NOT NULL,
+    `unit_path` TEXT NOT NULL,
+    `size` INTEGER DEFAULT 0,
+    `dev` INTEGER DEFAULT 0,
+    `inode` INTEGER DEFAULT 0,
+    `mtime_ns` INTEGER DEFAULT 0,
+    `updated_at` INTEGER DEFAULT 0
+    )'''
+    # 保存文件级增量计算所需的稀疏元数据
+    sql.execute(csql, ())
+    sql.execute('CREATE INDEX IF NOT EXISTS `disk_category_file_unit` ON `disk_category_file_cache` (`category`, `unit_path`)', ())
     if not sql.table('sqlite_master').where('type=? AND name=?', ('table', 'site_types')).count():
         csql = '''CREATE TABLE IF NOT EXISTS `site_types` (
 `id` INTEGER PRIMARY KEY AUTOINCREMENT,

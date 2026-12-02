@@ -11,7 +11,8 @@
 # AUTH验证接口
 # ------------------------------
 
-import public, time, json, os, requests
+import public, time, json, os, re, requests
+from urllib.parse import urlparse
 from BTPanel import session, cache
 from public.validate import Param
 
@@ -26,6 +27,8 @@ class panelAuth:
 
     @property
     def __official_url(self):
+        # todo dev测试 上线前切换
+        # return "http://dev.aapanel.com"
         return public.OfficialApiBase()
 
     def create_serverid(self, get):
@@ -847,12 +850,205 @@ class panelAuth:
 
         resp = self.send_cloud('{}/api/order/{}/status'.format(public.OfficialApiBase(), args.order_id), {})
 
-        # 订单支付成功时，刷新授权信息
-        if int((resp.get('message', {}) if isinstance(resp.get('message', {}), dict) else {}).get('res', 0)) == 1:
-            # 刷新授权状态
-            public.load_soft_list()
-            public.refresh_pd()
+        msg = resp.get('message', {}) if isinstance(resp.get('message'), dict) else {}
+        res = msg.get('res', 0)
 
+        # 兼容官网扩展返回:支付成功(res==1)或权益已生效时刷新授权
+        success = False
+        if isinstance(res, dict):
+            success = res.get('fulfillment_status') == 'fulfilled'
+        else:
+            try:
+                success = int(res) == 1
+            except (TypeError, ValueError):
+                success = False
+
+        # 订单支付成功时，刷新授权信息(按订单去重，避免每轮询都刷)
+        if success:
+            done_key = 'order_done_{}'.format(args.order_id)
+            if not session.get(done_key):
+                session['focre_cloud'] = True
+                public.load_soft_list()
+                public.refresh_pd()
+                session[done_key] = True
+
+        return resp
+
+    # 官网新购买流程专用请求
+    def _send_panel_flow(self, url, params=None, method='post'):
+        userInfo = self.create_serverid(None)
+        if 'token' not in userInfo:
+            return public.return_message(-1, 0, public.lang('Please login with account first'))
+        url_headers = {"Content-Type": "application/json",
+                       "authorization": "bt {}".format(userInfo['token'])}
+        # public.print_log("_send_panel_flow url------{}".format(url))
+
+        try:
+            if method == 'get':
+                resp = requests.get(url, headers=url_headers)
+            else:
+                resp = requests.post(url, json=params, headers=url_headers)
+        except Exception:
+            return public.return_message(-1, 0, self.__failed_connect_server)
+
+        # 先按状态码精确分流,再解析 JSON
+        if resp.status_code == 429:
+            return public.return_message(-1, 0, public.lang('Query too frequent, please retry later'))
+        # 官网流程服务未就绪(PANEL_FLOW_ENABLED 未开启/服务不可用)→ 返回 -1
+        if resp.status_code == 503:
+            return public.return_message(-1, 0, public.lang('Official checkout flow service unavailable'))
+        # 流程不存在/无权访问(HTTP 6101 或 404/403/410)
+        if resp.status_code in (404, 403, 410, 6101):
+            return public.return_message(-1, 0, public.lang('Checkout flow not found or expired'))
+
+        # 解析 JSON,非对象(数组/字符串/null/HTML)统一按连接失败处理
+        try:
+            resp_json = resp.json()
+        except Exception:
+            return public.return_message(-1, 0, self.__failed_connect_server)
+        if not isinstance(resp_json, dict):
+            return public.return_message(-1, 0, self.__failed_connect_server)
+        # public.print_log("官网返回---{}".format(resp_json))
+
+        # 业务错误码 6101(body 内 err_no)兼容
+        if str(resp_json.get('err_no', '')) == '6101':
+            return public.return_message(-1, 0, public.lang('Checkout flow not found or expired'))
+
+        if not resp_json.get('success', False):
+            # 官网业务错误原文案返回 -1,前端按提示展示并可 fallback
+            if isinstance(resp_json.get('res', None), str):
+                return public.return_message(-1, 0, str(resp_json['res']))
+            return public.return_message(-1, 0, self.__failed_connect_server)
+        return public.return_message(0, 0, resp_json)
+
+    # 申请/恢复官网购买登录链接(OAuth2 登录码直连)
+    def get_purchase_url(self, args: public.dict_obj):
+        args.validate([
+            public.Param('entry').Require().String(),
+            public.Param('trigger_entry').Require().String(),
+            public.Param('flow_id').String(),
+        ])
+        try:
+            entry = str(args.entry).strip()
+            trigger_entry = int(args.trigger_entry)
+            if entry not in ('product', 'plugin', 'ai_credit', 'bind_product', 'bind_plugin'):
+                return public.return_message(-1, 0, public.lang('parameter error'))
+
+            target_id = str(args.get('product_id', '')).strip()
+
+            flows = session.get('checkout_flows', {})
+            if not isinstance(flows, dict):
+                flows = {}
+
+            # 恢复流程:flow_id
+            flow_id = str(args.get('flow_id', '')).strip()
+            if flow_id:
+                old = flows.get(flow_id)
+                if not old or old.get('entry') != entry or str(old.get('target_id', '')) != target_id:
+                    return public.return_message(-1, 0, public.lang('parameter error'))
+
+            env_info = public.fetch_env_info()
+
+            for _key in ('cpuid', 'hdid', 'mac', 'ramid', 'server_name', 'install_code', 'os'):
+                env_info[_key] = str(env_info[_key])
+            params = {
+                'server_id': env_info['install_code'],
+                'environment_info': env_info,
+                'entry': entry,
+                'trigger_entry': trigger_entry, # 支付触发入口
+            }
+            if target_id:
+                params['target_id'] = target_id
+            if flow_id:
+                params['flow_id'] = flow_id
+
+            resp = self._send_panel_flow('{}/api/user/panelLoginLink'.format(self.__official_url), params)
+
+            if resp['status'] == -1:
+                return resp
+            res = (resp.get('message') or {}).get('res', {}) if isinstance(resp.get('message'), dict) else {}
+            if not isinstance(res, dict):
+                return public.return_message(-1, 0, public.lang('Invalid response from official website 1'))
+
+            login_url = res.get('login_url', '')
+            new_flow_id = str(res.get('flow_id', ''))
+
+            login_expires_at = res.get('login_expires_at', 0)
+            purchase_entry = res.get('purchase_entry', 0)
+
+            # 安全校验:登录链接必须 https 且域名与官网 home 一致;flow_id 为小写 UUID
+            if not self._check_official_url(login_url) or not re.match(
+                    r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', new_flow_id):
+                return public.return_message(-1, 0, public.lang('Invalid response from official website 2'))
+            # 恢复时必须返回原 flow_id,不换新
+            if flow_id and new_flow_id != flow_id:
+                return public.return_message(-1, 0, public.lang('Invalid response from official website 3'))
+
+            # flow_id 记入 session ;保留最近 10 个
+            flows[new_flow_id] = {'entry': entry, 'target_id': target_id, 'created_at': int(time.time())}
+            session['checkout_flows'] = dict(list(flows.items())[-10:])
+
+            return public.return_message(0, 0, {
+                'purchase_entry': purchase_entry,
+                'login_url': login_url,
+                'flow_id': new_flow_id,
+                'login_expires_at': login_expires_at,
+                'accept_until': res.get('accept_until', 0),
+            })
+        except Exception:
+            public.print_log('Error:{}'.format(str(public.get_error_info())))
+            return public.return_message(-1, 0, self.__failed_connect_server)
+
+    def _check_official_url(self, url):
+        """校验 URL 为 https 且域名与官网主域名一致。
+        官网签发 login_url 固定用主域名(www.aapanel.com / dev 环境 dev.aapanel.com)，
+        """
+        if not isinstance(url, str) or not url.startswith('https://'):
+            return False
+        try:
+            official_host = urlparse(public.NODES_CONFIG['offical_base'][0]).netloc
+            return urlparse(url).netloc == official_host
+        except Exception:
+            return False
+
+    # 按 flow_id 查询官网办理结果
+    def query_panel_order(self, args: public.dict_obj):
+        args.validate([
+            public.Param('flow_id').Require().String(),
+        ])
+        flow_id = str(args.flow_id).strip()
+
+        if not re.match(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', flow_id):
+            return public.return_message(-1, 0, public.lang('parameter error1'))
+
+        # 校验 flow_id 由本面板申请过
+        flows = session.get('checkout_flows', {})
+        if not isinstance(flows, dict) or flow_id not in flows:
+            return public.return_message(-1, 0, public.lang('parameter error2'))
+
+        resp = self._send_panel_flow('{}/api/panel/flows/{}/status'.format(self.__official_url, flow_id), method='get')
+
+        if resp['status'] == -1:
+            return resp
+
+        res = (resp.get('message') or {}).get('res', {}) if isinstance(resp.get('message'), dict) else {}
+        if not isinstance(res, dict):
+            return public.return_message(-1, 0, public.lang('Invalid response from official website 4'))
+
+
+        # completed=本次目标及权益均满足 → 刷新;refunded=退款撤权完成 → 重拉授权收回本地权益
+        status = res.get('status', '')
+        if status in ('completed', 'refunded'):
+            done_key = 'checkout_done_{}_{}'.format(status, flow_id)
+            if not session.get(done_key):
+                try:
+                    session['focre_cloud'] = True
+                    public.load_soft_list()
+                    public.refresh_pd()
+                    session[done_key] = True
+                except Exception as ex:
+
+                    return public.return_message(-1, 0, public.lang('License sync failed: {}').format(str(ex)))
         return resp
 
     # get expansion pricing

@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "Utiliser le bon et activer",
+				"voucherNote": "Vous avez un bon Pro ?"
+			},
+			"payGate": {
+				"upgrade": "Passer à Pro"
+			}
+		}
+	}
+}

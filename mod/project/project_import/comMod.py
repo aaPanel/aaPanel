@@ -70,6 +70,7 @@ class main:
             # 默认版本未安装时后端在 runtime 步骤自动安装
             "node_runtime_versions": get_installed_nodejs_versions()["options"],
             "php_runtime_versions": get_installed_php_versions(),
+            "project_types": ["php", "static", "node", "python", "go"],
         })
 
     def get_nodejs_versions(self, get=None):

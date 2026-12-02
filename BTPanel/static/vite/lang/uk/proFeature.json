@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "Застосувати купон і активувати",
+				"voucherNote": "У вас є купон Pro?"
+			},
+			"payGate": {
+				"upgrade": "Перейти на Pro"
+			}
+		}
+	}
+}

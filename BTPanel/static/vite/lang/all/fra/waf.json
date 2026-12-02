@@ -40,7 +40,7 @@
 	"6d3170dc46e8f77f6b3791d511243636": "Temps d'interception total [{0}]",
 	"9d08db4d59f7deeeb53e540f1d015e76": "Journal d'interception [{0}]",
 	"8213c2d8d82a49855e12026f1cc8b89d": "Aucun journal de site pour l'instant",
-	"a7d6475ec8993b7224d6facc8cb0ead6": "Site",
+	"a7d6475ec8993b7224d6facc8cb0ead6": "Sites",
 	"5a1b1be067900e4a4546bf6e8d78cb0b": "Interceptions totales",
 	"6d1b93f8ed661c9a01e1dc36fd0d56b5": "La défense CC intelligente déterminera automatiquement s'il y a une charge élevée ou une réponse lente. S'il y a une anomalie, la vérification de la machine humaine sera activée pour la protection.",
 	"f4c3ec3f923ae6a69b30a3fc91cd4285": "Défense CC",
@@ -866,5 +866,10 @@
 	"c20474ffc1b2cbd4a6bfa88d36926deb": "TOP 50 des référents",
 	"b6f05e5ddde1ec63d992d61144452dfa": "Référent",
 	"88183b946cc5f0e8c96b2e66e1c74a7e": "Inconnu",
-	"e0aebee1064dd8704f2e5c93f016bd2e": "TOP 10"
+	"e0aebee1064dd8704f2e5c93f016bd2e": "TOP 10",
+	"eae639a70006feff484a39363c977e24": "Domaine",
+	"75ba8d70e3692ba200f0e0df37b4d2ae": "Adresse IP",
+	"fa56851239948098bf91b1314fa7effe": "Type d’attaque",
+	"51987a812b29070605f7fde28bb248ab": "Les derniers événements de blocs",
+	"b5a812dff3c33b63cf77f0ce007da42e": "Type de bloc"
 }

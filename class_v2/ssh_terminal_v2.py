@@ -141,8 +141,8 @@ class ssh_terminal:
             except:
                 public.ExecShell('btpip uninstall paramiko')
                 public.ExecShell('btpip uninstall cryptography')
-                public.ExecShell('btpip install paramiko==2.7.2')
-                public.ExecShell('btpip install cryptography==42.0.5')
+                public.ExecShell('btpip install paramiko==3.4.0')
+                public.ExecShell('btpip install cryptography==50.0.2')
             import paramiko
         except:
             return public.return_message(-1, 0, public.lang('The paramiko module does not exist and the installation fails!'))

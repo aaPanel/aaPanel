@@ -55,7 +55,7 @@
 	"e9dfd31cc505d51fc26975250750deab": "Spam",
 	"7554b67fb6cb01f58c8c2bee866cceb1": "Outbox",
 	"6c444810870d4db1769f803f0caaeeff": "Invia posta",
-	"3500ba09d0538297440ca620c9dd46bf": "Backup",
+	"3500ba09d0538297440ca620c9dd46bf": "Copia di sicurezza",
 	"51ac4bf63a0c6a9cefa7ba69b4154ef1": "Collocamento",
 	"b97c3e8dd96aca476657df0cb7b25443": "Posta di massa",
 	"4182c8f19d40c7ca236a5f4f83faeb6b": "Annullare l'iscrizione",
@@ -75,7 +75,7 @@
 	"fe23a2563e103b8ec95619b8605ed9f8": "Impostazioni del pannello",
 	"46c4c4d980dfe025ae5b35aa0011dde4": "Allarme",
 	"4394c8d8e63c470de62ced3ae85de5ae": "Disconnettersi",
-	"0323de4f66a1700e2173e9bcdce02715": "Logout",
+	"0323de4f66a1700e2173e9bcdce02715": "Il Logot",
 	"b9ff4aa1cb93a366b1973c5c3af52289": "Sei sicuro di disconnetterti?",
 	"08bd40c7543007ad06e4fce31618f6ec": "Account",
 	"209802fb858e2c83205027dbbb5d9e6c": "Pacchetto",
@@ -95,5 +95,11 @@
 	"cc246bead7d06808781c69caf49f5a06": "Ripristino di backup",
 	"10b5b21ed1ee90eca305b558caf7d03b": "Migrare",
 	"e8982e81b5418d9dd450e093564c9340": "Impostazioni di pagina",
-	"193cfc9be3b995831c6af2fea6650e60": "Pagina"
+	"193cfc9be3b995831c6af2fea6650e60": "Pagina",
+	"803d35cde60e9cfb39e327332be69399": "Scelta multipla · Seleziona fino a {max}",
+	"ca8fdfbdb278126fb38fabb56e9b317d": "Seleziona al massimo {max} opzioni. Deselezionane prima una.",
+	"a6c31b2d7f5d296a8102e8d84438b34e": "Inserisci la tua risposta",
+	"5eef474793fcbab141688c0e5e86bbe2": "Dettagli per {option}",
+	"285b8425c33b62c3d2e3394c3fa9c981": "Facoltativo · Fino a {max} caratteri",
+	"3cb267d3a3c163ba1d07099e7c4916df": "Aggiungi dettagli (facoltativo)"
 }

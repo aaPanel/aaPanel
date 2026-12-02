@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "Bảo vệ các trang web khỏi lưu lượng truy cập độc hại, tấn công CC, quét độ dễ bị tổn thương và yêu cầu đáng ngờ với bảo mật web thông minh.",
+				"features": {
+					"cc": "CC tấn công bảo vệ",
+					"hacker": "Khám phá các mối đe dọa web phổ biến",
+					"keyword": "Keyword-Based Blocking - Đánh giá",
+					"nginx": "Chỉ hỗ trợ Nginx",
+					"scan": "Xác định quét độc hại"
+				},
+				"install": "Cài đặt ngay bây giờ",
+				"title": "Giới thiệu chức năng Nginx WAF"
+			},
+			"tabs": {
+				"area": "Vùng đất",
+				"block": "Phong tỏa",
+				"custom": "Quy tắc tùy chỉnh",
+				"flow": "Giới hạn giao thông",
+				"map": "Bản đồ tấn công",
+				"overview": "Tổng quan",
+				"report": "Báo cáo",
+				"rules": "Danh sách đen/trắng",
+				"setting": "Toàn cầu",
+				"site": "Trang web"
+			}
+		}
+	}
+}

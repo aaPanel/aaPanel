@@ -684,7 +684,7 @@ class main(projectBase):
             port = get.port
             stype = get.stype.strip()
             path = get.path.strip().rstrip("/")
-            python_bin = get.get("python_bin/s", "")
+            python_bin = get.get("python_bin", "")
             if not python_bin or not os.path.exists(python_bin):
                 raise HintException(public.lang("Python Environment Not Found"))
             if "user" in get and get.user.strip():

@@ -1,0 +1,27 @@
+{
+	"proFeatureDomains": {
+		"domains": {
+			"site": {
+				"logs": {
+					"ipArea": "ສະແດງທີ່ຕັ້ງ IP",
+					"ipLocationFeature": {
+						"amsterdam": "ວິທະຍາໄລ Amsterdam",
+						"benefitDetails": "ການປິ່ນປົວທັງຫມົດຂອງການດາວໂຫລດ, ລວມທັງ IP, Time, URL, Status, ແລະ User Agent.",
+						"benefitSources": "ການຄາດຄະເນດິນຟ້າອາກາດ, ອັດຕະໂນມັດແລະ localhost Requests ໃນຮູບພາບ log ຂອງທ່ານ.",
+						"california": "ວິທະຍາໄລ California",
+						"demo": "IP ທີ່ຢູ່ Display demonstration",
+						"description": "ສະແດງໃຫ້ເຫັນເປັນອາເມລິກາແລະເມືອງໃນປັດຈຸບັນ, ທີ່ຢູ່ IP ໃນສະບັບການນໍາໃຊ້, ເຮັດໃຫ້ຄໍາສັ່ງທີ່ດີທີ່ສຸດເພື່ອຮູ້ຈັກຈາກອຸປະກອນ.",
+						"frankfurt": "ສະພາບອາກາດໃນ Frankfurt",
+						"highlight": "ສະພາບອາກາດ",
+						"intranet": "ເຄືອຂ່າຍພາຍໃນ",
+						"singapore": "ວິທະຍາໄລ",
+						"title": "ເພີ່ມ",
+						"titleSuffix": "ການນໍາໃຊ້ Logs",
+						"tokyo": "ສະພາບອາກາດໃນ Tokyo",
+						"benefitDatabaseUpdates": "ການປັບປຸງອາຍແກັສ IP ທີ່ຖືກຕ້ອງໃນໄລຍະເວລາເພື່ອໃຫ້ການຄຸ້ມຄອງທີ່ດີທີ່ສຸດແລະປະສິດທິພາບສູງ."
+					}
+				}
+			}
+		}
+	}
+}

@@ -1,5 +1,63 @@
 {
 	"Layout": {
+		"UserSurvey": {
+			"title": "ساعدنا في تحسين aaPanel",
+			"progress": "تقدم الاستبيان",
+			"other": "ميزة أخرى",
+			"noNeed": "لا حاجة في الوقت الحالي",
+			"singleChoice": "اختيار واحد · اختر أولويتك الأولى",
+			"multipleChoice": "اختيار متعدد · اختر حتى {max}",
+			"selectionLimit": "الحد الأقصى للاختيارات هو {max}. ألغِ تحديد أحد الخيارات أولاً.",
+			"answerPlaceholder": "أدخل إجابتك",
+			"supplementLabel": "تفاصيل {option}",
+			"supplementLimit": "اختياري · الحد الأقصى للأحرف: {max}",
+			"supplementPlaceholder": "أضف تفاصيل (اختياري)",
+			"otherName": "اسم الميزة الأخرى",
+			"otherLimit": "اختياري · حتى 100 حرف",
+			"otherPlaceholder": "أدخل اسم الميزة",
+			"noteLimit": "اختياري · حتى 500 حرف",
+			"later": "لاحقًا",
+			"previous": "السابق",
+			"next": "التالي →",
+			"skip": "تخطي هذا السؤال →",
+			"submit": "إرسال الملاحظات",
+			"success": {
+				"title": "الأفكار الجيدة تصنع التغيير.",
+				"description": "شكرًا لمشاركتك!",
+				"done": "مكتمل"
+			},
+			"free": {
+				"waf": "جدار حماية الموقع WAF",
+				"tamper": "حماية الموقع من التلاعب",
+				"backup": "نسخ احتياطي واستعادة متقدمة",
+				"scan": "فحص أمان الموقع",
+				"reports": "تقارير مراقبة الموقع",
+				"login": "تسجيل الدخول بنقرة واحدة إلى WordPress / قاعدة البيانات",
+				"hardening": "تحصين النظام",
+				"unfamiliar": "غير ملم بالميزات المدفوعة"
+			},
+			"new": {
+				"cost": "استهلاك موارد الموقع وتوزيع التكاليف",
+				"docker": "تنسيق Docker المرئي",
+				"deployment": "النشر الآلي / CI/CD",
+				"team": "تعاون الفريق والصلاحيات",
+				"tracing": "أداء التطبيق وتتبع الأعطال",
+				"multiUser": "ميزات محسّنة متعددة المستخدمين",
+				"mail": "نظام بريد إلكتروني محسّن",
+				"hosting": "خدمات استضافة مُدارة"
+			},
+			"improve": {
+				"website": "إدارة الموقع / WordPress",
+				"backup": "النسخ الاحتياطي والاستعادة",
+				"runtime": "بيئة التشغيل",
+				"database": "إدارة قواعد البيانات",
+				"performance": "أداء اللوحة وسرعة الاستجابة",
+				"security": "مشكلات الأمان والامتثال",
+				"multiUser": "ميزات متعددة المستخدمين",
+				"mail": "ميزات خادم البريد",
+				"none": "لا توجد مشكلات في الوقت الحالي"
+			}
+		},
 		"Sider": {
 			"home_1": "الرئيسية",
 			"site_1": "الموقع الإلكتروني",
@@ -125,10 +183,10 @@
 		"placeholder": "أدخل كلمة مفتاحية ثم اضغط Enter للبحث",
 		"group_menu": "Menus",
 		"group_tab": "Page Tabs",
-		"group_action": "Actions",
+		"group_action": "الإجراءات",
 		"history": "Recent Searches",
-		"clear": "Clear",
-		"searching": "Searching...",
+		"clear": "مسح",
+		"searching": "جاري البحث...",
 		"done": "تم · {n} من النتائج",
 		"empty": "No results found",
 		"empty_tip": "جرّب كلمة مفتاحية أقصر أو بدّل نوع البحث",

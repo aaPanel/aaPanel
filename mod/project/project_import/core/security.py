@@ -102,6 +102,13 @@ def _extract_zip(archive_path, destination, progress, cancelled):
                         if not chunk:
                             break
                         dst.write(chunk)
+                # 恢复压缩包内记录的文件权限（含可执行位），避免 go/python 二进制解压后丢失 +x
+                file_mode = stat.S_IMODE(mode)
+                if file_mode:
+                    try:
+                        os.chmod(target, file_mode)
+                    except OSError:
+                        pass
             if progress:
                 progress(index / max(1, len(members)), "Extracting {}".format(member.filename))
     return destination
@@ -135,6 +142,11 @@ def _extract_tar(archive_path, destination, progress, cancelled):
                         if not chunk:
                             break
                         dst.write(chunk)
+                # 恢复压缩包内记录的文件权限（含可执行位），避免 go/python 二进制解压后丢失 +x
+                try:
+                    os.chmod(target, member.mode & 0o7777)
+                except OSError:
+                    pass
             if progress:
                 progress(index / max(1, len(members)), "Extracting {}".format(member.name))
     return destination
@@ -148,4 +160,53 @@ def select_project_root(path):
         if os.path.isdir(candidate):
             return safe_realpath(candidate)
     return path
+
+
+def check_run_user_access(run_user, path=None, need_write=False):
+    """模拟 run_user 对 path 的 POSIX 访问权限（读 + 执行，可选写）。
+
+    返回 (ok, reason)。ok=False 时 reason 为：
+      invalid_user  运行用户不存在
+      missing_path  目标路径不存在
+      no_access     无读/执行权限
+      no_write      无写权限
+    非 POSIX 平台（无 pwd 模块，如开发机）与 root 用户直接放行 (True, "")，
+    避免误伤测试与特权用户。
+    """
+    run_user = str(run_user or "").strip()
+    if not run_user:
+        return False, "invalid_user"
+    try:
+        import pwd
+    except ImportError:
+        return True, ""
+    try:
+        pw = pwd.getpwnam(run_user)
+    except KeyError:
+        return False, "invalid_user"
+    if pw.pw_uid == 0:
+        return True, ""
+    if path is None:
+        return True, ""
+    try:
+        st = os.stat(path)
+    except OSError:
+        return False, "missing_path"
+    uid, gid = pw.pw_uid, pw.pw_gid
+    try:
+        groups = set(os.getgrouplist(run_user, gid))
+    except (AttributeError, OSError):
+        groups = {gid}
+    if uid == st.st_uid:
+        perm = (st.st_mode >> 6) & 0o7
+    elif st.st_gid in groups:
+        perm = (st.st_mode >> 3) & 0o7
+    else:
+        perm = st.st_mode & 0o7
+    need = 0o5
+    if need_write:
+        need |= 0o2
+    if (perm & need) != need:
+        return False, "no_write" if need_write else "no_access"
+    return True, ""
 

@@ -127,7 +127,7 @@
       "index_4": "完整性检查",
       "index_5": "插件",
       "index_6": "主题",
-      "index_7": "URL",
+      "index_7": "URL地址",
       "index_8": "激活",
       "index_9": "状态",
       "index_10": "自动更新",
@@ -184,13 +184,28 @@
       "index_45": "建议上传HTML文件作为模板，并为模板的静态文件使用数据URL。",
       "index_46": "如果您希望您的模板使用aaPanel的模板配置功能，您可以启动维护模式一次并修改/wp-content/mintensionce/mintensione-template.html文件，保留{'{'}{'{'}{'}'}{'}'}占位符。"
     },
+    "protection": "安全保护",
+    "securityTools": {
+      "securityChecks": "安全检查",
+      "fileDescription": "限制对受保护文件的修改，降低文件被篡改的风险。",
+      "wafDescription": "使用安全规则拦截攻击和恶意请求。",
+      "hotlinkDescription": "防止其他网站直接引用您的图片和资源。",
+      "scanDescription": "定期检查插件和主题中已知的安全漏洞。",
+      "integrityDescription": "将核心文件与 WordPress 官方版本进行比较，检测异常修改。",
+      "settings": "设置",
+      "scheduledScan": "定时漏洞扫描",
+      "checkFiles": "检查文件",
+      "notChecked": "尚未检查",
+      "verificationPassed": "最近一次校验：通过",
+      "verificationFailed": "最近一次校验：未通过"
+    },
     "Label": {
       "index_1": "重置密码",
       "index_2": "电子邮件",
       "index_3": "网站语言",
       "index_4": "WPS-HIDE-LOGIN",
       "index_5": "文件保护",
-      "index_6": "Nginx WAF",
+      "index_6": "Nginx 网络应用防火墙",
       "index_7": "热链接保护"
     },
     "clone": {

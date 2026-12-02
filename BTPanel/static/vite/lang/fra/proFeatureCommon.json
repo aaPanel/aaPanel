@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "Confirmer"
+			},
+			"field": {
+				"document_root": "Documents racines",
+				"operate": "Fonctionner",
+				"username": "Nom d'utilisateur"
+			},
+			"proFeature": {
+				"upgrade": "Passer à Pro"
+			}
+		}
+	}
+}

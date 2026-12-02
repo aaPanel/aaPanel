@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "استفاده از کوپن و فعال‌سازی",
+				"voucherNote": "کوپن Pro دارید؟"
+			},
+			"payGate": {
+				"upgrade": "ارتقا به Pro"
+			}
+		}
+	}
+}

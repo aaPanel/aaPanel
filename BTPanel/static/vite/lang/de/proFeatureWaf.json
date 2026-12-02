@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "Schützen Sie Websites vor schädlichen Verkehr, CC-Angriffen, Vulnerability-Scans und verdächtige Anfragen mit intelligenter Websicherheit.",
+				"features": {
+					"cc": "CC Angriffsschutz",
+					"hacker": "Blockieren von gemeinsamen Webbedrohungen",
+					"keyword": "Keyword-basierte Blockierung",
+					"nginx": "Unterstützt nur Nginx",
+					"scan": "Schädliche Scan-Detektion"
+				},
+				"install": "Jetzt installieren",
+				"title": "Nginx WAF -Funktion Einführung"
+			},
+			"tabs": {
+				"area": "Region",
+				"block": "Blockade",
+				"custom": "Benutzerdefinierte Regeln",
+				"flow": "Verkehrsgrenze",
+				"map": "Angriffskarte",
+				"overview": "Überblick",
+				"report": "Bericht",
+				"rules": "Schwarze/weiße Liste",
+				"setting": "Globale",
+				"site": "Webseite"
+			}
+		}
+	}
+}

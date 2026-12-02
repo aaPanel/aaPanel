@@ -84,7 +84,8 @@
 			"index_44": "Ahorre hasta $ {0}",
 			"index_45": "Otro pago",
 			"index_46": "Convierta automáticamente la moneda de pago según su ubicación",
-			"index_47": "Pagar ahora"
+			"index_47": "Pagar ahora",
+			"index_48": "Procesando el pago. Este mensaje se cerrará cuando cierres la ventana de pago."
 		},
 		"BindAccount": {
 			"index_1": "BINCE AAPANEL CUENTA",

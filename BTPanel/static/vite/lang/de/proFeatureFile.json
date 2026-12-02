@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "FTP-Speicher"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Erstellen und organisieren Sie Ordner direkt in {storage}",
+				"benefitTransfer": "Move Dateien und Ordner ohne mittlere Downloads",
+				"demo": "{storage} Übertragungsbewegung",
+				"description": "Besuchen Sie lokale und fernen Ordner Seite für Seite, übertragen Sie Elemente in jede Richtung und verwalten {storage} ohne aaPanel zu verlassen.",
+				"fileName": "Dateiname",
+				"highlight": "Local und {storage}",
+				"localFiles": "Lokale Dateien",
+				"operation": "Operation",
+				"redeem": "Einlösen und aktivieren",
+				"selectLocal": "Wählen Sie alle lokalen Dateien aus",
+				"selectRemote": "Wählen Sie alle entfernten Dateien aus",
+				"sendToLocal": "Senden Sie an die lokale",
+				"title": "Move Dateien zwischen",
+				"voucher": "Haben Sie einen Pro-Gutschein?",
+				"sendToStorage": "Anschicken Sie an {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Blockieren Sie schädliche oder unbefugte Dateiänderungen, bevor Änderungen angewandt werden.",
+				"benefitRecords": "Überprüfen Sie blockierte Aktionen, Warnungen und Schutzaktivitäten von einem Ort.",
+				"benefitWhitelist": "Erlauben vertrauenswürdigen Prozesse und Benutzer durch benutzerdefinierte Whitelist-Regeln.",
+				"demo": "Datei Tamper Schutz Demonstration",
+				"demoLabels": {
+					"active": "Schutz aktiv",
+					"alerts": "Aktive Warnungen",
+					"blockedChanges": "Blockierte Veränderungen",
+					"changePermissions": "Veränderung der Genehmigungen",
+					"changeType": "Art der Veränderung",
+					"changesBlocked": "Veränderungen blockiert",
+					"count": "Kont",
+					"createDirectory": "Verzeichnis erstellen",
+					"createFile": "Datei erstellen",
+					"days": "431 Tage",
+					"daysProtected": "Tage geschützt",
+					"deleteBlocked": "Verblockt gelöscht",
+					"deleteDirectory": "Verpassen der Direktorat",
+					"modifyFile": "Änderung der Datei",
+					"monitored": "Datei- und Katalogänderungen werden überwacht",
+					"noAlerts": "Keine aktiven Warnungen",
+					"normal": "Alle Systeme normal",
+					"productTitle": "Tamper-Test für Enterprise",
+					"protectedDirectory": "geschütztes Direktorat",
+					"protectedFor": "geschützt für",
+					"realTime": "in Echtzeit.",
+					"renameFile": "Rename Datei",
+					"rulesEnforced": "Regeln eingeführt",
+					"sinceEnabled": "Seit der Schutz erlaubt ist",
+					"today": "12 Heute",
+					"viewTypes": "Sehen Sie alle Typen",
+					"writeBlocked": "Schreiben blockiert",
+					"writeFile": "Datei schreiben"
+				},
+				"description": "Schützen Sie wichtige Dateien und Verzeichnisse durch Manipulationsschutz auf Kernel-Ebene, eine Echtzeitsperre für Änderungen, konfigurierbare Freigaberegeln und ausführliche Sicherheitsprotokolle.",
+				"highlight": "unbefugte Datei Änderungen",
+				"redeem": "Einlösen und aktivieren",
+				"title": "Verhindern",
+				"titleSuffix": "",
+				"voucher": "Haben Sie einen Pro-Gutschein?"
+			}
+		}
+	}
+}

@@ -121,7 +121,7 @@
 			"placeholder": "domain.com{'|'}Website-Titel{'|'}AdminUser{'|'}Passwort{'|'}wp_"
 		},
 		"TableRow": {
-			"index_1": "WordPress",
+			"index_1": "Erfolg! Ihre Website ist jetzt live.",
 			"index_2": "WP -Einstellung",
 			"index_3": "Schutz",
 			"index_4": "Integritätsprüfung",
@@ -155,7 +155,7 @@
 			"index_16": "Effizient: Beschleunigen Sie den Website-Zugriff mit statischem und dynamischem Nginx-Caching",
 			"index_17": "Sicher: Unabhängig vom gewählten Webserver ist Ihre Website durch die Nginx-Firewall geschützt",
 			"index_18": "Aktuell",
-			"index_19": "Rollback",
+			"index_19": "Zurücksetzen",
 			"index_20": "Wenn die Website nach dem Wechsel des Dienstes nicht verfügbar ist, klicken Sie bitte auf „Zurück zum letzten Dienst“.",
 			"index_21": "Webserver",
 			"index_22": "Wenn Sie mit der Multi-WebServer-Hosting-Konfiguration nicht vertraut sind, ändern Sie die Website-unabhängige Konfiguration bitte nicht manuell.",
@@ -183,6 +183,21 @@
 			"index_44": "Hinweis: Um zu verhindern, dass die Website durch Indexierungs-Engines herabgestuft wird, aktivieren Sie den Wartungsmodus bitte nicht für längere Zeit.",
 			"index_45": "Empfehlen Sie das Hochladen von HTML-Dateien für Vorlagen und die Verwendung von Daten-URLs für statische Vorlagendateien.",
 			"index_46": "Wenn Sie möchten, dass Ihre Vorlage die Vorlagenkonfigurationsfunktion von aapanel verwendet, können Sie den Wartungsmodus einmal starten und die Datei /wp-content/mintensionce/mintensione-template.html ändern und dabei den Platzhalter „{'{'}{'{'}{'}'}{'}'}“ beibehalten."
+		},
+		"protection": "Schutz",
+		"securityTools": {
+			"securityChecks": "Sicherheitsprüfungen",
+			"fileDescription": "Änderungen an geschützten Dateien einschränken, um das Risiko von Manipulationen zu verringern.",
+			"wafDescription": "Angriffe und bösartige Anfragen mit Sicherheitsregeln blockieren.",
+			"hotlinkDescription": "Verhindern, dass andere Websites direkt auf Ihre Bilder und Ressourcen verlinken.",
+			"scanDescription": "Plugins und Themes regelmäßig auf bekannte Sicherheitslücken prüfen.",
+			"integrityDescription": "Kerndateien mit der offiziellen WordPress-Version vergleichen, um unerwartete Änderungen zu erkennen.",
+			"settings": "Einstellungen",
+			"scheduledScan": "Geplanter Schwachstellenscan",
+			"checkFiles": "Dateien prüfen",
+			"notChecked": "Noch nicht geprüft",
+			"verificationPassed": "Letzte Prüfung: Bestanden",
+			"verificationFailed": "Letzte Prüfung: Fehlgeschlagen"
 		},
 		"Label": {
 			"index_1": "Passwort zurücksetzen",

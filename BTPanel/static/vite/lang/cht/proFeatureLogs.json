@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "日志列表"
+			},
+			"pro": {
+				"auditDescription": "收集，分析和審核資訊，例如系統，網路和應用程式記錄的各種操作，事件和異常情況。",
+				"auditFeature": "分析和解析常見日志",
+				"auditLoginActivity": "追蹤使用者登入活動",
+				"auditTitle": "日志審核 - 簡介",
+				"auditTroubleshooting": "簡化伺服器故障排查",
+				"ftpDescription": "記錄FTP使用者客戶端登入日志和檔案操作日志資訊",
+				"ftpFeature": "記錄并查看當前的FTP登入日志和操作日志",
+				"ftpLoginActivity": "追蹤 FTP 登入活動",
+				"ftpTitle": "FTP日志 - 簡介",
+				"ftpUserOperations": "審計 FTP 使用者操作",
+				"sshDescription": "記錄當前的SSH登入日志資訊",
+				"sshFailedLogins": "識別失敗的登入嘗試",
+				"sshFeature": "記錄并查看當前的SSH登入日志",
+				"sshLoginSources": "追蹤登入來源和活動",
+				"sshTitle": "SSH登入日志 - 簡介"
+			},
+			"software": {
+				"ftp": "FTP 日志"
+			},
+			"tabs": {
+				"ssh": "SSH 登入日志"
+			}
+		}
+	}
+}

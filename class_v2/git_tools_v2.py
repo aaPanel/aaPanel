@@ -247,6 +247,16 @@ def _run(args, config, cwd=None, timeout=180, check=True, progress_log=None):
     command = ["git"]
     # 网站目录 git 仓库可能属于 www 用户，面板进程执行 git 会触发 dubious ownership
     command.extend(["-c", "safe.directory=*"])
+    # 仓库 .git/config 属 www 可写
+    # core.fsmonitor/core.hooksPath/filter.* 等配置可让 git 以面板身份(root)执行任意命令；逐项强制覆盖中和
+
+    command.extend([
+        "-c", "core.fsmonitor=false",
+        "-c", "core.hooksPath=/dev/null",
+        "-c", "core.pager=cat",
+        "-c", "filter.clean=", "-c", "filter.smudge=",
+        "-c", "filter.required=false",
+    ])
     if _transport(config.get("repo")) in ("http", "https"):
         command.extend(["-c", "http.version=HTTP/1.1"])
     command.extend([str(item) for item in args])

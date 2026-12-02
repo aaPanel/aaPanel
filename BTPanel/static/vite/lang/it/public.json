@@ -51,7 +51,7 @@
 			"Help": "Aiuto",
 			"LearnMore": "Saperne di più",
 			"Details": "Dettagli",
-			"Tutorial": "Tutorial",
+			"Tutorial": "tutorial",
 			"Sync": "Sincronizzazione",
 			"Click": "Visualizzazione",
 			"Deploy": "Distribuire",
@@ -76,7 +76,7 @@
 			"Select": "Selezionare",
 			"Rebuild": "Ricostruire",
 			"Upload": "Caricamento",
-			"Play": "Play",
+			"Play": "Giocare",
 			"Link": "Link"
 		},
 		"Batch": {

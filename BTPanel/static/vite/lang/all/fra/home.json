@@ -127,7 +127,7 @@
 	"dd9d28bfefd68e9dd263dcac9a515831": "Mettre à jour maintenant",
 	"e08ef39f88adae7a6d32ade4e1ee2e09": "Instructions pour les testeurs bêta",
 	"f9c8e264681070b0a0f25a0ccc8b122f": "Journal de mise à jour Linux Beta",
-	"7fe236332ed052aa60fc46c06b877b8f": "J'ai déjà vérifié {title} {attendre}",
+	"7fe236332ed052aa60fc46c06b877b8f": "J'ai déjà vérifié {title} {wait}",
 	"cbec16e9170a091c98d24de86452a8f4": "\"Instructions pour les testeurs bêta\"",
 	"a973d32e0bfec3702633b1f09c8d9533": "{0} seconde (s) attendre pour cliquer",
 	"f37f00ee6579faf1a329096ec5b10dae": "Mise à jour de la version bêta de Linux",
@@ -269,5 +269,9 @@
 	"018ccdfebb8ff4dc11a799ebe74b0356": "Rappel de redémarrage du système",
 	"bef91412ee3c10079e58be2bdd757f3a": "Votre serveur a redémarré à {time}.",
 	"c5b1945a4e3808d335bcf6080f87c663": "Je sais",
-	"a3173d2d27edcf8227a96b54dd59d96f": "Le contenu actuel est vide, cliquez pour le modifier"
+	"a3173d2d27edcf8227a96b54dd59d96f": "Le contenu actuel est vide, cliquez pour le modifier",
+	"df19b1fcee11636e30b0fb095938c4e7": "Date de mise à jour : ",
+	"24efa7ee4511563b16144f39706d594f": "Avis",
+	"60aaf44d4b562252c04db7f98497e9aa": "port",
+	"675db48cd8d5ec259dfd9dfd1b3f1dba": "Domaine public"
 }

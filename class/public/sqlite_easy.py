@@ -3,8 +3,10 @@
 
 import typing
 import fcntl
+import errno
 import os
 import sqlite3
+import threading
 import time
 import traceback
 import re
@@ -72,6 +74,18 @@ def _to_tuple(p):
 
     # 其他情况 直接创建一个元组 并将参数放入其中
     return (p,)
+
+
+def _new_connection_lock():
+    '''创建与当前运行环境兼容的连接级可重入锁。'''
+    try:
+        from gevent import monkey
+        if monkey.is_module_patched('threading'):
+            from gevent.lock import RLock
+            return RLock()
+    except Exception:
+        pass
+    return threading.RLock()
 
 
 # 正则表达式列表
@@ -887,7 +901,8 @@ class DbConnection:
         @name Sqlite数据库连接类(相比Db类更加底层)
         @author Zhj<2022-12-13>
     '''
-    __slots__ = ['__DB_NAME', '__DB_PATH', '__DB_LOCK_FILE', '__CONN', '__DEBUG_LOG', 'ENGINE']
+    __slots__ = ['__DB_NAME', '__DB_PATH', '__DB_LOCK_FILE', '__CONN', '__DEBUG_LOG', 'ENGINE',
+                 '__LOCK_FP', '__LOCK_DEPTH', '__LOCK_PERSISTENT', '__LOCK_MUTEX']
 
     def __init__(self, db_name, engine=None):
         '''
@@ -910,8 +925,12 @@ class DbConnection:
         # 数据库连接对象
         self.__CONN: typing.Optional[sqlite3.Connection] = None
 
-        # 数据库并发文件锁
+        # 数据库写操作跨进程互斥锁
         self.__DB_LOCK_FILE = None
+        self.__LOCK_FP = None
+        self.__LOCK_DEPTH = 0
+        self.__LOCK_PERSISTENT = False
+        self.__LOCK_MUTEX = _new_connection_lock()
         if self.__DB_PATH != ':memory:':
             self.__DB_LOCK_FILE = '/tmp/aap_locks/{}.lock'.format(self.__DB_PATH.replace('/', '____'))
             dirname = os.path.dirname(self.__DB_LOCK_FILE)
@@ -932,24 +951,105 @@ class DbConnection:
     #     except BaseException as e:
     #         _log(e)
 
-    # 数据库读操作并发锁
+    # 获取数据库写操作跨进程互斥锁。非阻塞加锁，避免 gevent 下阻塞整个 OS 线程。
+    def __acquire_lock(self):
+        if self.__DB_LOCK_FILE is None:
+            return False
+
+        fp = open(self.__DB_LOCK_FILE, 'rb+')
+        flags = fcntl.LOCK_EX | fcntl.LOCK_NB
+        while True:
+            try:
+                fcntl.flock(fp.fileno(), flags)
+                break
+            except OSError as e:
+                if e.errno not in (errno.EACCES, errno.EAGAIN, errno.EINTR):
+                    fp.close()
+                    raise
+                time.sleep(0.01)
+
+        self.__LOCK_FP = fp
+        self.__LOCK_DEPTH = 1
+        self.__LOCK_PERSISTENT = False
+        return True
+
+    # 释放数据库写操作跨进程互斥锁
+    def __release_lock(self):
+        fp = self.__LOCK_FP
+        self.__LOCK_FP = None
+        self.__LOCK_DEPTH = 0
+        self.__LOCK_PERSISTENT = False
+        if fp is None:
+            return
+        try:
+            fcntl.flock(fp.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        try:
+            fp.close()
+        except OSError:
+            pass
+
+    # 回滚失败后连接状态不可信：关闭连接并释放跨进程写锁，避免永久阻塞
+    def __abort_connection(self):
+        conn = self.__CONN
+        try:
+            if isinstance(conn, self.ENGINE.Connection):
+                conn.close()
+        except BaseException as e:
+            _log(e)
+        finally:
+            self.__release_lock()
+
+    @contextmanager
+    def __lock(self, hold=False):
+        self.__LOCK_MUTEX.acquire()
+        try:
+            if self.__DB_LOCK_FILE is None:
+                yield
+                return
+
+            acquired = False
+            if self.__LOCK_FP is None:
+                self.__acquire_lock()
+                acquired = True
+            else:
+                self.__LOCK_DEPTH += 1
+
+            try:
+                yield
+            finally:
+                if acquired:
+                    if (hold and self.__in_transaction()) or self.__LOCK_PERSISTENT:
+                        self.__LOCK_DEPTH = 0
+                        self.__LOCK_PERSISTENT = True
+                    else:
+                        self.__release_lock()
+                else:
+                    self.__LOCK_DEPTH = max(0, self.__LOCK_DEPTH - 1)
+                    if self.__LOCK_DEPTH == 0:
+                        if (hold and self.__in_transaction()) or self.__LOCK_PERSISTENT:
+                            self.__LOCK_PERSISTENT = True
+                        else:
+                            self.__release_lock()
+        finally:
+            self.__LOCK_MUTEX.release()
+
+    # 数据库读操作(由 SQLite 负责并发控制)
     @contextmanager
     def __rlock(self):
-        if self.__DB_LOCK_FILE is not None:
-            with open(self.__DB_LOCK_FILE, 'rb') as fp:
-                fcntl.flock(fp.fileno(), fcntl.LOCK_SH)
-                yield
-        else:
+        # SQLite 自身保证读写一致性；文件锁仅用于写者互斥，避免长写事务阻塞读请求。
+        # 同一连接仍必须串行访问，否则多个线程会共享 SQLite 事务状态。
+        self.__LOCK_MUTEX.acquire()
+        try:
             yield
+        finally:
+            self.__LOCK_MUTEX.release()
 
     # 数据库写操作并发锁
     @contextmanager
-    def __wlock(self):
-        if self.__DB_LOCK_FILE is not None:
-            with open(self.__DB_LOCK_FILE, 'rb+') as fp:
-                fcntl.flock(fp.fileno(), fcntl.LOCK_EX)
-                yield
-        else:
+    def __wlock(self, hold=False):
+        with self.__lock(hold):
             yield
 
     # 获取sqlite连接对象
@@ -976,12 +1076,22 @@ class DbConnection:
         '''
             @name 关闭sqlite连接
         '''
-        # 关闭sqlite数据库连接
-        if isinstance(self.__CONN, self.ENGINE.Connection):
-            try:
-                self.__CONN.close()
-            except BaseException as e:
-                _log(e)
+        self.__LOCK_MUTEX.acquire()
+        try:
+            # 关闭sqlite数据库连接
+            if isinstance(self.__CONN, self.ENGINE.Connection):
+                try:
+                    if self.__CONN.in_transaction:
+                        self.__CONN.rollback()
+                except BaseException as e:
+                    _log(e)
+                try:
+                    self.__CONN.close()
+                except BaseException as e:
+                    _log(e)
+        finally:
+            self.__release_lock()
+            self.__LOCK_MUTEX.release()
 
     # 开启事务(sqlite自动开启，无需手动调用)
     def start_transaction(self):
@@ -991,17 +1101,47 @@ class DbConnection:
         '''
         return True
 
+    # 当前连接是否处于 SQLite 事务中(连接已关闭时按无事务处理)
+    def __in_transaction(self) -> bool:
+        try:
+            return bool(self.__CONN.in_transaction)
+        except (self.ENGINE.ProgrammingError, self.ENGINE.InterfaceError):
+            return False
+
     # 提交事务
     def commit(self) -> bool:
         '''
             @name 提交事务
             @return bool
         '''
-        if isinstance(self.__CONN, self.ENGINE.Connection) and self.__CONN.in_transaction:
+        if not isinstance(self.__CONN, self.ENGINE.Connection):
+            return False
+
+        self.__LOCK_MUTEX.acquire()
+        acquired = False
+        try:
+            # 无事务时不应抢占全局写锁，避免被其他写者的事务无谓阻塞。
+            if not self.__in_transaction():
+                if self.__LOCK_FP is not None or self.__LOCK_PERSISTENT:
+                    self.__release_lock()
+                return False
+
+            if self.__LOCK_FP is None and self.__DB_LOCK_FILE is not None:
+                self.__acquire_lock()
+                acquired = True
+
             self.__CONN.commit()
             return True
-
-        return False
+        except BaseException:
+            if acquired and self.__in_transaction():
+                self.__LOCK_PERSISTENT = True
+            raise
+        finally:
+            try:
+                if not self.__in_transaction() and (acquired or self.__LOCK_PERSISTENT):
+                    self.__release_lock()
+            finally:
+                self.__LOCK_MUTEX.release()
 
     # 回滚事务
     def rollback(self) -> bool:
@@ -1009,11 +1149,33 @@ class DbConnection:
             @name 回滚事务
             @return bool
         '''
-        if isinstance(self.__CONN, self.ENGINE.Connection) and self.__CONN.in_transaction:
+        if not isinstance(self.__CONN, self.ENGINE.Connection):
+            return False
+
+        self.__LOCK_MUTEX.acquire()
+        acquired = False
+        try:
+            if not self.__in_transaction():
+                if self.__LOCK_FP is not None or self.__LOCK_PERSISTENT:
+                    self.__release_lock()
+                return False
+
+            if self.__LOCK_FP is None and self.__DB_LOCK_FILE is not None:
+                self.__acquire_lock()
+                acquired = True
+
             self.__CONN.rollback()
             return True
-
-        return False
+        except BaseException:
+            if acquired and self.__in_transaction():
+                self.__LOCK_PERSISTENT = True
+            raise
+        finally:
+            try:
+                if not self.__in_transaction() and (acquired or self.__LOCK_PERSISTENT):
+                    self.__release_lock()
+            finally:
+                self.__LOCK_MUTEX.release()
 
     # 重试辅助函数
     def __sqlite_retry_help(self, fn, *args, **kwargs):
@@ -1114,7 +1276,7 @@ class DbConnection:
                 raise
 
     # 执行单条SQL语句
-    def execute(self, sql, params=(), get_rowid=False):
+    def execute(self, sql, params=(), get_rowid=False, hold_lock=False):
         '''
             @name 执行SQL
             @param sql<string>          sql语句
@@ -1123,8 +1285,20 @@ class DbConnection:
             @return int 影响行数或插入ID
         '''
         # 写锁
-        with self.__wlock():
-            return self.__sqlite_retry_help(self.__execute_help, sql, params, get_rowid)
+        with self.__wlock(hold=hold_lock):
+            try:
+                ret = self.__sqlite_retry_help(self.__execute_help, sql, params, get_rowid)
+                if not hold_lock:
+                    self.commit()
+                return ret
+            except BaseException:
+                if not hold_lock and self.__CONN.in_transaction:
+                    try:
+                        self.__CONN.rollback()
+                    except BaseException as e:
+                        _log(e)
+                        self.__abort_connection()
+                raise
 
     # 执行单条SQL语句(辅助函数)
     def __execute_help(self, sql, params=(), get_rowid=False):
@@ -1160,7 +1334,7 @@ class DbConnection:
                 del (cur,)
 
     # 执行批量写入
-    def execute_many(self, sql, params=()):
+    def execute_many(self, sql, params=(), hold_lock=False):
         '''
             @name 批量插入
             @param sql<string>          sql语句
@@ -1168,8 +1342,20 @@ class DbConnection:
             @return int 影响行数
         '''
         # 写锁
-        with self.__wlock():
-            return self.__sqlite_retry_help(self.__execute_many_help, sql, params)
+        with self.__wlock(hold=hold_lock):
+            try:
+                ret = self.__sqlite_retry_help(self.__execute_many_help, sql, params)
+                if not hold_lock:
+                    self.commit()
+                return ret
+            except BaseException:
+                if not hold_lock and self.__CONN.in_transaction:
+                    try:
+                        self.__CONN.rollback()
+                    except BaseException as e:
+                        _log(e)
+                        self.__abort_connection()
+                raise
 
     # 执行批量写入(辅助函数)
     def __execute_many_help(self, sql, params=()):
@@ -1209,7 +1395,15 @@ class DbConnection:
         '''
         # 写锁
         with self.__wlock():
-            return self.__sqlite_retry_help(self.__execute_script_help, sql)
+            try:
+                return self.__sqlite_retry_help(self.__execute_script_help, sql)
+            finally:
+                # executescript 会先提交旧事务；仅在脚本仍留有事务时继续持锁。
+                try:
+                    self.__LOCK_PERSISTENT = self.__in_transaction()
+                except BaseException as e:
+                    _log(e)
+                    self.__LOCK_PERSISTENT = True
 
     # 执行多条SQL语句(辅助函数)
     def __execute_script_help(self, sql):
@@ -2234,16 +2428,13 @@ class SqliteEasy:
         s_time = time.time()
 
         # 执行sql语句
-        ret = self.__DB.client().execute(raw_sql, _to_tuple(params), get_rowid)
+        ret = self.__DB.client().execute(raw_sql, _to_tuple(params), get_rowid,
+                                         hold_lock=not self.__is_autocommit())
 
         # 写日志
         if self.__DB.is_debug():
             self.__DB.debug_log(self.__to_raw_sql(raw_sql, _to_tuple(params)), self.__DB.db_name(),
                                 time.time() - s_time)
-
-        # 自动提交事务
-        if self.__is_autocommit():
-            self.commit()
 
         # 清空查询条件
         if clear_conditions:
@@ -2374,7 +2565,8 @@ class SqliteEasy:
         s_time = time.time()
 
         # 执行sql语句
-        ret = self.__DB.client().execute_many(raw_sql, params)
+        ret = self.__DB.client().execute_many(raw_sql, params,
+                                              hold_lock=not self.__is_autocommit())
 
         # 写日志
         if self.__DB.is_debug():
@@ -2394,10 +2586,6 @@ class SqliteEasy:
 
             self.__DB.debug_log(self.__to_raw_sql(debug_raw_sql, _to_tuple(debug_params)), self.__DB.db_name(),
                                 time.time() - s_time)
-
-        # 自动提交事务
-        if self.__is_autocommit():
-            self.commit()
 
         # 清空查询条件
         if clear_conditions:

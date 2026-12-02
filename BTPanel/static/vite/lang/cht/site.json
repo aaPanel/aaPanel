@@ -1,5 +1,93 @@
 {
 	"Site": {
+		"All": {
+			"result": "執行結果",
+			"purge_cache": "清理快取",
+			"quick_actions": "快速操作",
+			"cache": "快取",
+			"maintenance": "維護中",
+			"batch": {
+				"start": "啟動網站",
+				"stop": "停止網站",
+				"backup": "批次備份",
+				"backup_result": "已提交 {submitted} 個備份任務，失敗 {failed} 個，略過 {skipped} 個。",
+				"start_confirm": "確定啟動所選網站嗎？反向代理不支援啟停，將自動略過。",
+				"stop_confirm": "確定停止所選網站嗎？停止後網站將無法存取，反向代理將自動略過。",
+				"backup_skipped": "該專案類型不支援批次備份，已略過",
+				"missing_result": "介面未回傳該網站的執行結果，請重新整理列表核實"
+			},
+			"toolbar": {
+				"add_project": "新增專案",
+				"scan_import": "掃描並匯入",
+				"runtime": "執行環境",
+				"runtime_environments": "執行環境管理",
+				"pm2_monitor": "PM2 監控",
+				"supervisor_manager": "Supervisor 管理"
+			},
+			"scan_import": {
+				"description": "選擇要掃描的專案類型",
+				"scan_projects": "掃描 {type} 專案"
+			},
+			"unavailable": "暫未開放",
+			"login": "登入",
+			"type_filter": "專案類型",
+			"search": "專案名稱、別名或備註",
+			"site_not_found": "站點已不存在，請重新整理專案列表後重試。",
+			"cpu": "CPU {value}",
+			"memory": "記憶體 {value}",
+			"expiry": "到期時間",
+			"ssl": "SSL",
+			"permanent": "永久",
+			"ssl_unset": "未設定",
+			"ssl_expired": "已到期",
+			"ssl_days": "剩餘 {days} 天",
+			"blocks": "攔截請求：{value}",
+			"status": {
+				"all": "全部狀態",
+				"running": "執行中",
+				"stopped": "已停止",
+				"enabled": "已啟用"
+			},
+			"quick": {
+				"files": "檔案管理",
+				"terminal": "終端機",
+				"domains": "網域 / 存取",
+				"ssl": "SSL / 安全",
+				"version": "執行環境版本"
+			},
+			"columns": {
+				"name": "專案名稱",
+				"resources": "狀態 / 資源",
+				"backups": "備份 / 還原",
+				"expiry_ssl": "SSL / 到期時間",
+				"requests": "請求數",
+				"waf": "WAF防火牆"
+			},
+			"statistics": {
+				"total": "專案總數",
+				"php_wordpress": "PHP / WordPress 站點",
+				"runtime": "Node.js / Go / Python",
+				"reverse_proxy": "代理",
+				"stopped": "已停止"
+			},
+			"title": "全部專案",
+			"advanced_settings": "進階設定",
+			"statistics_label": "統計",
+			"config": "設定",
+			"logs": "日誌",
+			"more": "更多",
+			"category": "分類",
+			"modules": "模組",
+			"delete": "刪除",
+			"security_scan": "安全掃描",
+			"requests_activate": "啟用",
+			"batch_success": "成功",
+			"batch_failed": "失敗",
+			"batch_skipped": "已略過",
+			"batch_ready": "待執行",
+			"delete_confirm": "確定刪除專案 {name} 嗎？",
+			"delete_files_confirm": "此操作將刪除專案及其所有檔案，確定刪除嗎？"
+		},
 		"PHP": {
 			"index_1": "Web 服務器未安裝，",
 			"index_2": "安裝 Nginx",
@@ -15,7 +103,7 @@
 			"index_12": "設置（php-cli （命令行）版本）",
 			"index_13": "站點修改[{0}]  - 添加時間[{1}]",
 			"index_14": "統計",
-			"index_15": "WAF",
+			"index_15": "WAF防火牆",
 			"index_16": "配置",
 			"index_17": "站點名稱",
 			"index_18": "狀態",
@@ -164,7 +252,11 @@
 			"index_162": "基於Google PageSpeed Insights生成網站性能分析報告",
 			"index_163": "主要支持外網可訪問域名",
 			"index_164": "性能檢測",
-			"index_165": "報告生成成功，正在跳轉鏈接"
+			"index_165": "報告生成成功，正在跳轉鏈接",
+			"index_166": "網站名：",
+			"index_167": "複製網站名",
+			"index_168": "重命名",
+			"index_169": "點擊編輯內容，按回車或失去焦點自動保存"
 		},
 		"Proxy": {
 			"index_1": "目標",
@@ -467,7 +559,7 @@
 			"index_129": "aaPanel 會保存部署副本數量，可用於回滾操作",
 			"index_130": "Webhook 腳本",
 			"index_131": "請創建/選擇通過訪問 Webhook URL 觸發的腳本",
-			"index_132": "Webhook URL",
+			"index_132": "Webhook 網址",
 			"index_133": "刷新令牌",
 			"index_134": "使用 URL 遠程觸發部署。發送 POST 請求執行 Webhook 腳本",
 			"index_135": "請輸入倉庫",
@@ -1002,11 +1094,11 @@
 		"Advanced": {
 			"GlobalRules": {
 				"tabLabel": "Global Rules",
-				"statusLabel": "Status",
+				"statusLabel": "地位",
 				"statusHint": "Enable shared Nginx rules for websites on this server.",
 				"scopeLabel": "Website scope",
 				"scopeHint": "Choose which websites inherit Global Rules. New websites follow this scope automatically.",
-				"scopeAll": "All websites",
+				"scopeAll": "所有網站",
 				"scopeSelected": "Selected websites only",
 				"scopeExcept": "All websites except selected",
 				"websitesAffected": "website affected|websites affected",
@@ -1041,7 +1133,7 @@
 				"customTemplateDesc": "Custom template",
 				"createCustomTitle": "Create custom template",
 				"createCustomDesc": "Save a reusable Nginx rule with a name you can recognize later.",
-				"templateNameLabel": "Template name",
+				"templateNameLabel": "模板名稱",
 				"templateNamePlaceholder": "e.g. Block internal scanners",
 				"templateCodeLabel": "Nginx config",
 				"templateRequired": "Template name and config are required.",

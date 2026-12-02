@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "پیشنهاد محدود به زمان",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -175,7 +175,7 @@
 			"index_36": "تعمیر پنل",
 			"index_37": "تعمیر پنل مشکلات مختلف غیر منتظره را حل می کند",
 			"index_38": "به‌روزرسانی را به تأخیر بیندازید",
-			"index_39": "Notice",
+			"index_39": "توجه کنید",
 			"index_40": "Scheduled updates run in the background. In rare cases, network failures or stuck processes may prevent the panel from opening normally after the update.",
 			"index_41": "If the panel cannot open after updating, run the update command {cmd} manually in the terminal and check again.",
 			"index_42": "If it still does not work, please email {email}",
@@ -365,6 +365,14 @@
 						"title": "AI Website Builder",
 						"description": "یک وب سایت خیره کننده در چند ثانیه با هوش مصنوعی بسازید.",
 						"action": "شروع به ساخت"
+					},
+					"go": {
+						"description": "استقرار و مدیریت یک برنامه Go.",
+						"title": "ایجاد پروژه Go"
+					},
+					"python": {
+						"description": "استقرار و مدیریت یک برنامه Python.",
+						"title": "ایجاد پروژه Python"
 					}
 				}
 			},
@@ -486,7 +494,10 @@
 					"reading": "خواندن فایل‌های پروژه و وابستگی‌ها...",
 					"checking": "در حال بررسی پیکربندی و پشتیبان‌گیری از پایگاه داده...",
 					"detecting": "تشخیص نوع پروژه و زمان اجرا...",
-					"complete": "تجزیه و تحلیل کامل شد. در حال آماده سازی بررسی..."
+					"complete": "تجزیه و تحلیل کامل شد. در حال آماده سازی بررسی...",
+					"failedTitle": "تحلیل پروژه ناموفق بود",
+					"failedDescription": "تحلیل تکمیل نشد. به تنظیمات برگردید و دوباره تلاش کنید.",
+					"queryFailed": "دریافت پیشرفت تحلیل ممکن نیست. تلاش مجدد به‌صورت خودکار انجام می‌شود..."
 				},
 				"review": {
 					"title": "تنظیمات پروژه را مرور کنید",
@@ -497,7 +508,7 @@
 					"domain": "نام دامنه",
 					"applySsl": "درخواست SSL",
 					"domainRequiredHint": "برای وب‌سایت‌های PHP و Static مورد نیاز است.",
-					"domainOptionalHint": "اختیاری. اگر برنامه توسط IP و پورت قابل دسترسی است، خالی بگذارید.",
+					"domainOptionalHint": "برای دسترسی به برنامه از طریق IP و پورت، این قسمت را خالی بگذارید.",
 					"projectName": "نام پروژه",
 					"phpVersion": "نسخه PHP",
 					"nodeVersion": "Node.js نسخه",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "وب سایت PHP",
 						"node": "پروژه Node.js",
-						"static": "وب سایت ثابت"
-					}
+						"static": "وب سایت ثابت",
+						"go": "پروژه Go",
+						"python": "پروژه Python"
+					},
+					"environmentValues": "متغیرها",
+					"environmentValuesHint": "در هر خط یک متغیر با قالب KEY=value وارد کنید.",
+					"environmentFile": "فایل متغیرهای محیطی",
+					"pythonInterpreterHint": "یک محیط انتخاب کنید یا مسیر مطلق مفسر را وارد کنید. استفاده از محیط pyenv خود پنل مجاز نیست."
 				},
 				"database": {
 					"title": "وارد کردن پایگاه داده",
@@ -605,7 +622,12 @@
 					"databaseFileRequired": "لطفاً یک نسخه پشتیبان از پایگاه داده انتخاب کنید",
 					"databaseCredentialsRequired": "نام پایگاه داده، کاربر و رمز عبور مورد نیاز است",
 					"databaseFormat": "یک فایل پشتیبان SQL، SQL.GZ یا GZ انتخاب کنید",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "فقط از حروف، اعداد و زیرخط استفاده کنید.",
+					"goDomainPortInvalid": "دامنه‌های پروژه Go نمی‌توانند از پورت 443 استفاده کنند.",
+					"pythonProjectNameInvalid": "نام پروژه نباید شامل نویسه‌های زیر باشد: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "مسیر مطلق یک مفسر Python خارج از محیط pyenv پنل را وارد کنید.",
+					"pythonEntryRequired": "لطفاً مسیر فایل ورودی برنامه را وارد کنید."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "راه‌اندازی پروژه Node.js",
 					"description": "مقداردهی ساختارهای دایرکتوری استاندارد، اجرای اسکریپت‌ها و پیکربندی مسیرهای پورت.",
 					"submit": "راه‌اندازی پروژه Node.js"
+				},
+				"go": {
+					"description": "پیکربندی و اجرای یک برنامه Go.",
+					"submit": "ایجاد پروژه Go",
+					"title": "ایجاد پروژه Go"
+				},
+				"python": {
+					"appNameInvalid": "یک نام برنامه معتبر وارد کنید، مانند app یا application.",
+					"asgiHint": "حالت ASGI به gunicorn و uvicorn-worker در محیط انتخاب‌شده نیاز دارد.",
+					"description": "محیط Python و تنظیمات اجرای برنامه را پیکربندی کنید.",
+					"entryInvalid": "یک مسیر ورودی نسبی Python وارد کنید، مانند app.py یا myproject/wsgi.py.",
+					"entryPlaceholder": "app.py یا myproject/wsgi.py",
+					"nameInvalid": "از ۱ تا ۶۴ حرف، رقم، خط تیره یا زیرخط استفاده کنید و با حرف یا رقم شروع کنید.",
+					"pathInvalid": "یک مسیر مطلق پروژه که با / شروع می‌شود وارد کنید.",
+					"requirementsInvalid": "یک فایل وابستگی با پسوند .txt یا .in انتخاب کنید.",
+					"requirementsPlaceholder": "انتخاب requirements.txt",
+					"resetCommand": "بازنشانی به مقدار پیش‌فرض",
+					"submit": "ایجاد پروژه Python",
+					"title": "ایجاد پروژه Python",
+					"userInvalid": "یک نام کاربری سیستمی معتبر وارد کنید."
 				}
 			},
 			"fields": {
@@ -662,7 +704,10 @@
 				"targetHostPlaceholder": "IP یا دامنه هدف (مثال: 127.0.0.1)",
 				"httpHostHeader": "هدر میزبان HTTP",
 				"proxyCache": "کش پروکسی",
-				"enableProxyCaching": "فعال‌سازی کش پروکسی"
+				"enableProxyCaching": "فعال‌سازی کش پروکسی",
+				"directory": "مسیر وب‌سایت",
+				"projectRemark": "یادداشت پروژه",
+				"repositoryHelp": "چگونه دریافت می‌شود؟"
 			},
 			"validation": {
 				"domainRequired": "دامنه نمی‌تواند خالی باشد",
@@ -682,7 +727,9 @@
 				"portInvalid": "لطفاً یک پورت معتبر وارد کنید",
 				"portFrameworkMismatch": "پورت با فریم‌ورک انتخاب‌شده مطابقت ندارد",
 				"protocolRequired": "لطفاً یک پروتکل انتخاب کنید",
-				"targetHostRequired": "میزبان هدف نمی‌تواند خالی باشد"
+				"targetHostRequired": "میزبان هدف نمی‌تواند خالی باشد",
+				"databaseUserMaxLength": "حساب نمی‌تواند بیش از ۱۶ نویسه باشد",
+				"directoryRequired": "لطفاً مسیر وب‌سایت را انتخاب کنید"
 			},
 			"progress": {
 				"processing": "در حال پردازش",
@@ -693,11 +740,14 @@
 				"deploymentFailed": "استقرار ناموفق بود",
 				"deploySuccess": "استقرار موفقیت‌آمیز",
 				"projectTitles": {
-					"wordpress": "WordPress",
+					"wordpress": "وردپرس",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "پروکسی معکوس"
-				}
+					"proxy": "پروکسی معکوس",
+					"go": "Go"
+				},
+				"minimizedDescription": "استقرار در حال انجام است. برای بازیابی کلیک کنید.",
+				"minimizedTitle": "استقرار وب‌سایت"
 			},
 			"success": {
 				"title": "موفقیت! وب‌سایت شما رسماً فعال است.",
@@ -749,15 +799,67 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "وب‌سایت - پروژه PHP",
 					"proxyButton": "وب‌سایت - پروژه پروکسی",
-					"nodeButton": "وب‌سایت - پروژه Node.js"
+					"nodeButton": "وب‌سایت - پروژه Node.js",
+					"goButton": "وب‌سایت - پروژه Go",
+					"goPrefix": "نکته: پیکربندی پیشرفته و تنظیمات پروژه را می‌توانید در ",
+					"goSuffix": " مدیریت کنید.",
+					"pythonButton": "وب‌سایت - پروژه Python",
+					"pythonPrefix": "نکته: پیکربندی پیشرفته و تنظیمات پروژه را می‌توانید در ",
+					"pythonSuffix": " مدیریت کنید."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "دامنه عمومی",
+				"goDomains": "دامنه‌ها",
+				"goExecutable": "فایل اجرایی",
+				"goManage": "مدیریت پروژه Go",
+				"goPort": "پورت",
+				"goProjectName": "نام پروژه",
+				"goRunUser": "کاربر اجرا"
+			},
+			"environmentFile": {
+				"hint": "از جفت‌های KEY=value، هر خط یک مورد، استفاده کنید. فایل در مرورگر شما خوانده می‌شود.",
+				"readError": "خواندن این فایل ممکن نیست. لطفاً دوباره آن را انتخاب کنید.",
+				"title": "انتخاب فایل محیط"
+			},
+			"site_go_add_validation_environment_invalid": "متغیرهای محیطی باید از قالب KEY=VALUE، هر خط یک مورد، استفاده کنند",
+			"site_go_add_validation_port_invalid": "لطفاً یک پورت پروژه معتبر وارد کنید",
+			"site_python_form_variable_file": "بارگذاری از فایل",
+			"site_python_form_variable_text": "مشخص کردن متغیرها"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "میزان استفاده از فضای دیسک: {value}",
+			"spaceWarning": "میزان استفاده از فضای دیسک بسیار بالاست",
+			"usage": "میزان استفاده",
+			"diskUsage": "استفاده از دیسک",
+			"basicInfo": "اطلاعات اولیه",
+			"inodeInfo": "اطلاعات Inode",
+			"inodeUsage": "استفاده از Inode",
+			"status": "وضعیت سیستم",
+			"usageHint": "برای مشاهده پوشه اصلی و اقدامات موجود، روی یک دسته کلیک کنید.",
+			"statsSchedule": "آمار هر روز ساعت ۲ بامداد به‌روزرسانی می‌شود؛ فعال‌سازی مجدد آن را فوراً اجرا نمی‌کند",
+			"statistics": "آمار",
+			"statsScope": "کنترل آمار دسته‌بندی برای همه دیسک‌ها",
+			"statsPaused": "آمار برای همه دیسک‌ها متوقف شده است؛ نتایج موجود حفظ می‌شود",
+			"statsPending": "نخستین آمار ساعت ۲ بامداد آماده می‌شود",
+			"updatedAt": "به‌روزرسانی: {time}",
+			"projectFiles": "فایل‌های پروژه/وب‌سایت",
+			"databases": "پایگاه‌های داده",
+			"backups": "پشتیبان‌ها",
+			"systemLogs": "سیستم و گزارش‌ها",
+			"otherFiles": "سایر فایل‌ها",
+			"statusNormal": "عادی",
+			"statusWarning": "هشدار",
+			"statusPending": "در انتظار",
+			"usageAlarm": "هشدار ظرفیت",
+			"alarmThreshold": "اعلان در {threshold}",
+			"inodeUsedPercent": "{value} استفاده شده",
+			"inodeHealthy": "ظرفیت Inode عادی است.",
+			"inodeUsageLabel": "میزان استفاده از Inode: {value}",
+			"analysisFailed": "باز کردن تحلیل دیسک ممکن نیست. لطفاً بعداً دوباره تلاش کنید."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		}
 	}
 }

@@ -1251,7 +1251,7 @@
 	"542ac8e5104610dd08ce0c3dfa740c5a": "301 Permanent",
 	"ca4b13ed3f5a9ef2242684c4327522ad": "302 Temporary",
 	"8cf04a9734132302f96da8e113e80ce5": "Home",
-	"90589c47f06eb971d548591f23c285af": "Custom",
+	"90589c47f06eb971d548591f23c285af": "사용자 지정",
 	"6b92348cf42fcfed92dc77fd9e635ea5": "404 Error Page",
 	"902b0d55fddef6f8d651fe1035b7d4bd": "Error",
 	"f4ea9a30e31ef6d4dfc49bf1b44bf1e2": "After a domain redirect is set, its 404 redirect will stop working.",
@@ -1326,5 +1326,10 @@
 	"9464666cfb904fa92f13f018666e622b": "설명: ",
 	"b94d3bbe51711a03582d6f2d8bd11d2c": "공식 홈페이지: ",
 	"ddd8eef6f86868a07f62b0e3810711f0": "설치되지 않음",
-	"66376783d1ad312d2ba11b9a6cf102c1": "PHP 버전을 선택해 주세요"
+	"66376783d1ad312d2ba11b9a6cf102c1": "PHP 버전을 선택해 주세요",
+	"dee995ce045cf5fcabb4ab6bcb317b03": "SSL / 만료",
+	"f56ec2ab97d604832d90f6394e3f341f": "프록시",
+	"904a8304056d77e4547744781b7ceb50": "이름 바꾸기",
+	"e6e287cd6d33d248c008f3f980316e17": "모든 웹사이트",
+	"05f05f48915ab32c322f3f99c47640fc": "템플릿 이름"
 }

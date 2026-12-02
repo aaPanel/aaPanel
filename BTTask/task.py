@@ -900,6 +900,24 @@ def submit_module_call_statistics():
     task_ExecShell("submit_module_call_statistics")
 
 
+def clean_panel_log():
+    if not (3 <= time.localtime().tm_hour < 8):
+        return
+
+    log_path = os.path.join(BASE_PATH, 'logs', 'request')
+    today = time.strftime('%Y-%m-%d') + '.json'
+    try:
+        names = os.listdir(log_path)
+    except OSError:
+        return
+
+    has_old_json = any(n.endswith('.json') and n != today for n in names)
+    if not has_old_json and len(names) <= 180:
+        return
+
+    task_ExecShell("clean_panel_log")
+
+
 def mailsys_domain_restrictions():
     if not os.path.exists('/www/server/panel/plugin/mail_sys/mail_send_bulk.py'):
         return
@@ -1022,19 +1040,18 @@ def update_monitor_requests():
 
 
 # 每天凌晨2点通过独立 task_script 子进程刷新磁盘分类统计
-# 发布前临时禁用磁盘分类统计任务入口，后续上线时恢复
-# def update_disk_category_stats():
-#     from class_v2.system_v2 import system
-#     system_obj = system()
-#     if not system_obj.is_disk_category_stats_enabled(): return
-#     now = datetime.now()
-#     if now.hour != 2: return
-#     # 调度繁忙时允许在2点这一小时内补执行，成功后当天不再重复
-#     result = system_obj._get_disk_category_raw_result()
-#     if result and system_obj.is_disk_category_stats_valid() and all(isinstance(value,dict) and
-#                       str(value.get('updated_at','')).startswith(now.strftime('%Y-%m-%d') + ' 02:')
-#                       for value in result.values()): return
-#     task_ExecShell("update_disk_category_stats")
+def update_disk_category_stats():
+    now = datetime.now()
+    if now.hour != 2:
+        return
+    today = now.date()
+    if getattr(update_disk_category_stats, 'last_attempt_date', None) == today:
+        return
+    from BTTask.disk_category_config import stats_enabled
+    if not stats_enabled(os.path.join(BASE_PATH, 'config', 'disk_category_stats.json')):
+        return
+    update_disk_category_stats.last_attempt_date = today
+    task_ExecShell("update_disk_category_stats")
 
 
 # 每隔20分钟更新一次waf报表数据
@@ -1421,6 +1438,7 @@ TASKS = [
     {"func": domain_ssl_service, "interval": 3600},  # 每6小时进行域名SSL服务(内置时间标记, 可提前检查)
     # {"func": malicious_file_scanning, "interval": 60 * 60 * 6},  # 每6小时进行恶意文件扫描 弃用 改手动执行
     {"func": count_ssh_logs, "interval": 3600 * 24},  # 每天统计SSH登录日志
+    {"func": clean_panel_log, "interval": 3600},  # 凌晨3~8点检查，有旧日志时压缩
     {"func": submit_module_call_statistics, "interval": 3600},  # 每天一次 提交今天之前的统计数据(内置时间标记, 可提前检查)
 
     {"func": maillog_event, "interval": 60, "loop": True},  # 邮局日志事件监控 event loop事件, 每60秒一次, 起守护作用
@@ -1436,8 +1454,7 @@ TASKS = [
 
     {"func": update_vulnerabilities, "interval": 3600 * 24},  # # 每天一次 更新漏洞信息
     {"func": refresh_dockerapps, "interval": 3600 * 24},  # # 每天一次 更新docker app 列表
-    # 发布前临时禁用磁盘四分类统计定时任务，后续上线时恢复下方注册
-    # {"func": update_disk_category_stats, "interval": 60, "loop": True},  # 每分钟检查凌晨2点，允许低优先级扫描长时间执行
+    {"func": update_disk_category_stats, "interval": 60, "loop": True},  # 每分钟检查凌晨2点，允许低优先级扫描长时间执行
 ]
 
 
@@ -1505,13 +1522,6 @@ def main(max_workers: int = None):
 
     time.sleep(5)
     task_version_part()
-    # 在长期运行的 BT-Task 主进程中启动磁盘分类网站 watcher
-    # 发布前临时禁用磁盘四分类 watcher，后续上线时恢复下方启动代码
-    # try:
-    #     from class_v2.system_v2 import system
-    #     system().start_disk_category_watcher()
-    # except Exception:
-    #     logger.error(traceback.format_exc())
     # =================== Start ===========================
     sb = SimpleBrain(cpu_max=20.0, workers=max_workers)
     try:

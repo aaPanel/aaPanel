@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "Süreli fırsat",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -39,7 +39,7 @@
 		"index_22": "Şimdi yükselt",
 		"index_23": "{0} CPU, {1} Fiziksel çekirdek, {2} Mantıksal çekirdek",
 		"index_24": "İşlem adı",
-		"index_25": "CPU",
+		"index_25": "İşlemci",
 		"index_26": "Durdur",
 		"index_98": "Durdur",
 		"index_27": "İşlemi durdur",
@@ -84,7 +84,7 @@
 		"index_65": "Inode Kullanımı",
 		"index_66": "Sistem Durumu",
 		"index_67": "Genel Bakış",
-		"index_68": "Site",
+		"index_68": "Alan",
 		"index_69": "FTP",
 		"index_70": "Veritabanı",
 		"index_71": "Güvenlik",
@@ -117,7 +117,7 @@
 			"index_1_1": "Aşağıdaki tek tıklamalık paketleri kullanmanız önerilir, lütfen isteğe bağlı olarak veya {soft_} bölümünden kendiniz seçin. LEMP kurulumu önerilir.",
 			"index_1_2": "Yazılım Mağazası",
 			"index_2": "LNMP (Önerilen)",
-			"index_3": "LAMP",
+			"index_3": "LAMBA",
 			"index_4": "Yöntem: ",
 			"index_5": "Hızlı kurulum",
 			"index_6": "yani rpm, çok kısa sürede (5~10 dakika) kurulur, performans ve kararlılık derlenmişe göre biraz daha düşüktür",
@@ -163,7 +163,7 @@
 			"index_28": "Upgrade Panel",
 			"index_29": "New version found. Continue repairing panel can fix various abnormal issues encountered during use",
 			"index_30": "About to update to: ",
-			"index_31": "Update time: ",
+			"index_31": "Güncelleme zamanı: ",
 			"index_32": "Current version is already the latest",
 			"index_33": "Change Logs",
 			"index_34": "Continue upgrade",
@@ -171,7 +171,7 @@
 			"index_36": "Fix panel",
 			"index_37": "New version available. Repairing the panel resolves various unexpected issues",
 			"index_38": "Güncellemeyi ertele",
-			"index_39": "Notice",
+			"index_39": "Bildirim",
 			"index_40": "Scheduled updates run in the background. In rare cases, network failures or stuck processes may prevent the panel from opening normally after the update.",
 			"index_41": "If the panel cannot open after updating, run the update command {cmd} manually in the terminal and check again.",
 			"index_42": "If it still does not work, please email {email}",
@@ -365,6 +365,14 @@
 						"title": "AI Web Sitesi Oluşturucu",
 						"description": "Yapay zeka ile saniyeler içinde göz alıcı bir web sitesi oluşturun.",
 						"action": "Oluşturmaya başlayın"
+					},
+					"go": {
+						"description": "Bir Go uygulaması dağıtın ve yönetin.",
+						"title": "Go projesi oluştur"
+					},
+					"python": {
+						"description": "Bir Python uygulaması dağıtın ve yönetin.",
+						"title": "Python projesi oluştur"
 					}
 				}
 			},
@@ -486,7 +494,10 @@
 					"reading": "Proje dosyaları ve bağımlılıkları okunuyor...",
 					"checking": "Yapılandırma ve veritabanı yedeklemeleri kontrol ediliyor...",
 					"detecting": "Proje türü ve çalışma zamanı algılanıyor...",
-					"complete": "Analiz tamamlandı. İnceleme hazırlanıyor..."
+					"complete": "Analiz tamamlandı. İnceleme hazırlanıyor...",
+					"failedTitle": "Proje analizi başarısız oldu",
+					"failedDescription": "Analiz tamamlanamadı. Yapılandırmaya dönüp tekrar deneyin.",
+					"queryFailed": "Analiz ilerlemesi alınamadı. Otomatik olarak yeniden deneniyor..."
 				},
 				"review": {
 					"title": "Proje ayarlarını inceleyin",
@@ -497,7 +508,7 @@
 					"domain": "Alan adı",
 					"applySsl": "SSL için başvurun",
 					"domainRequiredHint": "PHP ve Statik web siteleri için gereklidir.",
-					"domainOptionalHint": "İsteğe bağlı. Uygulamaya IP ve port üzerinden erişilecekse boş bırakın.",
+					"domainOptionalHint": "Uygulamanıza IP ve bağlantı noktası üzerinden erişmek için boş bırakın.",
 					"projectName": "Proje adı",
 					"phpVersion": "PHP sürümü",
 					"nodeVersion": "Node.js sürümü",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "PHP Web Sitesi",
 						"node": "Node.js Projesi",
-						"static": "Statik Web Sitesi"
-					}
+						"static": "Statik Web Sitesi",
+						"go": "Go Projesi",
+						"python": "Python Projesi"
+					},
+					"environmentValues": "Değişkenler",
+					"environmentValuesHint": "Her satıra KEY=value biçiminde bir değişken girin.",
+					"environmentFile": "Ortam dosyası",
+					"pythonInterpreterHint": "Bir ortam seçin veya yorumlayıcının mutlak yolunu girin. Panelin kendi pyenv ortamı kullanılamaz."
 				},
 				"database": {
 					"title": "Veritabanını içe aktarma",
@@ -605,7 +622,12 @@
 					"databaseFileRequired": "Lütfen bir veritabanı yedeği seçin",
 					"databaseCredentialsRequired": "Veritabanı adı, kullanıcı ve şifre gerekli",
 					"databaseFormat": "Bir SQL, SQL.GZ veya GZ yedekleme dosyası seçin",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "Yalnızca harf, rakam ve alt çizgi kullanın.",
+					"goDomainPortInvalid": "Go projelerinin alan adları 443 numaralı bağlantı noktasını kullanamaz.",
+					"pythonProjectNameInvalid": "Proje adı şu karakterleri içeremez: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "Panelin pyenv ortamı dışındaki bir Python yorumlayıcısının mutlak yolunu girin.",
+					"pythonEntryRequired": "Uygulamanın giriş dosyasının yolunu girin."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "Node.js projesini başlat",
 					"description": "Standart klasör dizin yapılarını başlatın, betikleri çalıştırın ve port yollarını yapılandırın.",
 					"submit": "Node.js projesini başlat"
+				},
+				"go": {
+					"description": "Bir Go uygulamasını yapılandırın ve başlatın.",
+					"submit": "Go projesi oluştur",
+					"title": "Go projesi oluştur"
+				},
+				"python": {
+					"appNameInvalid": "app veya application gibi geçerli bir uygulama adı girin.",
+					"asgiHint": "ASGI modu, seçilen ortamda gunicorn ve uvicorn-worker gerektirir.",
+					"description": "Python ortamınızı ve uygulama başlatma ayarlarını yapılandırın.",
+					"entryInvalid": "app.py veya myproject/wsgi.py gibi göreli bir Python giriş yolu girin.",
+					"entryPlaceholder": "app.py veya myproject/wsgi.py",
+					"nameInvalid": "1–64 arası harf, sayı, tire veya alt çizgi kullanın ve harf ya da sayı ile başlayın.",
+					"pathInvalid": "/ ile başlayan mutlak bir proje yolu girin.",
+					"requirementsInvalid": ".txt veya .in uzantılı bir bağımlılık dosyası seçin.",
+					"requirementsPlaceholder": "requirements.txt seç",
+					"resetCommand": "Varsayılana sıfırla",
+					"submit": "Python projesi oluştur",
+					"title": "Python projesi oluştur",
+					"userInvalid": "Geçerli bir sistem kullanıcı adı girin."
 				}
 			},
 			"fields": {
@@ -662,7 +704,10 @@
 				"targetHostPlaceholder": "Hedef IP veya alan adı (ör: 127.0.0.1)",
 				"httpHostHeader": "HTTP ana bilgisayar başlığı",
 				"proxyCache": "Vekil sunucu önbelleği",
-				"enableProxyCaching": "Vekil sunucu önbelleğini etkinleştir"
+				"enableProxyCaching": "Vekil sunucu önbelleğini etkinleştir",
+				"directory": "Web sitesi yolu",
+				"projectRemark": "Proje notu",
+				"repositoryHelp": "Nasıl alınır?"
 			},
 			"validation": {
 				"domainRequired": "Alan adı boş olamaz",
@@ -682,7 +727,9 @@
 				"portInvalid": "Lütfen geçerli bir port girin",
 				"portFrameworkMismatch": "Port, seçilen çerçeve ile eşleşmiyor",
 				"protocolRequired": "Lütfen bir protokol seçin",
-				"targetHostRequired": "Hedef ana bilgisayar boş olamaz"
+				"targetHostRequired": "Hedef ana bilgisayar boş olamaz",
+				"databaseUserMaxLength": "Hesap 16 karakteri aşamaz",
+				"directoryRequired": "Lütfen web sitesi yolunu seçin"
 			},
 			"progress": {
 				"processing": "İşleniyor",
@@ -696,8 +743,11 @@
 					"wordpress": "WordPress",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "Ters Vekil Sunucu"
-				}
+					"proxy": "Ters Vekil Sunucu",
+					"go": "Go"
+				},
+				"minimizedDescription": "Dağıtım sürüyor. Geri yüklemek için tıklayın.",
+				"minimizedTitle": "Web sitesi dağıtımı"
 			},
 			"success": {
 				"title": "Başarılı! Web siteniz resmen yayında.",
@@ -749,15 +799,67 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "Web Sitesi - PHP Projesi",
 					"proxyButton": "Web Sitesi - Vekil Projesi",
-					"nodeButton": "Web Sitesi - Node.js Projesi"
+					"nodeButton": "Web Sitesi - Node.js Projesi",
+					"goButton": "Web Sitesi - Go Projesi",
+					"goPrefix": "İpucu: Gelişmiş yapılandırma ve proje ayarları ",
+					"goSuffix": " üzerinden yönetilebilir.",
+					"pythonButton": "Web Sitesi - Python Projesi",
+					"pythonPrefix": "İpucu: Gelişmiş yapılandırma ve proje ayarları ",
+					"pythonSuffix": " üzerinden yönetilebilir."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "Genel alan adı",
+				"goDomains": "Alan adları",
+				"goExecutable": "Çalıştırılabilir dosya",
+				"goManage": "Go projesini yönet",
+				"goPort": "Bağlantı noktası",
+				"goProjectName": "Proje adı",
+				"goRunUser": "Çalıştırma kullanıcısı"
+			},
+			"environmentFile": {
+				"hint": "Her satırda bir KEY=value çifti kullanın. Dosya tarayıcınızda okunur.",
+				"readError": "Bu dosya okunamıyor. Lütfen yeniden seçin.",
+				"title": "Ortam dosyası seç"
+			},
+			"site_go_add_validation_environment_invalid": "Ortam değişkenleri her satırda bir tane olacak şekilde KEY=VALUE biçiminde olmalıdır",
+			"site_go_add_validation_port_invalid": "Lütfen geçerli bir proje bağlantı noktası girin",
+			"site_python_form_variable_file": "Dosyadan yükle",
+			"site_python_form_variable_text": "Değişkenleri belirt"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "Disk alanı kullanımı: {value}",
+			"spaceWarning": "Disk alanı kullanımı çok yüksek",
+			"usage": "Kullanım",
+			"diskUsage": "Disk kullanımı",
+			"basicInfo": "Temel bilgiler",
+			"inodeInfo": "Inode bilgileri",
+			"inodeUsage": "Inode Kullanımı",
+			"status": "Sistem Durumu",
+			"usageHint": "Ana dizinini ve kullanılabilir işlemleri görmek için bir kategoriye tıklayın.",
+			"statsSchedule": "İstatistikler her gün saat 02.00'de güncellenir; yeniden etkinleştirmek hemen çalıştırmaz",
+			"statistics": "İstatistikler",
+			"statsScope": "Tüm diskler için kategori istatistiklerini denetle",
+			"statsPaused": "Tüm diskler için istatistikler duraklatıldı; mevcut sonuçlar korunur",
+			"statsPending": "İlk istatistikler saat 02.00'de hazır olacak",
+			"updatedAt": "Güncellendi: {time}",
+			"projectFiles": "Proje/web sitesi dosyaları",
+			"databases": "Veritabanları",
+			"backups": "Yedekler",
+			"systemLogs": "Sistem ve günlükler",
+			"otherFiles": "Diğer dosyalar",
+			"statusNormal": "Sorunsuz çalışma",
+			"statusWarning": "Uyarı",
+			"statusPending": "Beklemede",
+			"usageAlarm": "Kapasite uyarısı",
+			"alarmThreshold": "{threshold} değerinde bildir",
+			"inodeUsedPercent": "{value} kullanıldı",
+			"inodeHealthy": "Inode kapasitesi normal.",
+			"inodeUsageLabel": "Inode kullanımı: {value}",
+			"analysisFailed": "Disk analizi açılamıyor. Lütfen daha sonra tekrar deneyin."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		}
 	}
 }

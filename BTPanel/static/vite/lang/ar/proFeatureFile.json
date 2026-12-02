@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "تخزين FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "إنشاء وتنظيم المجلدات مباشرة في {storage}",
+				"benefitTransfer": "تحريك الملفات والمجلدات دون تنزيل متوسطة",
+				"demo": "{storage} تحويل المظاهرات",
+				"description": "تصفح المجلدات المحلية والبعيدة من جانب لآخر، ونقل العناصر في أي اتجاه، وإدارة {storage} دون مغادرة aaPanel.",
+				"fileName": "اسم الملف",
+				"highlight": "المحلية و {storage}",
+				"localFiles": "الملفات المحلية",
+				"operation": "العمليات",
+				"redeem": "استرداد القسيمة والتفعيل",
+				"selectLocal": "اختر جميع الملفات المحلية",
+				"selectRemote": "اختيار جميع الملفات البعيدة",
+				"sendToLocal": "إرسال إلى المحلي",
+				"title": "تحريك الملفات بين",
+				"voucher": "هل لديك قسيمة Pro؟",
+				"sendToStorage": "إرسال رسالة إلى {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "حجب التعديلات الخبيثة أو غير المسموح بها قبل تطبيق التغييرات.",
+				"benefitRecords": "مراجعة الإجراءات المحظورة والتحذيرات والأنشطة الحماية من مكان واحد.",
+				"benefitWhitelist": "السماح للعمليات والمستخدمين الموثوق بها من خلال قواعد البيضاء المخصصة.",
+				"demo": "الملفات حماية التامبر",
+				"demoLabels": {
+					"active": "الحماية نشطة",
+					"alerts": "التحذير النشط",
+					"blockedChanges": "تغييرات محظورة",
+					"changePermissions": "تغيير التراخيص",
+					"changeType": "نوع التغيير",
+					"changesBlocked": "التغييرات المحظورة",
+					"count": "العدد",
+					"createDirectory": "إنشاء دليل",
+					"createFile": "إنشاء ملف",
+					"days": "431 يوما",
+					"daysProtected": "الأيام المحمية",
+					"deleteBlocked": "حذف محظور",
+					"deleteDirectory": "حذف الدليل",
+					"modifyFile": "تعديل الملفات",
+					"monitored": "يتم مراقبة التغييرات في الملفات والمجلدات",
+					"noAlerts": "لا تحذير نشط",
+					"normal": "جميع الأنظمة الطبيعية",
+					"productTitle": "دليل تامبر للشركات",
+					"protectedDirectory": "الدليل المحمي",
+					"protectedFor": "محمية من أجل",
+					"realTime": "في الوقت الحقيقي.",
+					"renameFile": "اسم الملف",
+					"rulesEnforced": "القواعد المعمول بها",
+					"sinceEnabled": "لأن الحماية تمكنت",
+					"today": "12 اليوم",
+					"viewTypes": "انظر جميع الأنواع",
+					"writeBlocked": "كتابة محظورة",
+					"writeFile": "كتابة الملفات"
+				},
+				"description": "احمِ الملفات والأدلة المهمة بمنع العبث على مستوى النواة، وحظر التعديلات فوراً، وقواعد قوائم السماح، وسجلات الأمان المفصلة.",
+				"highlight": "تغيير الملفات غير المصرح بها",
+				"redeem": "استرداد القسيمة والتفعيل",
+				"title": "الوقاية",
+				"titleSuffix": "",
+				"voucher": "هل لديك قسيمة Pro؟"
+			}
+		}
+	}
+}

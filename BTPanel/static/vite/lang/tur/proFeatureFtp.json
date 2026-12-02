@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "Anonim kullanıcı girişi",
+				"button": "FTP günlük analizi",
+				"custom": "Özel",
+				"disable": "engelli",
+				"feature": {
+					"accessPatterns": "Access Modeller",
+					"allUsers": "Tüm Kullanıcılar",
+					"anonymousLogin": "Anonim Login",
+					"benefitRecords": "FTP kullanıcıları ve kaynağı IP'leri her kayıtta etkilenen inceleme",
+					"benefitRisks": "Tekrarlanan hataları, anonim erişimi ve riskli senaryo yüklemelerini tespit etmek",
+					"conditions": "Scan koşulları",
+					"demo": "FTP log güvenlik tarama gösterisi",
+					"description": "Geleneksel giriş davranışları ve riskli yüklemeler için erişim loglarını tarayın, daha sonra etkilenen kullanıcıları ve kaynak IP'lerini açık bir sonuçta inceleyin.",
+					"failureWindow": "Tekrarlayan başarısızlık penceresi: 5 dakika",
+					"findings": "{count} sonuçlar",
+					"highlight": "FTP aktivitesi",
+					"includedChecks": "Güvenlik kontrolü dahil",
+					"logRange": "LOG RANGE İÇİN",
+					"loginEvents": "Login Etkinlikleri",
+					"loginFailures": "Login Başarısızlık",
+					"recommendedChecks": "Tüm önerilen kontroller seçilmiştir",
+					"redeem": "Kuponu kullan ve etkinleştir",
+					"repeatedFailures": "Tekrarlayan login başarısızlığı",
+					"review": "İnceleme",
+					"riskType": "Risk Tipi",
+					"riskyUpload": "Risk Script Yükleme",
+					"scanActivity": "FTP aktivitesini taramak",
+					"scanDescription": "Güvenlik riskleri için son giriş ve yükleme olaylarını inceleyin.",
+					"scanning": "FTP logları tarama",
+					"scanningDescription": "Login davranışını ve yüklenen dosyaları kontrol etmek...",
+					"sourceIp": "Kaynak IP",
+					"title": "Tek bir tarama içinde şüpheli",
+					"titleSuffix": "incelemesi",
+					"unusualLocation": "Sıradışı Login Konumu",
+					"unusualTime": "Sıradışı Giriş Zamanı",
+					"uploadedScripts": "Yüklenen Scriptler",
+					"user": "Kullanıcı",
+					"voucher": "Pro kuponunuz var mı?"
+				},
+				"ftpUser": "FTP Kullanıcı",
+				"ignore": "Yoksay",
+				"rescan": "kurtarma",
+				"scanNow": "Şimdi Tara",
+				"sevenDays": "7 gün",
+				"thirtyDays": "30 gün",
+				"title": "FTP günlük tarama aracı",
+				"whitelist": "İzin listesi"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "Eylem Günlüğü",
+					"allOperations": "Tüm Operasyonlar",
+					"benefitChanges": "IP ve zaman ile indirme ve silme izleme",
+					"benefitLogins": "Giriş kaynağı, durumu ve oturum süresini kontrol edin",
+					"delete": "silme",
+					"demo": "FTP Log Gösterisi",
+					"description": "Her FTP hesabının erişim geçmişini inceleyin, sonra IP ile filtrelenerek ne zaman giriş yapıldığını ve hangi dosyaları değiştirdiğini görmek için.",
+					"document": "Belge",
+					"highlight": "file değişiklikleri",
+					"label": "FTP Kayıt",
+					"loginIp": "Login IP",
+					"loginTab": "Giriş Günlüğü",
+					"loginTime": "Giriş zamanı",
+					"logoutTime": "Çıkış zamanı",
+					"operatingIp": "İşlem Yapan IP",
+					"operation": "İşlem",
+					"operationTime": "İşlem zamanı",
+					"redeem": "Kuponu kullan ve etkinleştir",
+					"search": "IP / Durum / Zaman Arama",
+					"state": "Durum",
+					"success": "Başarı",
+					"title": "FTP erişimi ve",
+					"upload": "Yükleme",
+					"voucher": "Pro kuponunuz var mı?"
+				}
+			},
+			"table": {
+				"log": "Günlük"
+			}
+		}
+	}
+}

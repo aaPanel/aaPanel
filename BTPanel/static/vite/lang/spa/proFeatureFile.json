@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "Almacenamiento FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Crear y organizar las cartas directamente en {storage}",
+				"benefitTransfer": "Move archivos y carpetas sin descargas intermedias",
+				"demo": "{storage} demostración de transferencia",
+				"description": "Navega en las carpetas locales y remotas, traslada los artículos en cualquier dirección, y gestiona {storage} sin dejar aaPanel.",
+				"fileName": "Nombre de archivo",
+				"highlight": "local y {storage}",
+				"localFiles": "Archivos locales",
+				"operation": "Operación",
+				"redeem": "Canjear y activar",
+				"selectLocal": "Seleccione todos los archivos locales",
+				"selectRemote": "Seleccione todos los archivos remotos",
+				"sendToLocal": "Envío a local",
+				"title": "Move archivos entre",
+				"voucher": "¿Tienes un cupón Pro?",
+				"sendToStorage": "Envío a {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Bloquear modificaciones de archivo maliciosas o no autorizadas antes de que se apliquen los cambios.",
+				"benefitRecords": "Revisa acciones bloqueadas, alertas y actividad de protección desde un solo lugar.",
+				"benefitWhitelist": "Permite los procesos y usuarios confiados a través de las reglas personalizables de la lista blanca.",
+				"demo": "Protección de archivo tamper",
+				"demoLabels": {
+					"active": "Protección activa",
+					"alerts": "Alertas activas",
+					"blockedChanges": "Cambios bloqueados",
+					"changePermissions": "Cambios de permisos",
+					"changeType": "Tipo de cambio",
+					"changesBlocked": "Cambios bloqueados",
+					"count": "Countadero",
+					"createDirectory": "Creación de Directorios",
+					"createFile": "Crear archivos",
+					"days": "431 días",
+					"daysProtected": "días protegidos",
+					"deleteBlocked": "Eliminar bloqueado",
+					"deleteDirectory": "Eliminar el directorio",
+					"modifyFile": "Modificar el archivo",
+					"monitored": "Los cambios de archivos y directorios están siendo monitorizados",
+					"noAlerts": "No hay alertas activas",
+					"normal": "Todos los sistemas normales",
+					"productTitle": "Certificación de Tamper para Enterprise",
+					"protectedDirectory": "Directorios protegidos",
+					"protectedFor": "protegido por",
+					"realTime": "en tiempo real.",
+					"renameFile": "Renombre de archivo",
+					"rulesEnforced": "Las reglas aplicadas",
+					"sinceEnabled": "Desde que se permite la protección",
+					"today": "Hoy 12",
+					"viewTypes": "Ver todos los tipos",
+					"writeBlocked": "Escribir bloqueado",
+					"writeFile": "Escribir archivos"
+				},
+				"description": "Protege archivos y directorios críticos con prevención de manipulaciones a nivel del kernel, bloqueo de cambios en tiempo real, listas de permitidos y registros de seguridad detallados.",
+				"highlight": "Cambios de archivo no autorizados",
+				"redeem": "Canjear y activar",
+				"title": "Prevención",
+				"titleSuffix": "",
+				"voucher": "¿Tienes un cupón Pro?"
+			}
+		}
+	}
+}

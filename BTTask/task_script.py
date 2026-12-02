@@ -77,7 +77,9 @@ def auto_dream():
 
 # ssl服务
 @task()
-def make_suer_ssl_task():
+def make_suer_ssl_task() -> None:
+    from ssl_domainModelV2.model import DnsDomainTask
+    DnsDomainTask.objects.filter(id=-1).first()
     from ssl_domainModelV2.service import make_suer_ssl_task
     make_suer_ssl_task()
 
@@ -124,19 +126,14 @@ def update_monitor_requests():
 
 
 # 独立任务进程中的磁盘分类统计刷新入口
-# 发布前临时禁用磁盘分类统计任务入口，后续上线时恢复
-# @task()
-# def update_disk_category_stats():
-#     # 发布前临时禁用磁盘分类统计手动执行入口，后续上线时移除此处 return
-#     return
-#     from class_v2.system_v2 import system
-#     system_obj = system()
-#     if not system_obj.is_disk_category_stats_enabled():
-#         return
-#     if not system_obj.refresh_disk_category_stats():
-#         message = 'Update disk category statistics failed; see panel error log for details.'
-#         logger.error(message)
-#         raise RuntimeError(message)
+@task()
+def update_disk_category_stats():
+    from class_v2.system_v2 import system
+    system_obj = system()
+    if not system_obj.refresh_disk_category_stats(scheduled=True):
+        message = 'Update disk category statistics failed; see panel error log for details.'
+        logger.error(message)
+        raise RuntimeError(message)
 
 # todo 弃用 改手动执行
 # @task()
@@ -150,6 +147,11 @@ def update_monitor_requests():
 
 @task()
 def check_site_monitor():
+    try:
+        from script.node_requests_compat import run
+        run(pending_only=True)
+    except Exception:
+        logger.exception("Node pending requests recovery failed")
     import time
     import public
     site_total_uninstall = '{}/data/site_total_uninstall.pl'.format(public.get_panel_path())
@@ -725,6 +727,19 @@ def update_software_list():
     panelPlugin.panelPlugin().get_cloud_list(get)
 
 
+@task()
+def clean_panel_log() -> None:
+    import os
+
+    try:
+        os.nice(19)
+    except OSError:
+        pass
+
+    from class_v2.panel_plugin_v2 import panelPlugin
+    panelPlugin().clean_panel_log()
+
+
 # 每10分钟, 502错误检查线程 (夹杂其他任务)
 @task()
 def check502task():
@@ -1019,6 +1034,30 @@ def count_ssh_logs():
             total_bytes = value * unit_value
         return total_bytes
 
+    def count_journal_events(since=None):
+        # 单次扫描同时统计失败、异常断开和成功登录，避免重复读取 journal。
+        since_arg = ''
+        if since == 'today':
+            since_arg = '-S today'
+        elif since == '30 days ago':
+            since_arg = "--since '30 days ago'"
+        awk_program = (
+            '{'
+            'if ($0 ~ /Failed password for/ && $0 !~ /invalid/) failed++; '
+            'if ($0 ~ /Connection closed by authenticating user/ && $0 ~ /preauth/) closed_both++; '
+            'if ($0 ~ /Connection closed by authenticating user/ || $0 ~ /preauth/) closed_any++; '
+            'if ($0 ~ /Accepted/) accepted++; '
+            '} '
+            'END {printf "%d %d %d %d\\n", failed, closed_both, closed_any, accepted}'
+        )
+        command = "LC_ALL=C journalctl -u ssh --no-pager -o cat {} | awk '{}'".format(
+            since_arg, awk_program)
+        output, _ = public.ExecShell(command)
+        values = [int(value) for value in str(output).split()]
+        if len(values) != 4 or any(value < 0 for value in values):
+            raise ValueError('Unexpected SSH journal count output')
+        return values
+
     if os.path.exists("/etc/debian_version"):
         version = public.readFile('/etc/debian_version')
         if not version:
@@ -1063,16 +1102,7 @@ def count_ssh_logs():
                     if found_today:
                         break  # 如果找到今天的记录，跳出while循环
 
-                    today_err_num1 = int(public.ExecShell(
-                        "journalctl -u ssh --no-pager -S today |grep -a 'Failed password for' |grep -v 'invalid' |wc -l")[
-                                             0])
-
-                    today_err_num2 = int(public.ExecShell(
-                        "journalctl -u ssh --no-pager -S today |grep -a 'Connection closed by authenticating user' |grep -a 'preauth' |wc -l")[
-                                             0])
-
-                    today_success = int(
-                        public.ExecShell("journalctl -u ssh --no-pager -S today |grep -a 'Accepted' |wc -l")[0])
+                    today_err_num1, today_err_num2, _, today_success = count_journal_events('today')
 
                     # 查看文件大小 判断是否超过5G
                     is_bigfile = False
@@ -1084,22 +1114,10 @@ def count_ssh_logs():
                         is_bigfile = True
 
                     if is_bigfile:
-                        err_num1 = int(public.ExecShell(
-                            "journalctl -u ssh --since '30 days ago' --no-pager | grep -a 'Failed password for' | grep -v 'invalid' | wc -l")[
-                                           0])
-                        err_num2 = int(public.ExecShell(
-                            "journalctl -u ssh --since '30 days ago' --no-pager --grep='Connection closed by authenticating user|preauth' | wc -l")[
-                                           0])
-                        success = int(public.ExecShell(
-                            "journalctl -u ssh --since '30 days ago' --no-pager | grep -a 'Accepted' | wc -l")[0])
+                        err_num1, _, err_num2, success = count_journal_events('30 days ago')
                     else:
                         # 统计失败登陆次数
-                        err_num1 = int(public.ExecShell(
-                            "journalctl -u ssh --no-pager |grep -a 'Failed password for' |grep -v 'invalid' |wc -l")[0])
-                        err_num2 = int(public.ExecShell(
-                            "journalctl -u ssh --no-pager --grep='Connection closed by authenticating user|preauth' |wc -l")[
-                                           0])
-                        success = int(public.ExecShell("journalctl -u ssh --no-pager|grep -a 'Accepted' |wc -l")[0])
+                        err_num1, _, err_num2, success = count_journal_events()
                     result['error'] = err_num1 + err_num2
                     # 统计成功登录次数
                     result['success'] = success

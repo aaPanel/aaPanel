@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "ການເຂົ້າສູ່ລະບົບແບບບໍ່ລະບຸຕົວຕົນ",
+				"button": "ການວິເຄາະບັນທຶກ FTP",
+				"custom": "ກຳນົດເອງ",
+				"disable": "ຄວາມຄິດເຫັນ",
+				"feature": {
+					"accessPatterns": "ປະເພດ Access",
+					"allUsers": "ລະຫັດ QR",
+					"anonymousLogin": "ຊື່ຫຍໍ້ຂອງ : Anonymous",
+					"benefitRecords": "ການທົບທວນຄືນການສົນໃຈຂອງຜູ້ໃຊ້ FTP ແລະ IP source ໃນแต่ละ record",
+					"benefitRisks": "ການຄົ້ນຄວບຄຸມການປິ່ນປົວແລະການນໍາໃຊ້ການບໍລິຫານທີ່ບໍ່ຈໍາກັດ",
+					"conditions": "ການຄົ້ນຄວ້າ",
+					"demo": "FTP log security scan ການ demonstration",
+					"description": "ການຄົ້ນຄວ້າສະບັບການນໍາໃຊ້ສໍາລັບການດາວໂຫລດທີ່ບໍ່ມີອະນຸຍາດແລະການປິ່ນປົວປະສິດທິພາບ, ຫຼັງຈາກນັ້ນການທົດສອບຜູ້ຊ່ຽວຊານແລະ IP source ໃນຂະນະທີ່ດີທີ່ສຸດ.",
+					"failureWindow": "ສະຫນັບສະຫນູນການປິ່ນປົວ: 5 ນາທີ",
+					"findings": "{count} ຄວາມຄິດເຫັນ",
+					"highlight": "ກິດຈະກຳ FTP",
+					"includedChecks": "ການຄວບຄຸມຄວາມປອດໄພ included",
+					"logRange": "ຊື່ຫຍໍ້ຂອງ",
+					"loginEvents": "ການເດີນທາງ Login",
+					"loginFailures": "ຄວາມຄິດເຫັນທີ່ Login",
+					"recommendedChecks": "ການຄົ້ນຄວບຄຸມທັງຫມົດ",
+					"redeem": "ແລກຄູປອງ ແລະເປີດໃຊ້ງານ",
+					"repeatedFailures": "ຄວາມຄິດເຫັນທີ່ Login Failure",
+					"review": "ຄວາມຄິດເຫັນ",
+					"riskType": "ປະເພດ Risk",
+					"riskyUpload": "ດາວນ໌ໂຫລດ Risk Script",
+					"scanActivity": "ຄວາມຄິດເຫັນທີ່ FTP",
+					"scanDescription": "ການທົບທວນຄືນການ login ແລະ upload ທີ່ຜ່ານມາ ສໍາ ລັບຄວາມປອດໄພ.",
+					"scanning": "ຊື່ຫຍໍ້ຂອງ : FTP Logs",
+					"scanningDescription": "ການຄວບຄຸມການປະຕິບັດ login ແລະຂໍ້ມູນ uploaded...",
+					"sourceIp": "IP ຕົ້ນທາງ",
+					"title": "ການທົບທວນຄືນການຊອກຫາ",
+					"titleSuffix": "ໃນຫນຶ່ງ scan",
+					"unusualLocation": "ທີ່ຢູ່ Login",
+					"unusualTime": "ທີ່ດີທີ່ສຸດ Login Time",
+					"uploadedScripts": "ດາວນ໌ໂຫລດ Script",
+					"user": "ຜູ້ໃຊ້",
+					"voucher": "ມີຄູປອງ Pro ບໍ?"
+				},
+				"ftpUser": "ການນໍາໃຊ້ FTP",
+				"ignore": "ລະເວັ້ນ",
+				"rescan": "ຄວາມຄິດເຫັນ",
+				"scanNow": "ສະແກນຕອນນີ້",
+				"sevenDays": "7 ມື້",
+				"thirtyDays": "30 ມື້",
+				"title": "ເຄື່ອງມືສະແກນບັນທຶກ FTP",
+				"whitelist": "ລາຍຊື່ທີ່ອະນຸຍາດ"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "ບັນທຶກການດຳເນີນງານ",
+					"allOperations": "ການເຮັດວຽກທັງຫມົດ",
+					"benefitChanges": "ດາວນ໌ໂຫລດແລະການຕັດໂດຍ IP ແລະເວລາ",
+					"benefitLogins": "ການຄົ້ນຄວບຄຸມການ login, ຄວາມຄິດເຫັນແລະເວລາທີ່ຢູ່",
+					"delete": "ການເດີນທາງ",
+					"demo": "ຕົວຢ່າງບັນທຶກ FTP",
+					"description": "ການທົບທວນຄືນການສື່ຫຍໍ້ຂອງຂອງຂໍ້ມູນ FTP, ຫຼັງຈາກນັ້ນ filter by IP to see when it logged in and which files it changed.",
+					"document": "ຮູບແບບ",
+					"highlight": "ການປ່ຽນແປງໄຟລ໌",
+					"label": "ລະຫັດ QR",
+					"loginIp": "ລະຫັດ QR",
+					"loginTab": "ບັນທຶກການເຂົ້າສູ່ລະບົບ",
+					"loginTime": "ເວລາເຂົ້າສູ່ລະບົບ",
+					"logoutTime": "ເວລາອອກຈາກລະບົບ",
+					"operatingIp": "IP ທີ່ດຳເນີນການ",
+					"operation": "ການດຳເນີນການ",
+					"operationTime": "ການເຮັດວຽກ",
+					"redeem": "ແລກຄູປອງ ແລະເປີດໃຊ້ງານ",
+					"search": "ຊື່ຫຍໍ້ຂອງ : IP / Status / Time",
+					"state": "ສະຖານະ",
+					"success": "ສຳເລັດ",
+					"title": "Trace FTP ການເຊື່ອມຕໍ່ແລະ",
+					"upload": "ດາວນ໌ໂຫລດ",
+					"voucher": "ມີຄູປອງ Pro ບໍ?"
+				}
+			},
+			"table": {
+				"log": "ຊື່ຫຍໍ້ຂອງ"
+			}
+		}
+	}
+}

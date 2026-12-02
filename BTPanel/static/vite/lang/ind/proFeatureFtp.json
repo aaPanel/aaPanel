@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "Login pengguna anonim",
+				"button": "Analisis Log FTP",
+				"custom": "Custom yang",
+				"disable": "Nonaktifkan",
+				"feature": {
+					"accessPatterns": "Model Akses",
+					"allUsers": "Semua Pengguna",
+					"anonymousLogin": "Anonim login",
+					"benefitRecords": "Ulasan yang mempengaruhi pengguna FTP dan sumber IP di setiap rekaman",
+					"benefitRisks": "Mengidentifikasi kegagalan berulang, akses anonim, dan upload skrip yang berisiko",
+					"conditions": "Kondisi pemindaian",
+					"demo": "FTP Log Security Scan Demonstrasi",
+					"description": "Mengimbas log akses untuk perilaku login yang tidak biasa dan upload berisiko, kemudian meninjau pengguna yang terkena dan IP sumber dalam satu hasil yang jelas.",
+					"failureWindow": "Jendela kegagalan berulang: 5 menit",
+					"findings": "{count} hasil",
+					"highlight": "aktivitas FTP",
+					"includedChecks": "Pemeriksaan keamanan termasuk",
+					"logRange": "Lokasi Range",
+					"loginEvents": "Login Peristiwa",
+					"loginFailures": "Kegagalan Login",
+					"recommendedChecks": "Semua kontrol yang disarankan dipilih",
+					"redeem": "Tukarkan dan aktifkan",
+					"repeatedFailures": "Kegagalan login yang berulang",
+					"review": "Revisi",
+					"riskType": "Jenis Risiko",
+					"riskyUpload": "Script Updates yang",
+					"scanActivity": "Aktivitas FTP",
+					"scanDescription": "Periksa login baru-baru ini dan acara upload untuk risiko keamanan.",
+					"scanning": "Mengimbas FTP Logs",
+					"scanningDescription": "Periksa perilaku login dan file yang dimuat naik...",
+					"sourceIp": "Sumber IP",
+					"title": "Review suspek",
+					"titleSuffix": "dalam satu pemindaian",
+					"unusualLocation": "Lokasi login yang tidak biasa",
+					"unusualTime": "Waktu login yang tidak biasa",
+					"uploadedScripts": "Skripsi yang diunggah",
+					"user": "Pengguna",
+					"voucher": "Punya voucher Pro?"
+				},
+				"ftpUser": "Pengguna FTP",
+				"ignore": "Mengabaikan",
+				"rescan": "Penyelamatan",
+				"scanNow": "Pindai sekarang",
+				"sevenDays": "7 hari",
+				"thirtyDays": "30 hari",
+				"title": "Alat Pemindaian Log FTP",
+				"whitelist": "Daftar izin"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "Log tindakan",
+					"allOperations": "Semua Operasi",
+					"benefitChanges": "Mengesan upload dan deletion oleh IP dan waktu",
+					"benefitLogins": "Periksa sumber login, status dan waktu sesi",
+					"delete": "menghapus",
+					"demo": "FTP Log Demonstrasi",
+					"description": "Periksa sejarah akses setiap akun FTP, kemudian filter dengan IP untuk melihat kapan masuk dan file apa yang diubah.",
+					"document": "Dokumen",
+					"highlight": "data perubahan",
+					"label": "Daftar FTP",
+					"loginIp": "IP Masuk",
+					"loginTab": "Log login",
+					"loginTime": "Waktu login",
+					"logoutTime": "Waktu logout",
+					"operatingIp": "Operasi IP",
+					"operation": "Operasi",
+					"operationTime": "Waktu operasi",
+					"redeem": "Tukarkan dan aktifkan",
+					"search": "IP / status / waktu pencarian",
+					"state": "Negara",
+					"success": "sukses",
+					"title": "Trace FTP akses dan",
+					"upload": "upload",
+					"voucher": "Punya voucher Pro?"
+				}
+			},
+			"table": {
+				"log": "Catatan"
+			}
+		}
+	}
+}

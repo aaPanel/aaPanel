@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "Anonyme Benutzeranmeldung",
+				"button": "FTP -Protokollanalyse",
+				"custom": "Customerung",
+				"disable": "Deaktivieren",
+				"feature": {
+					"accessPatterns": "Zugangspatronen",
+					"allUsers": "Alle Benutzer",
+					"anonymousLogin": "Anonymes Login",
+					"benefitRecords": "Bewertung von FTP-Nutzern und Quell-IPs in jedem Record betroffen",
+					"benefitRisks": "Wiederholte Fehler, anonymen Zugriff und gefährliche Script-Updates identifizieren",
+					"conditions": "Scan Bedingungen",
+					"demo": "FTP Log-Sicherheitsscanning Demonstration",
+					"description": "Scannen Sie Zugriffslogs für ungewöhnliche Login-Verhalten und riskant hochgeladen, dann überprüfen Sie betroffene Benutzer und Quell-IPs in einem klaren Ergebnis.",
+					"failureWindow": "Wiederholte Fehlerfenster: 5 Minuten",
+					"findings": "{count} Ergebnisse",
+					"highlight": "FTP-Aktivität",
+					"includedChecks": "Sicherheitschecks enthalten",
+					"logRange": "Log Range",
+					"loginEvents": "Login Veranstaltungen",
+					"loginFailures": "Login Versagen",
+					"recommendedChecks": "Alle empfohlenen Überprüfungen ausgewählt",
+					"redeem": "Einlösen und aktivieren",
+					"repeatedFailures": "Wiederholte Login-Fehler",
+					"review": "Überprüfung",
+					"riskType": "Risikotyp",
+					"riskyUpload": "Risikokirkulation Upgrade",
+					"scanActivity": "FTP-Aktivität Scannen",
+					"scanDescription": "Überprüfen Sie jüngste Login- und Updates für Sicherheitsrisiken.",
+					"scanning": "FTP Logs Scannen",
+					"scanningDescription": "Überprüfen Sie Login-Verhalten und hochgeladenen Dateien...",
+					"sourceIp": "Quelle IP",
+					"title": "Überprüfen Sie verdächtige",
+					"titleSuffix": "in einer Scan",
+					"unusualLocation": "Unwöhnliche Login-Location",
+					"unusualTime": "Unwöhnliche Login-Zeit",
+					"uploadedScripts": "hochgeladenen Skripte",
+					"user": "Benutzer",
+					"voucher": "Haben Sie einen Pro-Gutschein?"
+				},
+				"ftpUser": "FTP Benutzer",
+				"ignore": "Ignorieren",
+				"rescan": "Rettung",
+				"scanNow": "Scannen Sie jetzt",
+				"sevenDays": "7 Tage",
+				"thirtyDays": "30 Tage",
+				"title": "FTP -Protokoll -Scan -Tool",
+				"whitelist": "Zulassungsliste"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "Aktionsprotokoll",
+					"allOperations": "Alle Operationen",
+					"benefitChanges": "Trace Laden und Löschungen durch IP und Zeit",
+					"benefitLogins": "Überprüfen Sie Login-Quelle, Status und Sitzungszeit",
+					"delete": "Löschen",
+					"demo": "FTP Log Demonstration",
+					"description": "Überprüfen Sie die Zugriffshistorie jedes FTP-Konto, dann durch IP filtern, um zu sehen, wann es eingeloggt ist und welche Dateien es geändert hat.",
+					"document": "Dokumentation",
+					"highlight": "Datei Änderungen",
+					"label": "FTP Register",
+					"loginIp": "Login IP",
+					"loginTab": "Login -Protokoll",
+					"loginTime": "Login -Zeit",
+					"logoutTime": "Abmeldezeit",
+					"operatingIp": "Betrieb IP",
+					"operation": "Operation",
+					"operationTime": "Betriebszeit",
+					"redeem": "Einlösen und aktivieren",
+					"search": "Suche IP / Status / Zeit",
+					"state": "Zustand",
+					"success": "Erfolg",
+					"title": "Trace FTP Zugriff und",
+					"upload": "Aufladen",
+					"voucher": "Haben Sie einen Pro-Gutschein?"
+				}
+			},
+			"table": {
+				"log": "Protokoll"
+			}
+		}
+	}
+}

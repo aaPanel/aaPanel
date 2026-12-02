@@ -880,5 +880,14 @@
 	"c9cc8cce247e49bae79f15173ce97354": "Save",
 	"301191e40a103a7b7a8cdc077a8a9889": "Please enter scan time",
 	"44ac998a556adc0cc49c84e45946ad16": "Please enter access count",
-	"05fea2aed644d28a3e9106aafd4dc7b8": "Please enter max days"
+	"05fea2aed644d28a3e9106aafd4dc7b8": "Please enter max days",
+	"6e3b7f0f4e191a1af43f3841dd36af74": "이 개요 페이지가 마음에 드시나요?",
+	"9541f2c05681f5bc115aec4cc612dd4f": "추가 의견이 있으면 여기에 입력해 주세요 (선택 사항)",
+	"a4d3b161ce1309df1c4e25df28694b7b": "제출",
+	"077b20f454c1ff06347c2c8e0c63d76b": "닫으면 이 피드백 요청이 더 이상 표시되지 않습니다. 닫으시겠습니까?",
+	"ab1cbb43b8ccdcc7f0c175fa5df2b5cf": "매우 불만족",
+	"a258027ea39d3efe7ed84b46ec7f031d": "불만족",
+	"e9bb5320b3890b6747c91b5a71ae5a01": "보통",
+	"5266371003025f1e0426edea2f3e5aed": "만족",
+	"0cb1260dd25e94f56c2da7ab21b0e0ae": "매우 만족"
 }

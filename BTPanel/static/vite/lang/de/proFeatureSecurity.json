@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "Schützen Sie kritische Server-Prozesse vor gemeinsamen Eintrittsverhaltens mit kontinuierlichen Konto-Ebene-Kontrolle.",
+					"feature1": "Programme vor Hängen verhindern",
+					"feature2": "Krypto-Mining Malware blockieren",
+					"feature3": "Vorbeugung der Eskalation",
+					"title": "Schutz gegen Intrusion"
+				},
+				"tabs": {
+					"index_5": "Überblick",
+					"index_6": "Prozess der Whitelist",
+					"index_7": "Betriebsprotokolle"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "Jetzt installieren",
+					"description": "Überwachen Sie die schädliche Scan rund um das Uhr und erkennen und blockieren verdächtige Verkehr, bevor es Ihren Server bedroht.",
+					"feature1": "Identifizieren Sie schädliche Scannen IPs 24/7",
+					"feature2": "Schnell erkunden und blockieren Sie abnormales Verkehr",
+					"feature3": "Überwachen Sie die Scan-Aktivität in Echtzeit",
+					"title": "Scan Detection - Features"
+				},
+				"tabs": {
+					"blocked": "Blockierte Aufzeichnungen",
+					"operationLog": "Operationslog",
+					"overview": "Überblick",
+					"realtimeLog": "Echtzeit Log"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "SSH-Systemkontenverwaltung",
+					"feature_log_commands": "Überwachung und Log-Nutzerbefehl",
+					"feature_manage_accounts": "Verwaltung von Systemkonten und Zugang",
+					"feature_restrict_commands": "Begrenzte High-Risk-Commands",
+					"install_plugin": "Plugin installieren",
+					"overview": "Überblick",
+					"professional_desc": "Erstellen, löschen und konfigurieren Sie Benutzerkonten, um den Serverzugang zu kontrollieren und sicherzustellen, dass nur autorisierte Benutzer über SSH verbinden können."
+				},
+				"logs": {
+					"featureDescription": "Überprüfen Sie SSH-Loginsaktivität und Zugriffsregistern, um verdächtige Sign-Ins zu identifizieren und den Serverzugang unter Kontrolle zu halten.",
+					"feature_detect_failures": "Entdecken Sie versuchte Login",
+					"feature_monitor_activity": "SSH Login Aktivität",
+					"feature_track_logins": "Tracks Login IPs und Timestamps",
+					"free_1": "SSH -Anmeldeprotokolle"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "Schützen Sie kritische Systemdateien und Prozesse mit Sicherheitskontrolle, die zu schädlichen Veränderungen helfen.",
+					"feature1": "Verhindert, dass das System mit einem Trojan implantiert wird",
+					"feature2": "Harden die Systemsicherheitskonfiguration",
+					"feature3": "Erkennt und stoppt abnormale Prozesse",
+					"title": "System Hardening Präventionsfunktionen"
+				},
+				"tabs": {
+					"index_10": "Betriebsprotokolle",
+					"index_8": "Schutz",
+					"index_9": "Block IP"
+				}
+			}
+		}
+	}
+}

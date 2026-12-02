@@ -79,5 +79,16 @@
 	"3b5e49a81a141e2d63b8dad2964e33dc": "Yerel adres",
 	"c7dea2e82a3d73a2ec514438b7f8a879": "Haritalamayı devre dışı bırakın !, Devam etmek ister misiniz?",
 	"1e0987441b69ab74d07cb865b2828245": "Eşlemeyi Etkinleştir !, Devam etmek ister misiniz?",
-	"63d7b382680de0dacf15b200233990b1": "Bağlı alan adının biçimi yanlış"
+	"63d7b382680de0dacf15b200233990b1": "Bağlı alan adının biçimi yanlış",
+	"a0d4cc0f54602c3f247c72f15a7d2dbf": "İpuçları",
+	"1ca1c9240421c61d67c7c5d1f50db29b": "PM2 uygulama adı",
+	"163f5c58d139e1ba3df7fdb46c4fb76c": "Çalışan PM2 sürecinden belirlendi",
+	"cd09be67eb9f5f485217b6772022a644": "Çalıştırma modu",
+	"c934d13bae6e02e5f33e2ea0cf77d914": "Küme · {0} örnek",
+	"36c81967df3424f919e89b09ed34c90d": "Fork",
+	"c209265965f3eb2808bd698a6b405376": "Geçerli PM2 çalışma zamanı yapılandırması",
+	"3edec46a6567c71e7137bcd7500980eb": "PM2 tarama ile içe aktarma",
+	"1dfb147ec1db6461c2a23f6c32e38eb6": "Node olmayan PM2 projesi",
+	"33ba5035d23315c68e0ccac23a217839": "Durdurulmuş PM2 projesi",
+	"a507d6140a64f360a17a1353d39476d2": "PM2 projesi zaten içe aktarıldı"
 }

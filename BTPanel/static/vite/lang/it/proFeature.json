@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "Riscatta e attiva",
+				"voucherNote": "Hai un buono Pro?"
+			},
+			"payGate": {
+				"upgrade": "Passa a Pro"
+			}
+		}
+	}
+}

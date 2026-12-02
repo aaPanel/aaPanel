@@ -83,7 +83,7 @@
 			"index_4": "Batch create from backup",
 			"BackupBatch": {
 				"unifiedConfig": "Unified settings",
-				"phpVersion": "PHP Version",
+				"phpVersion": "Versão do PHP",
 				"sslForAllSites": "Apply SSL for all sites",
 				"importListTitle": "Import list",
 				"clearAll": "Clear all",
@@ -93,7 +93,7 @@
 				"Confirm": {
 					"clearTitle": "Confirm clear",
 					"clearContent": "Are you sure you want to clear all backup file records?",
-					"deleteTitle": "Confirm delete",
+					"deleteTitle": "Confirmar exclusão",
 					"deleteContent": "Are you sure you want to delete this backup file item?"
 				},
 				"Errors": {
@@ -103,7 +103,7 @@
 				},
 				"Item": {
 					"backupFile": "Backup file",
-					"domain": "Domain",
+					"domain": "Domínio",
 					"websitePath": "Website Path",
 					"subdirectory": "Subdirectory"
 				}
@@ -116,7 +116,7 @@
 			"index_4": "Verificação de integridade",
 			"index_5": "Plugin",
 			"index_6": "Tema",
-			"index_7": "URL",
+			"index_7": "Url",
 			"index_8": "Ativo",
 			"index_9": "Estado",
 			"index_10": "Atualização auto",
@@ -173,13 +173,28 @@
 			"index_45": "Recomenda-se carregar arquivos HTML para modelos, e usar URLs de dados para arquivos estáticos de modelos.",
 			"index_46": "Se você quiser que seu modelo use a função de configuração de modelo do aapanel, você pode iniciar o modo de manutenção uma vez e modificar o arquivo /wp-content/mintensionce/mintensione-template.html, mantendo o marcador de posição {'{'}{'{'}{'}'}{'}'}."
 		},
+		"protection": "Proteção",
+		"securityTools": {
+			"securityChecks": "Verificações de segurança",
+			"fileDescription": "Restrinja alterações em arquivos protegidos para reduzir o risco de adulteração.",
+			"wafDescription": "Bloqueie ataques e solicitações maliciosas usando regras de segurança.",
+			"hotlinkDescription": "Impeça que outros sites vinculem diretamente às suas imagens e recursos.",
+			"scanDescription": "Verifique plugins e temas periodicamente em busca de vulnerabilidades conhecidas.",
+			"integrityDescription": "Compare os arquivos principais com a versão oficial do WordPress para detectar alterações inesperadas.",
+			"settings": "Configurações",
+			"scheduledScan": "Verificação de vulnerabilidades agendada",
+			"checkFiles": "Verificar arquivos",
+			"notChecked": "Ainda não verificado",
+			"verificationPassed": "Última verificação: Aprovada",
+			"verificationFailed": "Última verificação: Reprovada"
+		},
 		"Label": {
 			"index_1": "Redefinir senha",
 			"index_2": "Endereço de e-mail",
 			"index_3": "Idioma do Site",
-			"index_4": "WPS-Hide-Login",
+			"index_4": "WPS-HIDE-LOGIN",
 			"index_5": "Proteção de Arquivo",
-			"index_6": "Nginx WAF",
+			"index_6": "Nginx waf",
 			"index_7": "Proteção de Hotlink"
 		},
 		"clone": {
@@ -272,7 +287,7 @@
 			"index_6": "Token de Segurança",
 			"index_7": "Por favor, insira token de conexão",
 			"index_8": "Como adicionar site com chave de segurança, siga os próximos passos",
-			"index_9": "aaPanel WP Toolkit",
+			"index_9": "Aapanel WP Toolkit",
 			"index_10": "Carregue o plugin para o seu site",
 			"index_11": "Ative o plugin no seu site",
 			"index_12": "Clique no link Ver Chave de Segurança na página /wp-admin/plugins.php do seu site",
@@ -285,7 +300,7 @@
 			"index_19": "Isso removerá seu site do painel, Tem certeza de que deseja fazer isso?"
 		},
 		"AddBatch": {
-			"index_1": "Please first resolve the A record of this domain to the server IP address",
+			"index_1": "Aponte primeiro o registro A deste domínio para o endereço IP do servidor",
 			"index_2": "Format description:",
 			"index_3": "Batch format: Domain {'|'} Website Title {'|'} Admin Account {'|'} Admin Password {'|'} Prefix",
 			"index_4": "Domain format: Support multiple domains, separated by commas (e.g.: a.com,b.com)",

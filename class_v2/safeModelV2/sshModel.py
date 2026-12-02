@@ -12,6 +12,7 @@
 import json
 import os
 import re
+import subprocess
 import time
 
 import public
@@ -315,15 +316,44 @@ class main(safeBase):
             return result_data
 
         s_file = '{}/plugin/fail2ban/config.json'.format(public.get_panel_path())
-        if os.path.exists(s_file):
-            try:
-                data = json.loads(public.readFile(s_file))
-                if 'sshd' in data:
-                    if data['sshd']['act'] == 'true':
-                                result_data['status'] = 1
-                                return result_data
-            except:
-                pass
+        if not os.path.exists(s_file):
+            return result_data
+
+        try:
+            data = json.loads(public.readFile(s_file))
+            sshd_config = data.get('sshd', {}) if isinstance(data, dict) else {}
+            act = sshd_config.get('act') if isinstance(sshd_config, dict) else None
+            if act is not True and str(act).strip().lower() != 'true':
+                return result_data
+        except (OSError, TypeError, ValueError):
+            return result_data
+
+        client_paths = (
+            '/usr/bin/fail2ban-client',
+            '{}/pyenv/bin/fail2ban-client'.format(public.get_panel_path()),
+        )
+        client = next((path for path in client_paths if os.path.exists(path)), '')
+        if not client:
+            return result_data
+
+        try:
+            # A stale socket can exist after the daemon or sshd jail stops, so
+            # require the live jail status. Keep the local query tightly bounded.
+            completed = subprocess.run(
+                [client, '-s', sock, 'status', 'sshd'],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=3,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return result_data
+
+        output = completed.stdout or b''
+        if isinstance(output, bytes):
+            output = output.decode('utf-8', errors='replace')
+        if completed.returncode == 0 and re.search(r'(?im)^\s*Status for the jail:\s+sshd\s*$', output):
+            result_data['status'] = 1
 
         return result_data
 

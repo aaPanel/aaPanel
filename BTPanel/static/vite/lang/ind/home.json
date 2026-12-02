@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "Penawaran waktu terbatas",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -21,7 +21,7 @@
 		"index_4": "Waktu up: ",
 		"index_5": "Memperbarui",
 		"index_6": "Memperbaiki",
-		"index_7": "Restart",
+		"index_7": "Mulai ulang",
 		"index_8": "Restart server atau panel",
 		"index_9": "Panel Perbaikan",
 		"index_10": "Verifikasi dan perbaiki panel, lanjutkan?",
@@ -175,7 +175,7 @@
 			"index_36": "Perbaiki panel",
 			"index_37": "Memperbaiki panel menyelesaikan berbagai masalah yang tidak terduga",
 			"index_38": "Tunda pembaruan",
-			"index_39": "Notice",
+			"index_39": "Pemberitahuan",
 			"index_40": "Scheduled updates run in the background. In rare cases, network failures or stuck processes may prevent the panel from opening normally after the update.",
 			"index_41": "If the panel cannot open after updating, run the update command {cmd} manually in the terminal and check again.",
 			"index_42": "If it still does not work, please email {email}",
@@ -365,6 +365,14 @@
 						"title": "Pembuat Situs Web AI",
 						"description": "Bangun situs web menakjubkan dalam hitungan detik dengan AI.",
 						"action": "Mulai membangun"
+					},
+					"go": {
+						"description": "Terapkan dan kelola aplikasi Go.",
+						"title": "Buat proyek Go"
+					},
+					"python": {
+						"description": "Terapkan dan kelola aplikasi Python.",
+						"title": "Buat proyek Python"
 					}
 				}
 			},
@@ -477,7 +485,7 @@
 					"remoteDirectory": "Direktori jarak jauh",
 					"save": "Gunakan direktori ini",
 					"select": "Pilih",
-					"server": "Server",
+					"server": "Server yang",
 					"username": "Nama Pengguna"
 				},
 				"analyzing": {
@@ -486,7 +494,10 @@
 					"reading": "Membaca file proyek dan dependensi...",
 					"checking": "Memeriksa konfigurasi dan cadangan basis data...",
 					"detecting": "Mendeteksi jenis proyek dan waktu proses...",
-					"complete": "Analisis selesai. Mempersiapkan tinjauan..."
+					"complete": "Analisis selesai. Mempersiapkan tinjauan...",
+					"failedTitle": "Analisis proyek gagal",
+					"failedDescription": "Analisis tidak dapat diselesaikan. Kembali ke konfigurasi dan coba lagi.",
+					"queryFailed": "Tidak dapat mengambil progres analisis. Mencoba lagi secara otomatis..."
 				},
 				"review": {
 					"title": "Tinjau setelan proyek",
@@ -497,7 +508,7 @@
 					"domain": "Nama domain",
 					"applySsl": "Ajukan permohonan SSL",
 					"domainRequiredHint": "Diperlukan untuk situs web PHP dan Statis.",
-					"domainOptionalHint": "Opsional. Biarkan kosong jika aplikasi akan diakses berdasarkan IP dan port.",
+					"domainOptionalHint": "Kosongkan untuk mengakses aplikasi melalui IP dan port.",
 					"projectName": "Nama proyek",
 					"phpVersion": "versi PHP",
 					"nodeVersion": "Versi Node.js",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "Situs Web PHP",
 						"node": "Proyek Node.js",
-						"static": "Situs Web Statis"
-					}
+						"static": "Situs Web Statis",
+						"go": "Proyek Go",
+						"python": "Proyek Python"
+					},
+					"environmentValues": "Variabel",
+					"environmentValuesHint": "Masukkan satu variabel dalam format KEY=value per baris.",
+					"environmentFile": "File lingkungan",
+					"pythonInterpreterHint": "Pilih lingkungan atau masukkan jalur absolut interpreter. Lingkungan pyenv milik panel tidak dapat digunakan."
 				},
 				"database": {
 					"title": "Impor basis data",
@@ -575,7 +592,7 @@
 					"path": "Jalur proyek",
 					"database": "Basis Data",
 					"notImported": "Tidak diimpor",
-					"status": "Status",
+					"status": "Status sys",
 					"ready": "Siap",
 					"importAnother": "Impor",
 					"viewProject": "Lihat proyek"
@@ -605,7 +622,12 @@
 					"databaseFileRequired": "Silakan pilih cadangan basis data",
 					"databaseCredentialsRequired": "Nama basis data, pengguna dan kata sandi diperlukan",
 					"databaseFormat": "Pilih file cadangan SQL, SQL.GZ atau GZ",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "Gunakan hanya huruf, angka, dan garis bawah.",
+					"goDomainPortInvalid": "Domain proyek Go tidak dapat menggunakan port 443.",
+					"pythonProjectNameInvalid": "Nama proyek tidak boleh mengandung karakter berikut: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "Masukkan jalur absolut interpreter Python di luar lingkungan pyenv panel.",
+					"pythonEntryRequired": "Masukkan jalur file entri aplikasi."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "Jalankan proyek Node.js",
 					"description": "Inisialisasi struktur direktori folder standar, jalankan skrip, dan konfigurasi rute port.",
 					"submit": "Jalankan proyek Node.js"
+				},
+				"go": {
+					"description": "Konfigurasikan dan jalankan aplikasi Go.",
+					"submit": "Buat proyek Go",
+					"title": "Buat proyek Go"
+				},
+				"python": {
+					"appNameInvalid": "Masukkan nama aplikasi yang valid, misalnya app atau application.",
+					"asgiHint": "Mode ASGI memerlukan gunicorn dan uvicorn-worker di lingkungan yang dipilih.",
+					"description": "Konfigurasikan lingkungan Python dan pengaturan awal aplikasi.",
+					"entryInvalid": "Masukkan jalur entri Python relatif, misalnya app.py atau myproject/wsgi.py.",
+					"entryPlaceholder": "app.py atau myproject/wsgi.py",
+					"nameInvalid": "Gunakan 1–64 huruf, angka, tanda hubung, atau garis bawah, diawali huruf atau angka.",
+					"pathInvalid": "Masukkan jalur proyek absolut yang diawali dengan /.",
+					"requirementsInvalid": "Pilih berkas dependensi .txt atau .in.",
+					"requirementsPlaceholder": "Pilih requirements.txt",
+					"resetCommand": "Kembalikan ke default",
+					"submit": "Buat proyek Python",
+					"title": "Buat proyek Python",
+					"userInvalid": "Masukkan nama pengguna sistem yang valid."
 				}
 			},
 			"fields": {
@@ -662,7 +704,10 @@
 				"targetHostPlaceholder": "IP target atau domain (misalnya, 127.0.0.1)",
 				"httpHostHeader": "Header host HTTP",
 				"proxyCache": "Cache proxy",
-				"enableProxyCaching": "Aktifkan cache proxy"
+				"enableProxyCaching": "Aktifkan cache proxy",
+				"directory": "Jalur situs web",
+				"projectRemark": "Catatan proyek",
+				"repositoryHelp": "Bagaimana cara mendapatkannya?"
 			},
 			"validation": {
 				"domainRequired": "Domain tidak boleh kosong",
@@ -682,7 +727,9 @@
 				"portInvalid": "Harap masukkan port yang valid",
 				"portFrameworkMismatch": "Port tidak sesuai dengan kerangka kerja yang dipilih",
 				"protocolRequired": "Harap pilih protokol",
-				"targetHostRequired": "Host target tidak boleh kosong"
+				"targetHostRequired": "Host target tidak boleh kosong",
+				"databaseUserMaxLength": "Akun tidak boleh lebih dari 16 karakter",
+				"directoryRequired": "Silakan pilih jalur situs web"
 			},
 			"progress": {
 				"processing": "Memproses",
@@ -694,10 +741,13 @@
 				"deploySuccess": "Penyebaran berhasil",
 				"projectTitles": {
 					"wordpress": "WordPress",
-					"php": "PHP",
+					"php": "Php",
 					"nodeFramework": "Node.js",
-					"proxy": "Proxy Terbalik"
-				}
+					"proxy": "Proxy Terbalik",
+					"go": "Go"
+				},
+				"minimizedDescription": "Deployment sedang berjalan. Klik untuk memulihkan.",
+				"minimizedTitle": "Deployment situs web"
 			},
 			"success": {
 				"title": "Berhasil! Situs web Anda resmi aktif.",
@@ -713,7 +763,7 @@
 				"administratorUsername": "Nama pengguna administrator",
 				"adminAccessPassword": "Kata sandi akses admin",
 				"databaseConfigs": "Konfigurasi database",
-				"status": "Status",
+				"status": "Status sys",
 				"created": "Dibuat",
 				"unknown": "Tidak diketahui",
 				"db": "DB",
@@ -749,15 +799,67 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "Situs Web - Proyek PHP",
 					"proxyButton": "Situs Web - Proyek Proxy",
-					"nodeButton": "Situs Web - Proyek Node.js"
+					"nodeButton": "Situs Web - Proyek Node.js",
+					"goButton": "Situs web - Proyek Go",
+					"goPrefix": "Tips: Konfigurasi lanjutan dan pengaturan proyek dapat dikelola di ",
+					"goSuffix": ".",
+					"pythonButton": "Situs web - Proyek Python",
+					"pythonPrefix": "Tips: Konfigurasi lanjutan dan pengaturan proyek dapat dikelola di ",
+					"pythonSuffix": "."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "Domain publik",
+				"goDomains": "Domain",
+				"goExecutable": "Berkas yang dapat dieksekusi",
+				"goManage": "Kelola proyek Go",
+				"goPort": "Pelabuhan",
+				"goProjectName": "Nama proyek",
+				"goRunUser": "Pengguna eksekusi"
+			},
+			"environmentFile": {
+				"hint": "Gunakan pasangan KEY=value, satu per baris. Berkas dibaca di peramban Anda.",
+				"readError": "Tidak dapat membaca berkas ini. Silakan pilih kembali.",
+				"title": "Pilih berkas lingkungan"
+			},
+			"site_go_add_validation_environment_invalid": "Variabel lingkungan harus menggunakan format KEY=VALUE, satu per baris",
+			"site_go_add_validation_port_invalid": "Masukkan port proyek yang valid",
+			"site_python_form_variable_file": "Muat dari Berkas",
+			"site_python_form_variable_text": "Tentukan Variabel"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "Penggunaan ruang disk: {value}",
+			"spaceWarning": "Penggunaan ruang disk terlalu tinggi",
+			"usage": "Penggunaan",
+			"diskUsage": "Penggunaan disk",
+			"basicInfo": "Informasi dasar",
+			"inodeInfo": "Informasi Inode",
+			"inodeUsage": "Penggunaan Inode",
+			"status": "Status sys",
+			"usageHint": "Klik kategori untuk melihat direktori utama dan tindakan yang tersedia.",
+			"statsSchedule": "Statistik diperbarui setiap hari pukul 2 pagi; mengaktifkan kembali tidak langsung menjalankannya",
+			"statistics": "Statistik",
+			"statsScope": "Kendalikan statistik kategori untuk semua disk",
+			"statsPaused": "Statistik dijeda untuk semua disk; hasil yang ada tetap disimpan",
+			"statsPending": "Statistik pertama akan siap pukul 2 pagi",
+			"updatedAt": "Diperbarui: {time}",
+			"projectFiles": "File proyek/situs",
+			"databases": "Basis data",
+			"backups": "Cadangan",
+			"systemLogs": "Sistem & log",
+			"otherFiles": "File lainnya",
+			"statusNormal": "Biasa",
+			"statusWarning": "Peringatan",
+			"statusPending": "Menunggu",
+			"usageAlarm": "Peringatan kapasitas",
+			"alarmThreshold": "Beri tahu pada {threshold}",
+			"inodeUsedPercent": "{value} terpakai",
+			"inodeHealthy": "Kapasitas inode normal.",
+			"inodeUsageLabel": "Penggunaan inode: {value}",
+			"analysisFailed": "Tidak dapat membuka analisis disk. Silakan coba lagi nanti."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		}
 	}
 }

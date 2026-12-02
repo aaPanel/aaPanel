@@ -316,7 +316,8 @@
       "recycleBinMessage": "删除后，文件将迁移至文件回收站，如需彻底删除请前往文件回收站，是否继续操作？",
       "permanentDeleteMessage": "风险操作，当前未开启文件回收站，删除后将彻底删除，无法恢复，是否继续操作？",
       "deletingSingle": "正在删除中，请稍候...",
-      "deletingBatch": "正在批量删除中，请稍候..."
+      "deletingBatch": "正在批量删除中，请稍候...",
+      "deleteFileConfirmWithName": "确定要删除文件【{name}】吗？"
     },
     "remoteDownloadModal": {
       "title": "下载文件",
@@ -448,7 +449,7 @@
       "permissionChangeTime": "权限变更时间："
     },
     "terminalModal": {
-      "title": "Terminal",
+      "title": "终端",
       "closeTitle": "关闭SSH会话",
       "closeMessage": "关闭SSH会话后，当前命令行会话正在执行的命令可能被中止，确定关闭吗？"
     },
@@ -572,9 +573,9 @@
       "modifiedTime": "修改时间",
       "metadataModificationTime": "元数据修改时间",
       "md5": "MD5",
-      "sha1": "Sha1",
-      "uid": "UID",
-      "gid": "GID",
+      "sha1": "沙1",
+      "uid": "用户识别码",
+      "gid": "全局ID",
       "numOfInodeLinks": "inode链接数",
       "inodeNodeNum": "inode节点号",
       "inodeProtectionMode": "inode保护模式",
@@ -628,7 +629,14 @@
     },
     "videoPlayerModal": {
       "title": "视频播放"
-    }
+    },
+    "fileProtection": "文件防护",
+    "permission": "权限",
+    "clear": "清空",
+    "cancel": "取消",
+    "confirm": "确认",
+    "downloadFile": "下载文件",
+    "creating": "正在创建分享，请稍候"
   },
   "fileEditor": {
     "common": {
@@ -815,7 +823,7 @@
     "Create": "创建",
     "ModifyTime": "修改时间",
     "PermissionOwner": "权限/所有者",
-    "RootDir": "Root dir",
+    "RootDir": "根目录",
     "PathPlaceholder": "请输入路径"
   }
 }

@@ -10,7 +10,7 @@
 			"index_1": "데이터베이스를 추가한 후 {btn_} 페이지에 예약된 백업 작업을 추가하여 데이터 보안을 보장해야 합니다.",
 			"index_2": "크론"
 		},
-		"index_8": "phpMyAdmin [{0}]",
+		"index_8": "phpmyadmin [{0}]",
 		"index_9": "phpMyAdmin을 설치해 주세요",
 		"index_10": "MySQL 도구 [{0}]",
 		"index_11": "데이터베이스 권한 설정 [{0}]",

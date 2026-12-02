@@ -93,5 +93,9 @@
   "sw_ipv6_forwarding_disabled",
   "sw_local_login_banner",
   "sw_chrony_configured",
-  "sw_ntp_configured"
+  "sw_ntp_configured",
+  "sw_php_cve",
+  "sw_php_cve_115560",
+  "sw_php_cve_2026_126714",
+  "sw_nginx_cve_2026_123007"
 ]

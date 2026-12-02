@@ -11,11 +11,12 @@
 # Go模型
 # ------------------------------
 
-import os, sys, re, json, shutil, psutil, time
+import os, sys, re, json, shutil, psutil, time, hashlib, subprocess
 import traceback
 
 from projectModelV2.base import projectBase
 from typing import Dict, Union, List, Optional
+from mod.project.go_binary import parse_go_buildinfo
 import public, firewalls, panelSite
 
 try:
@@ -40,6 +41,34 @@ class main(projectBase):
     _vhost_path = '{}/vhost'.format(_panel_path)
     _pids = None
     __log_split_script_py = public.get_panel_path() + '/script/run_log_split.py'
+
+    # 扫描导入：按可执行文件名排除的系统组件 / 容器运行时 / 已知非 Go 服务
+    _GO_EXCLUDED_NAMES = {
+        # 系统基础服务
+        'systemd', 'systemd-logind', 'systemd-udevd', 'systemd-journald', 'systemd-timesyncd',
+        'udevadm', 'journald', 'dbus-daemon', 'dbus-broker',
+        # 登录与定时任务
+        'sshd', 'cron', 'crond', 'atd', 'agetty', 'login', 'systemd-sleep', 'getty',
+        # 系统维护服务
+        'rsyslogd', 'auditd', 'chronyd', 'ntpd', 'snapd',
+        # 已知非 Go 程序
+        'bash', 'sh', 'dash', 'zsh', 'python', 'python2', 'python3', 'node', 'nodejs', 'npm',
+        'nginx', 'apache2', 'httpd', 'mysqld', 'mariadbd', 'php', 'php-fpm', 'redis-server',
+        # 容器运行时 / 编排（Go 编写但产品排除）
+        'docker', 'dockerd', 'containerd', 'runc', 'ctr', 'kubelet', 'kube-proxy',
+        'kube-apiserver', 'kube-controller-manager', 'kube-scheduler', 'etcd',
+        'nerdctl', 'podman', 'buildah', 'crio', 'conmon',
+        # 面板组件
+        'bt', 'bt-panel', 'bt-task', 'gunicorn', 'supervisord', 'bootstrap',
+    }
+    # 扫描导入：面板安装根目录全部跳过
+    _GO_PANEL_DIRS = (
+        '/www/server/',
+    )
+    # 扫描导入
+    _GO_HIDDEN_PROCESS_NAMES = {
+    'networktraffic', 'vhost_virtual', 'monitor', 'bt_site_total', 'site_total',
+    }
 
     def __init__(self):
         if not os.path.exists(self._go_path):
@@ -991,6 +1020,23 @@ class main(projectBase):
             @return dict
         '''
         pid_file = "{}/{}.pid".format(self._go_pid_path, get.project_name)
+        # scan 导入项目：pid 文件可能已失效（systemd 重启后 PID 变化） 按 exe+cmd 重新匹配当前实例
+        project_find = self.get_project_find(get.project_name)
+        if project_find and self._is_scan_imported(project_find['project_config']):
+            running_pid = self.get_pid_by_command(get.project_name)
+            if not running_pid:
+                return self.return_result(get,-1,'Project not started')
+            pids = self.get_project_pids(pid=running_pid)
+            if not pids:
+                return self.return_result(get,-1,'Project not started')
+            mEdate = time.strftime('%Y-%m-%d', time.localtime())
+            if project_find['edate'] != "0000-00-00" and project_find['edate'] < mEdate:
+                return self.return_result(get,-1,'The current project has expired, please reset the project expiration time')
+            self.kill_pids(pids=pids)
+            if os.path.exists(pid_file): os.remove(pid_file)
+            self.stop_by_user(project_find["id"])
+            return self.return_result(get,0,'Stop successfully')
+
         if not os.path.exists(pid_file): return self.return_result(get,-1,'Project not started')
         try:
             pid = int(public.readFile(pid_file))
@@ -1032,6 +1078,12 @@ class main(projectBase):
         mEdate = time.strftime('%Y-%m-%d', time.localtime())
         if project_find['edate'] != "0000-00-00" and project_find['edate'] < mEdate:
             return self.return_result(get,-1,'The current project has expired, please reset the project expiration time')
+
+        if self._is_scan_imported(project_find['project_config']):
+            # scan 导入项目：启动前检测是否已有匹配实例在运行，避免起第二份进程
+            running_pid = self.get_pid_by_command(get.project_name)
+            if running_pid:
+                return self.return_result(get, 0, 'The project is already running (PID {}), no need to start again.'.format(running_pid))
 
         self._update_project(get.project_name, project_find)
         log_file = "{}/{}.log".format(project_find['project_config']["log_path"], project_find["name"])
@@ -1408,7 +1460,7 @@ echo $! > {pid_file}'''.format(
         '''
         # project_name = get.project_name.strip()
         project_name=get.get("project_name", "").strip()
-        if not re.match("^\w+$", project_name):
+        if not re.match(r"^\w+$", project_name):
             return self.return_result(get,-1,'The format of the project name is incorrect. It supports letters, numbers, underscores, and expressions: ^[0-9A-Za-z_]$')
         public.set_module_logs("create_go_project", "create")
         if public.M('sites').where('name=?', (get.project_name,)).count():
@@ -1658,7 +1710,9 @@ echo $! > {pid_file}'''.format(
         if not project_find:
             return self.return_result(get,-1,'The specified project does not exist: {}'.format(get.project_name))
 
-        self.stop_project(get)
+        # 扫描导入的项目未接管生命周期，删除面板记录时不停止正在运行的项目
+        if not self._is_scan_imported(project_find.get('project_config') or {}):
+            self.stop_project(get)
         self.clear_config(get.project_name)
         public.M('domain').where('pid=?', (project_find['id'],)).delete()
         public.M('sites').where('name=?', (get.project_name,)).delete()
@@ -1682,10 +1736,11 @@ echo $! > {pid_file}'''.format(
         return text.replace('<', '&lt;').replace('>', '&gt;')
 
     def last_lines(self, filename, lines=1):
+        if lines <= 0:
+            return ''
         block_size = 3145928
         block = ''
         nl_count = 0
-        start = 0
         fsock = open(filename, 'r')
         try:
             fsock.seek(0, 2)
@@ -1700,11 +1755,9 @@ echo $! > {pid_file}'''.format(
                     continue
                 nl_count = block.count('\n')
                 if nl_count >= lines: break
-            for n in range(nl_count - lines + 1):
-                start = block.find('\n', start) + 1
         finally:
             fsock.close()
-        return block[start:]
+        return ''.join(block.splitlines(keepends=True)[-lines:])
 
     def get_project_log(self, get):
         '''
@@ -2054,9 +2107,9 @@ echo $! > {pid_file}'''.format(
         domain_rep = []
         for i in ssl_data["cert_data"]["dns"]:
             if i.startswith("*"):
-                _rep = "^[^\.]+\." + i[2:].replace(".", "\.")
+                _rep = r"^[^\.]+\." + i[2:].replace(".", r"\.")
             else:
-                _rep = "^" + i.replace(".", "\.")
+                _rep = "^" + i.replace(".", r"\.")
             domain_rep.append(_rep)
         no_ssl = []
         for domain in domains:
@@ -2283,3 +2336,594 @@ echo $! > {pid_file}'''.format(
             return True, project_info["name"]
         res = self.get_project_run_state(project_name=project_info['name'])
         return res, project_info["name"]
+
+    # ==================== Go 扫描导入 ====================
+
+    def _is_scan_imported(self, project_config):
+        '''
+            @name 判断项目是否为扫描导入（未接管生命周期）
+        '''
+        return project_config.get('import_source') == 'scan' or project_config.get('start_type') == 'scan'
+
+    def _clean_cmdline(self, cmdline):
+        result = []
+        for arg in cmdline:
+            arg = str(arg or '').strip()
+            if arg:
+                result.append(arg)
+        return result
+
+    def _read_proc_cwd(self, pid):
+        try:
+            cwd_link = '/proc/{}/cwd'.format(pid)
+            if os.path.islink(cwd_link):
+                return os.path.realpath(os.readlink(cwd_link))
+        except:
+            pass
+        return ''
+
+    def _read_proc_exe(self, pid):
+        try:
+            exe_link = '/proc/{}/exe'.format(pid)
+            if os.path.islink(exe_link):
+                return os.path.realpath(os.readlink(exe_link))
+        except:
+            pass
+        return ''
+
+    def _read_proc_cmdline(self, pid):
+        try:
+            cmdline_file = '/proc/{}/cmdline'.format(pid)
+            if not os.path.exists(cmdline_file):
+                return []
+            with open(cmdline_file, 'rb') as fp:
+                data = fp.read()
+            if not data:
+                return []
+            return self._clean_cmdline([i.decode('utf-8', 'ignore') for i in data.split(b'\0') if i])
+        except:
+            return []
+
+    def _uid_to_username(self, uid):
+        try:
+            import pwd
+            return pwd.getpwuid(int(uid)).pw_name
+        except:
+            pass
+        return str(uid) if uid not in [None, ''] else 'www'
+
+    def _read_proc_status(self, pid):
+        status_info = {}
+        try:
+            status_file = '/proc/{}/status'.format(pid)
+            if not os.path.exists(status_file):
+                return status_info
+            with open(status_file, 'r') as fp:
+                for line in fp:
+                    if ':' not in line:
+                        continue
+                    key, value = line.split(':', 1)
+                    status_info[key.strip()] = value.strip()
+        except:
+            pass
+        return status_info
+
+    def _read_process_basic_from_proc(self, pid):
+        try:
+            if not os.path.exists('/proc/{}'.format(pid)):
+                return {}
+            cmdline = self._read_proc_cmdline(pid)
+            if not cmdline:
+                return {}
+            status_info = self._read_proc_status(pid)
+            uid = ''
+            if status_info.get('Uid'):
+                uid = status_info['Uid'].split()[0]
+            return {
+                'pid': int(pid),
+                'ppid': int(status_info.get('PPid', '0').split()[0]),
+                'name': status_info.get('Name', ''),
+                'cmdline': cmdline,
+                'cwd': self._read_proc_cwd(pid),
+                'exe': self._read_proc_exe(pid),
+                'user': self._uid_to_username(uid)
+            }
+        except:
+            return {}
+
+    def _read_process_basic(self, pid):
+        try:
+            p = psutil.Process(int(pid))
+            if p.status() == 'zombie':
+                return {}
+            with p.oneshot():
+                cmdline = self._clean_cmdline(p.cmdline())
+                if not cmdline:
+                    return {}
+                try:
+                    cwd = p.cwd()
+                except:
+                    cwd = self._read_proc_cwd(pid)
+                try:
+                    exe = p.exe()
+                except:
+                    exe = self._read_proc_exe(pid)
+                return {
+                    'pid': int(pid),
+                    'ppid': p.ppid(),
+                    'name': p.name(),
+                    'cmdline': cmdline,
+                    'cwd': os.path.realpath(cwd) if cwd else '',
+                    'exe': os.path.realpath(exe) if exe else '',
+                    'user': p.username()
+                }
+        except:
+            pass
+        return self._read_process_basic_from_proc(pid)
+
+    def _collect_child_pids(self, pid):
+        try:
+            p = psutil.Process(int(pid))
+            pids = [int(pid)]
+            for child in p.children(recursive=True):
+                try:
+                    if child.status() != 'zombie':
+                        pids.append(child.pid)
+                except:
+                    continue
+            return sorted(list(set(pids)))
+        except:
+            if os.path.exists('/proc/{}'.format(pid)):
+                return [int(pid)]
+        return []
+
+    def _get_listen_info_by_pids(self, pids):
+        listen_info = {}
+        listen_status = getattr(psutil, 'CONN_LISTEN', 'LISTEN')
+        for pid in pids:
+            try:
+                p = psutil.Process(int(pid))
+                try:
+                    connects = p.connections(kind='inet')
+                except TypeError:
+                    connects = p.connections()
+                for conn in connects:
+                    if conn.status != listen_status and conn.status != 'LISTEN':
+                        continue
+                    laddr = conn.laddr
+                    if not laddr:
+                        continue
+                    local_addr = getattr(laddr, 'ip', None)
+                    local_port = getattr(laddr, 'port', None)
+                    if local_addr is None:
+                        try:
+                            local_addr = laddr[0]
+                            local_port = laddr[1]
+                        except:
+                            continue
+                    if not local_port:
+                        continue
+                    listen_info[int(local_port)] = {
+                        'pid': int(pid),
+                        'local_addr': local_addr,
+                        'port': int(local_port)
+                    }
+            except:
+                continue
+        return [listen_info[i] for i in sorted(listen_info.keys())]
+
+    def _get_primary_listen(self, listen_info):
+        if not listen_info:
+            return {}
+        for item in listen_info:
+            if item.get('local_addr') in ('0.0.0.0', '::', '*'):
+                return item
+        return listen_info[0]
+
+    def _normalize_project_name(self, name, pid=0):
+        name = str(name or '').strip()
+        if name.startswith('@'):
+            name = name[1:]
+        name = name.replace('/', '_').replace('\\', '_')
+        name = re.sub(r'[^0-9A-Za-z_]+', '_', name)
+        name = re.sub(r'_+', '_', name).strip('_')
+        if not name:
+            name = 'go_project_{}'.format(pid) if pid else 'go_project'
+        return name
+
+    def _make_unique_project_name(self, name, existing_names=None, pid=0):
+        if existing_names is None:
+            existing_names = set()
+        base_name = self._normalize_project_name(name, pid)
+        project_name = base_name
+        index = 1
+        while project_name in existing_names or public.M('sites').where('name=?', (project_name,)).count():
+            project_name = '{}_{}'.format(base_name, index)
+            index += 1
+        return project_name
+
+    def _join_cmdline(self, cmdline):
+        '''
+            @name 将 argv 数组还原为命令行字符串（含空格参数用双引号包裹）
+            与 split_command 配对，保证 get_pid_by_command 能匹配运行实例
+        '''
+        parts = []
+        for arg in cmdline:
+            arg = str(arg or '')
+            if not arg:
+                parts.append('""')
+            elif re.search(r'[\s\'"]', arg):
+                parts.append('"{}"'.format(arg.replace('"', '\\"')))
+            else:
+                parts.append(arg)
+        return ' '.join(parts)
+
+    def _find_go_command(self):
+        '''
+            @name 查找 go 命令（优先面板 go SDK，其次系统 PATH）
+        '''
+        candidates = ['/usr/local/btgo/bin/go']
+        for path in candidates:
+            if os.path.isfile(path):
+                return path
+        return shutil.which('go') or ''
+
+    def _detect_go_binary(self, exe_path):
+        '''
+            @name 检测可执行文件是否为 Go 程序
+            优先 go version <exe>（能读取构建信息），无 go 命令时解析 buildinfo 魔数
+            @return (status, go_version) status: go | not_go | unavailable
+        '''
+        go_bin = self._find_go_command()
+        if go_bin:
+            try:
+                out = subprocess.check_output(
+                    [go_bin, 'version', exe_path],
+                    stderr=subprocess.STDOUT, timeout=15
+                ).decode('utf-8', 'ignore')
+                m = re.search(r'go1\.\d+(?:\.\d+)?', out)
+                if m:
+                    return 'go', m.group(0)
+                return 'not_go', ''
+            except subprocess.TimeoutExpired:
+                return 'unavailable', ''
+            except subprocess.CalledProcessError as e:
+                out = (e.output or b'').decode('utf-8', 'ignore') if isinstance(e.output, bytes) else str(e.output or '')
+                if 'not a Go executable' in out or 'no such file' in out.lower():
+                    return 'not_go', ''
+                # 其他 go version 失败，fallback 到 buildinfo 解析
+            except:
+                # go 命令执行失败（权限/损坏等），fallback 到 buildinfo 解析
+                pass
+        return parse_go_buildinfo(exe_path)
+
+    def _go_file_identity(self, exe_path):
+        '''
+            @name 文件身份（设备号 + inode），用于单次扫描内检测去重
+        '''
+        try:
+            st = os.stat(exe_path)
+            return '{}:{}'.format(st.st_dev, st.st_ino)
+        except:
+            return None
+
+    def _is_go_excluded_process(self, exe, name, cmdline):
+        '''
+            @name 判断进程是否命中排除清单（系统组件/面板组件/容器运行时）
+            @return (excluded, reason)
+        '''
+        exe = exe or ''
+        name = str(name or '').lower()
+        base = os.path.basename(exe).lower()
+        for key in (base, name):
+            if not key:
+                continue
+            if key in self._GO_EXCLUDED_NAMES:
+                return True, 'system_component'
+            if key.startswith('containerd-shim'):
+                return True, 'container_runtime'
+        exe_real = os.path.realpath(exe)
+        for prefix in self._GO_PANEL_DIRS:
+            if exe_real.startswith(prefix):
+                return True, 'panel_component'
+        return False, ''
+
+    def _is_docker_process(self, pid):
+        try:
+            cgroup_file = '/proc/{}/cgroup'.format(pid)
+            if not os.path.exists(cgroup_file):
+                return False
+            cgroup = public.readFile(cgroup_file)
+            if not cgroup:
+                return False
+            cgroup = cgroup.lower()
+            for key in ('docker', 'kubepods', 'containerd', 'libpod'):
+                if key in cgroup:
+                    return True
+        except:
+            pass
+        return False
+
+    def _get_existing_go_scan_targets(self):
+        '''
+            @name 已导入 Go 项目的可执行文件集合 + 名称集合
+        '''
+        existing_exes = set()
+        existing_names = set()
+        try:
+            project_list = public.M('sites').where('project_type=?', ('Go',)).field(
+                'name,project_config').select() or []
+            for project in project_list:
+                if project.get('name'):
+                    existing_names.add(project['name'])
+                try:
+                    cfg = json.loads(project.get('project_config', '{}'))
+                    if cfg.get('project_exe'):
+                        existing_exes.add(os.path.realpath(cfg['project_exe']))
+                except:
+                    pass
+        except:
+            pass
+        return existing_exes, existing_names
+
+    def _build_go_candidate(self, process_info, go_version, existing_names):
+        pid = process_info['pid']
+        exe = process_info.get('exe', '')
+        cmdline = process_info.get('cmdline', [])
+        cwd = process_info.get('cwd', '')
+        pids = self._collect_child_pids(pid)
+        listen_info = self._get_listen_info_by_pids(pids)
+        primary_listen = self._get_primary_listen(listen_info)
+        port = int(primary_listen.get('port', 0)) if primary_listen else 0
+        raw_name = os.path.basename(exe) or 'go_project'
+        project_name = self._make_unique_project_name(raw_name, existing_names, pid)
+        existing_names.add(project_name)
+        project_path = cwd or (os.path.dirname(exe) if exe else '')
+        project_cmd = self._join_cmdline(cmdline)
+        warnings = []
+        if project_name != raw_name:
+            warnings.append('Project name normalized from [{}] to [{}].'.format(raw_name, project_name))
+        if not port:
+            warnings.append('No listening port was detected, please confirm manually.')
+        scan_source = '{}:{}:{}:{}'.format(pid, exe, project_cmd, cwd)
+        return {
+            'scan_id': hashlib.sha1(scan_source.encode('utf-8')).hexdigest()[:16],
+            'pid': int(pid),
+            'pids': pids,
+            'ppid': process_info.get('ppid', 0),
+            'process_name': process_info.get('name', ''),
+            'process_cwd': cwd,
+            'cmdline': cmdline,
+            'detected_command': project_cmd,
+            'project_exe': exe,
+            'project_path': project_path,
+            'project_name': project_name,
+            'raw_project_name': raw_name,
+            'run_user': process_info.get('user', 'www') or 'www',
+            'port': port,
+            'ports': [i['port'] for i in listen_info],
+            'listen_addr': primary_listen.get('local_addr', '') if primary_listen else '',
+            'listen_info': listen_info,
+            'go_version': go_version,
+            'status': 'importable' if port else 'need_confirm',
+            'warnings': warnings,
+            'start_type': 'scan',
+            'import_source': 'scan',
+        }
+
+    def scan_import_projects(self, get):
+        '''
+            @name 扫描可导入的 Go 项目
+            遍历 /proc 进程，识别正在运行的 Go 可执行文件，过滤系统组件与已导入项目
+            @return dict
+        '''
+        existing_exes, existing_names = self._get_existing_go_scan_targets()
+        skipped = {
+            'unreadable': 0,
+            'system_component': 0,
+            'panel_component': 0,
+            'container_runtime': 0,
+            'container': 0,
+            'deleted': 0,
+            'go_run_temp': 0,
+            'not_go': 0,
+            'already_imported': 0,
+            'detector_unavailable': 0,
+        }
+        candidates = []
+        file_results = {}
+        not_go_files = set()
+        unavailable_files = set()
+        try:
+            pids = psutil.pids()
+        except:
+            pids = []
+        for pid in pids:
+            try:
+                pid = int(pid)
+            except:
+                continue
+            process_info = self._read_process_basic(pid)
+            if not process_info:
+                skipped['unreadable'] += 1
+                continue
+            exe = process_info.get('exe', '')
+            if not exe:
+                skipped['unreadable'] += 1  # 内核线程无用户态可执行文件 / 读取 exe 权限不足
+                continue
+            if str(process_info.get('name', '')).lower() in self._GO_HIDDEN_PROCESS_NAMES:
+                continue
+            is_excl, reason = self._is_go_excluded_process(
+                exe, process_info.get('name', ''), process_info.get('cmdline', []))
+            if is_excl:
+                skipped[reason] = skipped.get(reason, 0) + 1
+                continue
+            if self._is_docker_process(pid):
+                skipped['container'] += 1
+                continue
+            if '(deleted)' in exe:
+                skipped['deleted'] += 1
+                continue
+            if '/tmp/go-build' in exe:
+                skipped['go_run_temp'] += 1  # go run 临时编译产物，需编译为持久文件后运行
+                continue
+            fid = self._go_file_identity(exe)
+            if fid is None:
+                skipped['unreadable'] += 1
+                continue
+            if fid in file_results:
+                status, go_version = file_results[fid]
+            else:
+                status, go_version = self._detect_go_binary(exe)
+                file_results[fid] = (status, go_version)
+            if status == 'not_go':
+                if fid not in not_go_files:
+                    not_go_files.add(fid)
+                    skipped['not_go'] += 1
+                continue
+            if status == 'unavailable':
+                if fid not in unavailable_files:
+                    unavailable_files.add(fid)
+                    skipped['detector_unavailable'] += 1
+                continue
+            if os.path.realpath(exe) in existing_exes:
+                skipped['already_imported'] += 1
+                continue
+            candidate = self._build_go_candidate(process_info, go_version, existing_names)
+            if not candidate:
+                skipped['unreadable'] += 1
+                continue
+            candidates.append(candidate)
+        data = {
+            'total': len(candidates),
+            'skipped': skipped,
+            'data': candidates,
+        }
+        public.set_module_logs('go_site', 'scan_import_projects')
+        return self.return_result(get, 0, data)
+
+    def create_scan_import_project(self, get):
+        '''
+            @name 导入扫描到的 Go 项目
+            仅建立面板记录并关联当前进程，不重启、不启动第二份进程、不自动开放端口
+            @param get<dict_obj>{
+                pid: int<扫描到的主进程PID>
+                project_exe: string<可执行文件路径>
+                project_name: string<项目名称>
+                project_ps: string<项目名称>
+                port: int<项目端口>
+                run_user: string<运行用户>
+                bind_extranet: int<是否绑定外网> 1:是 0:否
+                domains: list<域名列表>
+                is_power_on: int<是否开机启动>
+            }
+            @return dict
+        '''
+        if not isinstance(get, public.dict_obj):
+            get = public.to_dict_obj(get)
+        try:
+            pid = int(get.get('pid', 0))
+        except:
+            pid = 0
+        if pid <= 0 or not os.path.exists('/proc/{}'.format(pid)):
+            return self.return_result(get, -1, 'The scanned process no longer exists, please rescan.')
+        process_info = self._read_process_basic(pid)
+        if not process_info:
+            return self.return_result(get, -1, 'The scanned process is no longer readable, please rescan.')
+        exe = process_info.get('exe', '')
+        if not exe or '(deleted)' in exe:
+            return self.return_result(get, -1, 'The executable file has been deleted or is unavailable, please rescan.')
+        project_exe = os.path.realpath(str(get.get('project_exe', '') or '').strip())
+        if not project_exe or project_exe != os.path.realpath(exe):
+            return self.return_result(get, -1, 'The executable file does not match the running process, please rescan.')
+        if not os.path.exists(project_exe):
+            return self.return_result(get, -1, 'The executable file no longer exists.')
+        status, go_version = self._detect_go_binary(project_exe)
+        if status != 'go':
+            return self.return_result(get, -1, 'The process is no longer a recognizable Go program, please rescan.')
+        existing_exes, existing_names = self._get_existing_go_scan_targets()
+        if project_exe in existing_exes:
+            return self.return_result(get, -1, 'The executable file has already been imported: {}'.format(project_exe))
+        cmdline = process_info.get('cmdline', [])
+        cwd = process_info.get('cwd', '')
+        project_cmd = self._join_cmdline(cmdline)
+        project_path = cwd or os.path.dirname(project_exe)
+        run_user = str(get.get('run_user', process_info.get('user', 'www')) or 'www').strip()
+        # 重新探测端口（不信任前端提交）
+        pids = self._collect_child_pids(pid)
+        listen_info = self._get_listen_info_by_pids(pids)
+        detected_port = int(self._get_primary_listen(listen_info).get('port', 0)) if listen_info else 0
+        try:
+            port = int(str(get.get('port', 0) or 0).strip())
+        except:
+            port = 0
+        if port < 0 or port > 65535:
+            return self.return_result(get, -1, 'The project port is invalid: {}'.format(port))
+        if detected_port:
+            port = detected_port
+        try:
+            bind_extranet = int(get.get('bind_extranet', 0) or 0)
+        except:
+            bind_extranet = 0
+        try:
+            is_power_on = int(get.get('is_power_on', 0) or 0)
+        except:
+            is_power_on = 0
+        project_name = self._make_unique_project_name(
+            get.get('project_name', os.path.basename(project_exe)), existing_names, pid)
+        project_config = {
+            'ssl_path': '/www/wwwroot/java_node_ssl',
+            'project_name': project_name,
+            'project_exe': project_exe,
+            'bind_extranet': bind_extranet,
+            'domains': [],
+            'project_cmd': project_cmd,
+            'is_power_on': is_power_on,
+            'run_user': run_user,
+            'port': port,
+            'project_path': project_path,
+            'log_path': self._go_logs_path,
+            'porject_log': get.get('porject_log', 1),
+            'web_log': get.get('web_log', 1),
+            'env_file': '',
+            'env_list': [],
+            'start_type': 'scan',
+            'import_source': 'scan',
+            'go_version': go_version,
+            'scan_pid': pid,
+            'scan_pids': pids,
+            'scan_argv': cmdline,
+            'scan_time': public.getDate(),
+        }
+        pdata = {
+            'name': project_name,
+            'path': os.path.dirname(project_exe),
+            'ps': str(get.get('project_ps', get.get('ps', 'Scan-Imported')) or 'Scan-Imported'),
+            'status': 1,
+            'type_id': 0,
+            'project_type': 'Go',
+            'project_config': json.dumps(project_config),
+            'addtime': public.getDate(),
+        }
+        project_id = public.M('sites').insert(pdata)
+        pid_file = '{}/{}.pid'.format(self._go_pid_path, project_name)
+        public.writeFile(pid_file, str(pid))
+        if bind_extranet:
+            domains = get.get('domains', []) or []
+            if isinstance(domains, str):
+                try:
+                    domains = json.loads(domains)
+                except:
+                    domains = [d.strip() for d in domains.split(',') if d.strip()]
+            if domains:
+                get.project_name = project_name
+                get.domains = domains
+                self.project_add_domain(get)
+        public.WriteLog(self._log_name, 'Import scanned Go project [{}]'.format(project_name))
+        public.set_module_logs('go_site', 'create_scan_import_project')
+        result = public.return_data(True, 'Imported Go project successfully', project_id)
+        result['project_name'] = project_name
+        result['pid'] = pid
+        if 'status' in result:
+            del result['status']
+        return self.return_result(get, 0, result)

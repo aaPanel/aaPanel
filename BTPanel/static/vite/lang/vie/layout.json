@@ -1,5 +1,63 @@
 {
 	"Layout": {
+		"UserSurvey": {
+			"title": "Hãy giúp chúng tôi cải thiện aaPanel",
+			"progress": "Tiến độ khảo sát",
+			"other": "Tính năng khác",
+			"noNeed": "Hiện chưa cần",
+			"singleChoice": "Chọn một · Chọn ưu tiên hàng đầu của bạn",
+			"multipleChoice": "Chọn nhiều · Tối đa {max}",
+			"selectionLimit": "Chọn tối đa {max} tùy chọn. Hãy bỏ chọn một tùy chọn trước.",
+			"answerPlaceholder": "Nhập câu trả lời của bạn",
+			"supplementLabel": "Chi tiết cho {option}",
+			"supplementLimit": "Tùy chọn · Tối đa {max} ký tự",
+			"supplementPlaceholder": "Thêm chi tiết (tùy chọn)",
+			"otherName": "Tên tính năng khác",
+			"otherLimit": "Tùy chọn · Tối đa 100 ký tự",
+			"otherPlaceholder": "Nhập tên tính năng",
+			"noteLimit": "Tùy chọn · Tối đa 500 ký tự",
+			"later": "Để sau",
+			"previous": "Trước",
+			"next": "Tiếp theo →",
+			"skip": "Bỏ qua câu hỏi này →",
+			"submit": "Gửi phản hồi",
+			"success": {
+				"title": "Ý tưởng hay tạo nên thay đổi.",
+				"description": "Cảm ơn bạn đã chia sẻ!",
+				"done": "Xong"
+			},
+			"free": {
+				"waf": "Tường lửa trang web WAF",
+				"tamper": "Bảo vệ trang web khỏi bị sửa đổi",
+				"backup": "Sao lưu và khôi phục nâng cao",
+				"scan": "Quét bảo mật trang web",
+				"reports": "Báo cáo giám sát trang web",
+				"login": "Đăng nhập một chạm vào WordPress / Cơ sở dữ liệu",
+				"hardening": "Tăng cường bảo mật hệ thống",
+				"unfamiliar": "Chưa quen với các tính năng trả phí"
+			},
+			"new": {
+				"cost": "Mức sử dụng tài nguyên trang web và phân bổ chi phí",
+				"docker": "Điều phối Docker trực quan",
+				"deployment": "Triển khai tự động / CI/CD",
+				"team": "Cộng tác nhóm và phân quyền",
+				"tracing": "Hiệu năng ứng dụng và truy vết lỗi",
+				"multiUser": "Tính năng đa người dùng nâng cao",
+				"mail": "Hệ thống email nâng cao",
+				"hosting": "Dịch vụ lưu trữ được quản lý"
+			},
+			"improve": {
+				"website": "Quản lý trang web / WordPress",
+				"backup": "Sao lưu và khôi phục",
+				"runtime": "Môi trường chạy",
+				"database": "Quản lý cơ sở dữ liệu",
+				"performance": "Hiệu năng bảng điều khiển và tốc độ phản hồi",
+				"security": "Vấn đề bảo mật và tuân thủ",
+				"multiUser": "Tính năng đa người dùng",
+				"mail": "Tính năng máy chủ email",
+				"none": "Hiện không có vấn đề"
+			}
+		},
 		"Sider": {
 			"home_1": "Trang chủ",
 			"site_1": "Trang web",

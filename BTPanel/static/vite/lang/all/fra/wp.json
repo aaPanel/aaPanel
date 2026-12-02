@@ -244,5 +244,9 @@
 	"a7c3c998c562b3c1a03b55a45885d89f": "Fichier sélectionné : {0}",
 	"9162fca50a90dd9ede7b004903e8d5f5": "Télécharger le plugin",
 	"f6e4b551382f9dbe4413c43de5f80873": "Télécharger le thème",
-	"4e4b1e639a36d24d7cc6865089a975b6": "Pour ajouter un plugin ou un thème personnalisé à cette collection, cliquez sur le bouton Télécharger, puis téléchargez le fichier depuis votre ordinateur local."
+	"4e4b1e639a36d24d7cc6865089a975b6": "Pour ajouter un plugin ou un thème personnalisé à cette collection, cliquez sur le bouton Télécharger, puis téléchargez le fichier depuis votre ordinateur local.",
+	"2b456e8e4127051e591e630c17843128": "Veuillez d'abord faire pointer l'enregistrement A de ce domaine vers l'adresse IP du serveur",
+	"ab64e3d5feb645333b320d80a84c8255": "Version PHP",
+	"1e9ca04c43dd5d901f2eec3a0075dc02": "Confirmer la suppression",
+	"eae639a70006feff484a39363c977e24": "Domaine"
 }

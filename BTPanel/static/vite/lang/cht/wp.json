@@ -127,7 +127,7 @@
 			"index_4": "完整性檢查",
 			"index_5": "插件",
 			"index_6": "主題",
-			"index_7": "URL",
+			"index_7": "URL地址",
 			"index_8": "啟用設定",
 			"index_9": "狀態",
 			"index_10": "自動更新",
@@ -183,6 +183,21 @@
 			"index_44": "注意：為避免網站被索引引擎降級，請不要長時間啟用維護模式。",
 			"index_45": "建議上傳HTML文件作為模板，並使用數據URL作為模板的靜態文件。",
 			"index_46": "如果您希望您的模板使用aaPanel的模板配置功能，您可以啟動維護模式一次並修改/wp-content/mintensionce/mintensione-template.html文件，保留{'{'}{'{'}{'}'}{'}'}佔位符。"
+		},
+		"protection": "防護",
+		"securityTools": {
+			"securityChecks": "安全檢查",
+			"fileDescription": "限制對受保護檔案的修改，降低檔案遭竄改的風險。",
+			"wafDescription": "使用安全規則攔截攻擊和惡意請求。",
+			"hotlinkDescription": "防止其他網站直接引用您的圖片和資源。",
+			"scanDescription": "定期檢查外掛和佈景主題中已知的安全漏洞。",
+			"integrityDescription": "將核心檔案與 WordPress 官方版本進行比較，偵測異常修改。",
+			"settings": "設定",
+			"scheduledScan": "定時漏洞掃描",
+			"checkFiles": "檢查檔案",
+			"notChecked": "尚未檢查",
+			"verificationPassed": "最近一次驗證：通過",
+			"verificationFailed": "最近一次驗證：未通過"
 		},
 		"Label": {
 			"index_1": "重置密碼",

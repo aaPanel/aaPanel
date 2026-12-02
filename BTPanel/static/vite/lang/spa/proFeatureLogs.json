@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "Lista de logs"
+			},
+			"pro": {
+				"auditDescription": "Recopilar, analizar y auditar información como varias operaciones, eventos y situaciones anormales registradas por el sistema, la red y los programas de aplicaciones.",
+				"auditFeature": "Analizar y analizar registros comunes",
+				"auditLoginActivity": "Seguir la actividad de login del usuario",
+				"auditTitle": "Auditoría de registros - Introducción",
+				"auditTroubleshooting": "Simplificación del problema de servidor",
+				"ftpDescription": "Registro de FTP Información de registro de sesión de inicio de sesión y sesión de usuario de usuario de usuario FTP",
+				"ftpFeature": "Registrar y ver el registro de inicio de sesión y el registro de inicio de sesión FTP actual",
+				"ftpLoginActivity": "Seguir la actividad de login FTP",
+				"ftpTitle": "Registros FTP - Introducción",
+				"ftpUserOperations": "Revisión de las operaciones del usuario FTP",
+				"sshDescription": "Registro de información actual de registros de inicio de sesión SSH",
+				"sshFailedLogins": "Identificar intentos de logotipo fallidos",
+				"sshFeature": "Registre y vea los registros de inicio de sesión SSH actuales",
+				"sshLoginSources": "Seguir las fuentes de login y la actividad",
+				"sshTitle": "SSH Iniciar sesión - Introducción"
+			},
+			"software": {
+				"ftp": "Los logos de FTP"
+			},
+			"tabs": {
+				"ssh": "SSH Iniciar sesión"
+			}
+		}
+	}
+}

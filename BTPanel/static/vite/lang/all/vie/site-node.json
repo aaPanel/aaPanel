@@ -147,5 +147,16 @@
 	"c7122f4c7fcb8fa9156415b35acc2e0d": "Sau khi bắt đầu các dự án được chọn theo đợt, các dự án sẽ có thể truy cập được",
 	"335d619ca69887831a59ee15de944384": "Sau khi dừng các dự án đã chọn theo đợt, các dự án sẽ ngừng chạy",
 	"c728fa4b32fe3880398e628ad427199e": "Sau khi khởi động lại các dự án đã chọn theo đợt, các dự án sẽ được khởi động lại",
-	"c2e30cfdf1b2be46c5c480b962e4b9e0": "Đang vận hành hàng loạt, vui lòng đợi..."
+	"c2e30cfdf1b2be46c5c480b962e4b9e0": "Đang vận hành hàng loạt, vui lòng đợi...",
+	"a0d4cc0f54602c3f247c72f15a7d2dbf": "Gợi ý",
+	"1ca1c9240421c61d67c7c5d1f50db29b": "Tên ứng dụng PM2",
+	"163f5c58d139e1ba3df7fdb46c4fb76c": "Nhận diện từ tiến trình PM2 đang chạy",
+	"cd09be67eb9f5f485217b6772022a644": "Chế độ chạy",
+	"c934d13bae6e02e5f33e2ea0cf77d914": "Cụm · {0} phiên bản",
+	"36c81967df3424f919e89b09ed34c90d": "Fork",
+	"c209265965f3eb2808bd698a6b405376": "Cấu hình chạy PM2 hiện tại",
+	"3edec46a6567c71e7137bcd7500980eb": "Nhập qua quét PM2",
+	"1dfb147ec1db6461c2a23f6c32e38eb6": "Dự án PM2 không dùng Node",
+	"33ba5035d23315c68e0ccac23a217839": "Dự án PM2 đã dừng",
+	"a507d6140a64f360a17a1353d39476d2": "Dự án PM2 đã được nhập"
 }

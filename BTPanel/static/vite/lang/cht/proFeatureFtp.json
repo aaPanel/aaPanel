@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "匿名使用者登入",
+				"button": "FTP日志分析",
+				"custom": "自定義",
+				"disable": "禁用",
+				"feature": {
+					"accessPatterns": "訪問行為",
+					"allUsers": "全部使用者",
+					"anonymousLogin": "匿名登入",
+					"benefitRecords": "逐條查看受影響的 FTP 使用者與來源 IP",
+					"benefitRisks": "識別多次登入失敗、匿名訪問和高風險腳本上傳",
+					"conditions": "掃描條件",
+					"demo": "FTP 日志安全掃描演示",
+					"description": "掃描訪問日志中的異常登入行為和高風險上傳，清晰查看受影響的使用者與來源 IP。",
+					"failureWindow": "多次登入失敗檢測窗口：5 分鐘",
+					"findings": "{count} 條風險記錄",
+					"highlight": "FTP 活動",
+					"includedChecks": "支持的安全檢查",
+					"logRange": "日志范圍",
+					"loginEvents": "登入事件",
+					"loginFailures": "登入失敗",
+					"recommendedChecks": "已選擇全部推薦檢查項",
+					"redeem": "兌換並啟用",
+					"repeatedFailures": "多次登入失敗",
+					"review": "查看",
+					"riskType": "風險類型",
+					"riskyUpload": "高風險腳本上傳",
+					"scanActivity": "掃描 FTP 活動",
+					"scanDescription": "檢查近期登入和上傳事件中的安全風險。",
+					"scanning": "正在掃描 FTP 日志",
+					"scanningDescription": "正在檢查登入行為和上傳檔案…",
+					"sourceIp": "來源 IP",
+					"title": "一次掃描，掌握可疑的",
+					"titleSuffix": "",
+					"unusualLocation": "異常登入位置",
+					"unusualTime": "異常登入時間",
+					"uploadedScripts": "上傳的腳本",
+					"user": "使用者",
+					"voucher": "您有專業版抵用券嗎？"
+				},
+				"ftpUser": "FTP使用者",
+				"ignore": "忽略",
+				"rescan": "重新掃描",
+				"scanNow": "立即掃描",
+				"sevenDays": "7天",
+				"thirtyDays": "30天",
+				"title": "FTP日志掃描工具",
+				"whitelist": "允許清單"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "操作日志",
+					"allOperations": "全部操作",
+					"benefitChanges": "按 IP 和時間追溯檔案上傳與刪除",
+					"benefitLogins": "核實登入來源、狀態和會話時間",
+					"delete": "刪除",
+					"demo": "FTP 日志演示",
+					"description": "查看每個 FTP 帳號的訪問歷史，按 IP 篩選，了解登入時間以及修改過的檔案。",
+					"document": "檔案",
+					"highlight": "檔案變更",
+					"label": "FTP 日志",
+					"loginIp": "登入 IP",
+					"loginTab": "登入日志",
+					"loginTime": "登入時間",
+					"logoutTime": "退出時間",
+					"operatingIp": "操作 IP",
+					"operation": "操作",
+					"operationTime": "操作時間",
+					"redeem": "兌換並啟用",
+					"search": "搜索 IP / 狀態 / 時間",
+					"state": "狀態",
+					"success": "成功",
+					"title": "追溯 FTP 訪問與",
+					"upload": "上傳",
+					"voucher": "您有專業版抵用券嗎？"
+				}
+			},
+			"table": {
+				"log": "日志"
+			}
+		}
+	}
+}

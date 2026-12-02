@@ -52,6 +52,43 @@ class panelWarning:
             public.WriteFile(self._vuln_result, json.dumps(result))
         self.new_system_result = []
 
+    def _write_scan_bar(self, context):
+        """原子写入扫描进度，避免并发读取到空文件或半截 JSON。"""
+        bar_file = self.__path + '/bar.txt'
+        tmp_file = '{}.{}.{}.tmp'.format(bar_file, os.getpid(), time.time_ns())
+        try:
+            file_mode = 0o600
+            if os.path.exists(bar_file):
+                file_mode = os.stat(bar_file).st_mode & 0o777
+            with open(tmp_file, 'w', encoding='utf-8') as fp:
+                json.dump(context, fp, ensure_ascii=False)
+                fp.flush()
+                os.fsync(fp.fileno())
+            os.chmod(tmp_file, file_mode)
+            os.replace(tmp_file, bar_file)
+        except Exception as e:
+            public.print_log('Failed to write scan progress: {}'.format(e))
+            try:
+                if os.path.exists(tmp_file):
+                    os.remove(tmp_file)
+            except OSError:
+                pass
+
+    def _read_scan_bar(self):
+        """容忍扫描进度文件并发写入造成的瞬时空内容或半截 JSON。"""
+        bar_file = self.__path + '/bar.txt'
+        for _ in range(10):
+            try:
+                raw = public.ReadFile(bar_file)
+                if raw:
+                    data = json.loads(raw)
+                    if isinstance(data, dict):
+                        return data
+            except (OSError, TypeError, ValueError):
+                pass
+            time.sleep(0.05)
+        return None
+
     def _get_list(self):
         # 最终输出结果
         self.data = {
@@ -74,7 +111,7 @@ class panelWarning:
             'check_time': datetime.datetime.now().strftime("%Y/%m/%d %H:%M:%S")
         }
         context = {"status": "Ready to repair", "percentage": 0, "count": 0, "score": 100}
-        public.WriteFile(self.__path + '/bar.txt', json.dumps(context))  # 扫描进度条归零
+        self._write_scan_bar(context)  # 扫描进度条归零
         bar_num = 0  # 进度条初始化
         bar_limit = 0  # 进度条限制
         self.discov_count = 0  # 扫描中发现漏洞数量初始化
@@ -163,7 +200,7 @@ class panelWarning:
             #  通过进度条限制，防止写文件频繁占用高
             if int(float(bar)) >= bar_limit:
                 context = {"status": "{}".format(m_info['title']), "percentage": int(float(bar)), "count": self.discov_count, "score": self.score}
-                public.WriteFile(self.__path + '/bar.txt', json.dumps(context))
+                self._write_scan_bar(context)
                 self.dump_tmp_result()  # 发现漏洞，先保存一份临时的
                 bar_limit += 10
             bar_num += 1
@@ -189,7 +226,7 @@ class panelWarning:
             json.dump(self.data, f)
         self.record_times()
         context = {"status": "Detection completed", "percentage": 100, "count": self.discov_count, "score": self.score}
-        public.WriteFile(self.__path + '/bar.txt', json.dumps(context))
+        self._write_scan_bar(context)
         # public.WriteFile(self.__path + '/bar.txt', "100")  # 扫描进度条归零
         return self.data
 
@@ -514,7 +551,7 @@ class panelWarning:
             # 限制进度条，限制写文件频率
             if int(float(bar)) >= bar_limit:
                 context = {"status": "{}".format(vul['cve_id']), "percentage": int(float(bar)), "count": self.discov_count, "score": self.score}
-                public.WriteFile(self.__path+'/bar.txt', json.dumps(context))
+                self._write_scan_bar(context)
                 self.dump_tmp_result()  # 发现漏洞，先保存一份临时的
                 bar_limit += 10
             bar_num += 1
@@ -1058,9 +1095,12 @@ class panelWarning:
         @param args:
         @return: int
         '''
-        if not os.path.exists(self.__path + '/bar.txt'):return 0
-        data = json.loads(public.ReadFile(self.__path + '/bar.txt'))
-        return public.return_message(0,0,data)
+        if not os.path.exists(self.__path + '/bar.txt'):
+            return 0
+        data = self._read_scan_bar()
+        if data is None:
+            data = {"status": "Scanning", "percentage": 0, "count": 0, "score": 100}
+        return public.return_message(0, 0, data)
 
     def kill_get_list(self, args):
         '''
@@ -1110,7 +1150,7 @@ class panelWarning:
             return
         # 初始化进度条
         context = {"status": "The system software is currently being checked.", "percentage": 0, "count": 0, "score": 100}
-        public.WriteFile(self.__path + '/bar.txt', json.dumps(context))
+        self._write_scan_bar(context)
 
         # 加载漏洞库文件
         try:
@@ -1217,7 +1257,7 @@ class panelWarning:
             return
 
         context = {"status": "Checking system software", "percentage": 0, "count": 0, "score": 100}
-        public.WriteFile(self.__path + '/bar.txt', json.dumps(context))
+        self._write_scan_bar(context)
         sys_product = self.new_get_sys_product()
         # 加载漏洞库文件
         try:

@@ -108,7 +108,7 @@
 	"1c974a1bc102cad2d015b7ff73ebdc6c": "Klik atau seret file ke area tersebut",
 	"40e92470e70dc6b9cd8e7aa52cac889b": "Hanya dukungan {0} format file impor",
 	"6f6cb72d544962fa333e2e34ce64f719": "Ukuran",
-	"ec53a8c4f07baed5d8825072c89799be": "Status",
+	"ec53a8c4f07baed5d8825072c89799be": "Status sys",
 	"34ddd7972304387ed6e11549db50eac8": "Ukuran file [{0}] tidak dapat melebihi {1} m",
 	"c670012c220858a5b7117097e7a229ad": "Menunggu unggahan",
 	"87d958e264930baedd8e759e1ae87136": "Unggah kesuksesan",
@@ -123,6 +123,6 @@
 	"ff9d0dd1bc68dd1d39ba7eff4c47ad39": "Mengikat, tunggu ...",
 	"076e135140b204e9b9df44230d0b927e": "Kirimkan umpan balik, harap tunggu ..",
 	"c0abf41ac8b667472cd6cf3a701f17d8": "Mengunggah file, harap tunggu ...",
-	"c29968f6b73ef423333b74a2215bd6c4": "Silakan masukkan \"{text}\" untuk mengonfirmasi",
+	"c29968f6b73ef423333b74a2215bd6c4": "Silakan masukkan \"{text_}\" untuk mengonfirmasi",
 	"dbff4ee2541586010261f5cb27b2b0a4": "{0} selesai! Total {1} ​​item, {2} berhasil, {3} gagal."
 }

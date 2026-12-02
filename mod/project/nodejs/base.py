@@ -1641,6 +1641,11 @@ nvm install {}
         if not project_find['project_config']['domains']: return False
         self.set_nginx_config(project_find)
         self.set_apache_config(project_find)
+        try:
+            from script.node_requests_compat import sync_site_total
+            sync_site_total(project_name)
+        except Exception as exc:
+            public.print_log('Node site_total configuration [{}]: {}'.format(project_name, exc))
         public.serviceReload()
         return True
 
@@ -1838,12 +1843,23 @@ nvm install {}
         if not os.path.exists(apply_check):
             public.writeFile(apply_check, '')
         from mod.base.web_conf import ng_ext
+        # The Node template already includes this directory. Keep the extension
+        # setup (including directory creation), but insert the directive once.
+        extension_pattern = r'^[ \t]*include\s+["\x27]?' + re.escape(
+            self.panel_path + '/vhost/nginx/extension/' + project_name + '/*.conf') + r'["\x27]?\s*;[ \t]*\n?'
+        config_body = re.sub(extension_pattern, '', config_body, flags=re.M)
         config_body = ng_ext.set_extension_by_config(project_name, config_body)
         if not os.path.exists(config_file):
             public.writeFile(config_file, config_body)
         else:
             if not self._replace_nginx_conf(config_file, mut_config):
                 public.writeFile(config_file, config_body)
+            else:
+                existing = public.readFile(config_file)
+                updated = ng_ext.set_extension_by_config(
+                    project_name, re.sub(extension_pattern, '', existing, flags=re.M))
+                if updated != existing:
+                    public.writeFile(config_file, updated)
         return True
 
     def set_apache_config(self, project_find):

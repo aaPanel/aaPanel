@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "兌換並啟用",
+				"voucherNote": "您有專業版抵用券嗎？"
+			},
+			"payGate": {
+				"upgrade": "升級至專業版"
+			}
+		}
+	}
+}

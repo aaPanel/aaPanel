@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "ຂໍ້ສະເໜີຈຳກັດເວລາ",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -314,6 +314,37 @@
 			"ScanRules": "ກົດລະບຽບການສະແກນ",
 			"DefaultRuleTag": "[ມາດຕະຖານ]"
 		},
+		"StateDisk": {
+			"spaceUsageLabel": "ການນຳໃຊ້ພື້ນທີ່ດິສ: {value}",
+			"spaceWarning": "ການນຳໃຊ້ພື້ນທີ່ດິສສູງເກີນໄປ",
+			"usage": "ການນຳໃຊ້",
+			"diskUsage": "ການນຳໃຊ້ດິສ",
+			"basicInfo": "ຂໍ້ມູນພື້ນຖານ",
+			"inodeInfo": "ຂໍ້ມູນ Inode",
+			"inodeUsage": "ການນຳໃຊ້ Inode",
+			"status": "ສະຖານະລະບົບ",
+			"usageHint": "ຄລິກທີ່ໝວດເພື່ອເບິ່ງໄດເຣັກທໍຣີຫຼັກ ແລະ ການດຳເນີນການທີ່ມີ.",
+			"statsSchedule": "ສະຖິຕິຈະອັບເດດທຸກວັນເວລາ 2 ໂມງເຊົ້າ; ການເປີດໃໝ່ຈະບໍ່ເຮັດການສະຖິຕິທັນທີ",
+			"statistics": "ສະຖິຕິດິສ",
+			"statsScope": "ຄວບຄຸມສະຖິຕິຕາມໝວດຂອງດິສທັງໝົດ",
+			"statsPaused": "ສະຖິຕິຂອງດິສທັງໝົດຖືກຢຸດໄວ້; ຜົນທີ່ມີຢູ່ຈະຖືກເກັບໄວ້",
+			"statsPending": "ສະຖິຕິຄັ້ງທຳອິດຈະສຳເລັດເວລາ 2 ໂມງເຊົ້າ",
+			"updatedAt": "ອັບເດດ: {time}",
+			"projectFiles": "ໄຟລ໌ໂຄງການ/ເວັບໄຊ",
+			"databases": "ຖານຂໍ້ມູນ",
+			"backups": "ການສຳຮອງຂໍ້ມູນ",
+			"systemLogs": "ລະບົບ ແລະ ບັນທຶກ",
+			"otherFiles": "ໄຟລ໌ອື່ນໆ",
+			"statusNormal": "ປົກກະຕິ",
+			"statusWarning": "ເຕືອນ",
+			"statusPending": "ລໍຖ້າ",
+			"usageAlarm": "ແຈ້ງເຕືອນຄວາມຈຸ",
+			"alarmThreshold": "ແຈ້ງເຕືອນເມື່ອ {threshold}",
+			"inodeUsedPercent": "ໃຊ້ໄປ {value}",
+			"inodeHealthy": "ຄວາມຈຸ Inode ປົກກະຕິ.",
+			"inodeUsageLabel": "ການນຳໃຊ້ Inode: {value}",
+			"analysisFailed": "ບໍ່ສາມາດເປີດການວິເຄາະດິສໄດ້. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ."
+		},
 		"SetupTabs": {
 			"softwareInstall": "ຕິດຕັ້ງຊອບແວ",
 			"projectCreate": "ການສ້າງໂຄງການ",
@@ -370,7 +401,15 @@
 				    "title": "ຕົວສ້າງເວັບໄຊທ໌ AI",
 				    "description": "ສ້າງເວັບໄຊທ໌ໃຫ້ປະລາດໃຈພາຍໃນວິນາທີດ້ວຍ AI.",
 				    "action": "ເລີ່ມກໍ່ສ້າງ"
-				  }
+				  },
+					"go": {
+						"description": "ຕິດຕັ້ງ ແລະ ຈັດການແອັບພລິເຄຊັນ Go.",
+						"title": "ສ້າງໂຄງການ Go"
+					},
+					"python": {
+						"description": "ຕິດຕັ້ງ ແລະ ຈັດການແອັບພລິເຄຊັນ Python.",
+						"title": "ສ້າງໂຄງການ Python"
+					}
 				}
 			},
 			"importProject": {
@@ -491,7 +530,10 @@
 			    "reading": "ກຳລັງອ່ານໄຟລ໌ໂຄງການ ແລະການອ້າງອີງ...",
 			    "checking": "ກຳລັງກວດສອບການຕັ້ງຄ່າ ແລະຂໍ້ມູນສຳຮອງ...",
 			    "detecting": "ກວດພົບປະເພດໂຄງການ ແລະເວລາແລ່ນ...",
-			    "complete": "ສຳເລັດການວິເຄາະ. ກຳລັງກະກຽມການທົບທວນ..."
+			    "complete": "ສຳເລັດການວິເຄາະ. ກຳລັງກະກຽມການທົບທວນ...",
+			    "failedTitle": "ການວິເຄາະໂຄງການລົ້ມເຫຼວ",
+			    "failedDescription": "ບໍ່ສາມາດວິເຄາະໃຫ້ສຳເລັດໄດ້. ກັບໄປທີ່ການຕັ້ງຄ່າແລ້ວລອງອີກຄັ້ງ.",
+			    "queryFailed": "ບໍ່ສາມາດດຶງຄວາມຄືບໜ້າການວິເຄາະໄດ້. ກຳລັງລອງໃໝ່ອັດຕະໂນມັດ..."
 			  },
 			  "review": {
 			    "title": "ກວດເບິ່ງການຕັ້ງຄ່າໂຄງການ",
@@ -502,7 +544,7 @@
 			    "domain": "ຊື່ໂດເມນ",
 			    "applySsl": "ສະໝັກ SSL",
 			    "domainRequiredHint": "ຕ້ອງການສໍາລັບເວັບໄຊທ໌ PHP ແລະ Static.",
-			    "domainOptionalHint": "ທາງເລືອກ. ປ່ອຍຫວ່າງໄວ້ຖ້າແອັບພລິເຄຊັນຈະຖືກເຂົ້າເຖິງໂດຍ IP ແລະພອດ.",
+			    "domainOptionalHint": "ປະໄວ້ຫວ່າງເພື່ອເຂົ້າໃຊ້ແອັບຜ່ານ IP ແລະ ພອດ.",
 			    "projectName": "ຊື່ໂຄງການ",
 			    "phpVersion": "ເວີຊັນ PHP",
 			    "nodeVersion": "ລຸ້ນ Node.js",
@@ -516,8 +558,14 @@
 			    "types": {
 			      "php": "ເວັບໄຊທ໌ PHP",
 			      "node": "ໂຄງການ Node.js",
-			      "static": "ເວັບໄຊທ໌ຄົງທີ່"
-			    }
+			      "static": "ເວັບໄຊທ໌ຄົງທີ່",
+			      "go": "ໂຄງການ Go",
+			      "python": "ໂຄງການ Python"
+			    },
+			    "environmentValues": "ຕົວແປ",
+			    "environmentValuesHint": "ປ້ອນຕົວແປໜຶ່ງຕົວໃນຮູບແບບ KEY=value ຕໍ່ແຖວ.",
+			    "environmentFile": "ໄຟລ໌ຕົວແປສະພາບແວດລ້ອມ",
+			    "pythonInterpreterHint": "ເລືອກສະພາບແວດລ້ອມ ຫຼື ປ້ອນເສັ້ນທາງເຕັມຂອງຕົວແປພາສາ. ບໍ່ສາມາດໃຊ້ pyenv ຂອງແຜງຄວບຄຸມເອງໄດ້."
 			  },
 			  "database": {
 			    "title": "ການນຳເຂົ້າຖານຂໍ້ມູນ",
@@ -610,7 +658,12 @@
 			    "databaseFileRequired": "ກະລຸນາເລືອກການສຳຮອງຂໍ້ມູນຖານຂໍ້ມູນ",
 			    "databaseCredentialsRequired": "ຊື່ຖານຂໍ້ມູນ, ຜູ້ໃຊ້ ແລະລະຫັດຜ່ານແມ່ນຕ້ອງການ",
 			    "databaseFormat": "ເລືອກໄຟລ໌ສຳຮອງ SQL, SQL.GZ ຫຼື GZ",
-			    "databaseNameExists": "The database name already exists. Please change the Database name."
+			    "databaseNameExists": "The database name already exists. Please change the Database name.",
+			    "goProjectNameInvalid": "ໃຊ້ໄດ້ສະເພາະຕົວອັກສອນ, ຕົວເລກ ແລະ ຂີດລຸ່ມເທົ່ານັ້ນ.",
+			    "goDomainPortInvalid": "ໂດເມນຂອງໂຄງການ Go ບໍ່ສາມາດໃຊ້ພອດ 443 ໄດ້.",
+			    "pythonProjectNameInvalid": "ຊື່ໂຄງການຕ້ອງບໍ່ມີອັກຂະລະຕໍ່ໄປນີ້: \\ / : * < > | \" ' # & $ ^ ) (",
+			    "pythonInterpreterInvalid": "ປ້ອນເສັ້ນທາງເຕັມຂອງຕົວແປພາສາ Python ທີ່ຢູ່ນອກສະພາບແວດລ້ອມ pyenv ຂອງແຜງຄວບຄຸມ.",
+			    "pythonEntryRequired": "ກະລຸນາປ້ອນເສັ້ນທາງໄຟລ໌ເລີ່ມຕົ້ນຂອງແອັບ."
 			  }
 			},
 			"form": {
@@ -633,6 +686,26 @@
 					"title": "ເປີດຕົວໂຄງການ Node.js",
 					"description": "ຕັ້ງຄ່າລາຍລະອຽດໂຄງການຂອງທ່ານແລະເລືອກເວລາແລ່ນ Node.js ເປົ້າໝາຍ.",
 					"submit": "ເປີດຕົວໂຄງການ Node.js"
+				},
+				"go": {
+					"description": "ຕັ້ງຄ່າ ແລະ ເລີ່ມຕົ້ນແອັບພລິເຄຊັນ Go.",
+					"submit": "ສ້າງໂຄງການ Go",
+					"title": "ສ້າງໂຄງການ Go"
+				},
+				"python": {
+					"appNameInvalid": "ກະລຸນາໃສ່ຊື່ແອັບພລິເຄຊັນທີ່ຖືກຕ້ອງ ເຊັ່ນ app ຫຼື application.",
+					"asgiHint": "ໂໝດ ASGI ຕ້ອງການ gunicorn ແລະ uvicorn-worker ໃນສະພາບແວດລ້ອມທີ່ເລືອກ.",
+					"description": "ຕັ້ງຄ່າສະພາບແວດລ້ອມ Python ແລະ ການຕັ້ງຄ່າເລີ່ມຕົ້ນແອັບພລິເຄຊັນ.",
+					"entryInvalid": "ກະລຸນາໃສ່ເສັ້ນທາງທາງເຂົ້າ Python ແບບສຳພັນ ເຊັ່ນ app.py ຫຼື myproject/wsgi.py.",
+					"entryPlaceholder": "app.py ຫຼື myproject/wsgi.py",
+					"nameInvalid": "ໃຫ້ໃຊ້ 1–64 ຕົວອັກສອນ, ຕົວເລກ, ເຄື່ອງໝາຍຂີດ ຫຼື ຂີດລຸ່ມ, ໂດຍເລີ່ມຈາກຕົວອັກສອນ ຫຼື ຕົວເລກ.",
+					"pathInvalid": "ກະລຸນາໃສ່ເສັ້ນທາງໂຄງການແບບສົມບູນທີ່ເລີ່ມດ້ວຍ /.",
+					"requirementsInvalid": "ກະລຸນາເລືອກໄຟລ໌ການຂຶ້ນກັບນາມສະກຸນ .txt ຫຼື .in.",
+					"requirementsPlaceholder": "ເລືອກ requirements.txt",
+					"resetCommand": "ກັບຄືນຄ່າເລີ່ມຕົ້ນ",
+					"submit": "ສ້າງໂຄງການ Python",
+					"title": "ສ້າງໂຄງການ Python",
+					"userInvalid": "ກະລຸນາໃສ່ຊື່ຜູ້ໃຊ້ລະບົບທີ່ຖືກຕ້ອງ."
 				}
 			},
 			"fields": {
@@ -667,7 +740,10 @@
 				"targetHostPlaceholder": "IP ເປົ້າໝາຍ ຫຼືໂດເມນ (ເຊັ່ນ: 127.0.0.1)",
 				"httpHostHeader": "ຫົວຂໍ້ໂຮສ HTTP",
 				"proxyCache": "ແຄສພຣັອກຊີ",
-				"enableProxyCaching": "ເປີດໃຊ້ການຈັດເກັບພຣັອກຊີ"
+				"enableProxyCaching": "ເປີດໃຊ້ການຈັດເກັບພຣັອກຊີ",
+				"directory": "ເສັ້ນທາງເວັບໄຊ",
+				"projectRemark": "ໝາຍເຫດໂຄງການ",
+				"repositoryHelp": "ຈະເອົາມາໄດ້ແນວໃດ?"
 			},
 			"validation": {
 				"domainRequired": "ໂດເມນບໍ່ສາມາດຫວ່າງເປົ່າໄດ້",
@@ -687,7 +763,9 @@
 				"portInvalid": "ກະລຸນາໃສ່ພອດທີ່ຖືກຕ້ອງ",
 				"portFrameworkMismatch": "ພອດບໍ່ກົງກັບກອບທີ່ເລືອກ",
 				"protocolRequired": "ກະລຸນາເລືອກໂປຣໂຕຄໍ",
-				"targetHostRequired": "ໂຮສເປົ້າໝາຍບໍ່ສາມາດຫວ່າງເປົ່າໄດ້"
+				"targetHostRequired": "ໂຮສເປົ້າໝາຍບໍ່ສາມາດຫວ່າງເປົ່າໄດ້",
+				"databaseUserMaxLength": "ບັນຊີບໍ່ສາມາດເກີນ 16 ຕົວອັກສອນ",
+				"directoryRequired": "ກະລຸນາເລືອກເສັ້ນທາງເວັບໄຊ"
 			},
 			"progress": {
 				"processing": "ການປຸງແຕ່ງ",
@@ -701,8 +779,11 @@
 					"wordpress": "WordPress",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "ພຣັອກຊີກັບທາງ"
-				}
+					"proxy": "ພຣັອກຊີກັບທາງ",
+					"go": "Go"
+				},
+				"minimizedDescription": "ການຕິດຕັ້ງກຳລັງດຳເນີນການ. ຄລິກເພື່ອກູ້ຄືນ.",
+				"minimizedTitle": "ການຕິດຕັ້ງເວັບໄຊ"
 			},
 			"success": {
 				"title": "ສຳເລັດ! ເວັບໄຊທ໌ຂອງເຈົ້າມີຊີວິດຢູ່ຢ່າງເປັນທາງການ.",
@@ -755,9 +836,30 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "ເວັບໄຊທ໌ - ໂຄງການ PHP",
 					"proxyButton": "ເວັບໄຊທ໌ - ໂຄງການຕົວແທນ",
-					"nodeButton": "ເວັບໄຊທ໌ - Node.js Project"
-				}
-			}
+					"nodeButton": "ເວັບໄຊທ໌ - Node.js Project",
+					"goButton": "ເວັບໄຊ - ໂຄງການ Go",
+					"goPrefix": "ຄຳແນະນຳ: ການຕັ້ງຄ່າຂັ້ນສູງ ແລະ ການຕັ້ງຄ່າໂຄງການສາມາດຈັດການໄດ້ໃນ ",
+					"goSuffix": ".",
+					"pythonButton": "ເວັບໄຊ - ໂຄງການ Python",
+					"pythonPrefix": "ຄຳແນະນຳ: ການຕັ້ງຄ່າຂັ້ນສູງ ແລະ ການຕັ້ງຄ່າໂຄງການສາມາດຈັດການໄດ້ໃນ ",
+					"pythonSuffix": "."
+				},
+				"goDomains": "ໂດເມນ",
+				"goExecutable": "ໄຟລ໌ປະຕິບັດ",
+				"goManage": "ຈັດການໂຄງການ Go",
+				"goPort": "ພອດ",
+				"goProjectName": "ຊື່ໂຄງການ",
+				"goRunUser": "ຜູ້ໃຊ້ທີ່ຣັນ"
+			},
+			"environmentFile": {
+				"hint": "ໃຫ້ໃຊ້ຄູ່ KEY=value, ໜຶ່ງຄູ່ຕໍ່ແຖວ. ໄຟລ໌ຈະຖືກອ່ານໃນບຣາວເຊີຂອງທ່ານ.",
+				"readError": "ບໍ່ສາມາດອ່ານໄຟລ໌ນີ້ໄດ້. ກະລຸນາເລືອກອີກຄັ້ງ.",
+				"title": "ເລືອກໄຟລ໌ສະພາບແວດລ້ອມ"
+			},
+			"site_go_add_validation_environment_invalid": "ຕົວແປສະພາບແວດລ້ອມຕ້ອງໃຊ້ຮູບແບບ KEY=VALUE, ໜຶ່ງຄ່າຕໍ່ແຖວ",
+			"site_go_add_validation_port_invalid": "ກະລຸນາໃສ່ພອດໂຄງການທີ່ຖືກຕ້ອງ",
+			"site_python_form_variable_file": "ໂຫຼດຈາກໄຟລ໌",
+			"site_python_form_variable_text": "ກຳນົດຕົວແປເອງ"
 		}
 	}
 }

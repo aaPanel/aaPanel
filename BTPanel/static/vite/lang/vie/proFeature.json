@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "Đổi phiếu và kích hoạt",
+				"voucherNote": "Bạn có phiếu ưu đãi Pro không?"
+			},
+			"payGate": {
+				"upgrade": "Nâng cấp lên Pro"
+			}
+		}
+	}
+}

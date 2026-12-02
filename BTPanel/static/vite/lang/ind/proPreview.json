@@ -1,0 +1,16 @@
+{
+	"proPreview": {
+		"payGateAi": "Sambungkan akun API Anda sendiri untuk model tersuai.",
+		"payGateSsl": "Sambungkan penyedia domain untuk mengelola rekaman DNS di aaPanel.",
+		"payGateBackup": "Mengimpor beberapa situs web dari file backup lokal atau server dalam satu tugas.",
+		"payGateClone": "Klon situs Anda ke domain atau direktori lain.",
+		"payGateDataCopy": "Menyalin tema, plugin dan tabel database antara situs.",
+		"payGateMaintenance": "Menyesuaikan halaman penyelenggaraan dan waktu pemulihan.",
+		"multiUserTitle": "Akun Sub aaPanel - banyak pengguna",
+		"multiUserDescription": "Fungsi ini menyediakan 100 sub-akun untuk Pro edisi.Setiap sub-acun dapat secara independen mengelola sumber daya yang diberikan kepadanya.",
+		"multiUserAccounts": "Kuota sumber daya",
+		"multiUserResources": "Area pengguna terpisah",
+		"multiUserIsolation": "Sesederhana aaPanel",
+		"dataCopyTitle": "Salinan data"
+	}
+}

@@ -5,7 +5,7 @@
 	"0dd8afb241592808e21036f02820ad18": "Waktu up: ",
 	"06933067aafd48425d67bcb01bba5cb6": "Memperbarui",
 	"2de1239f236684c5bee75bd524a38a51": "Memperbaiki",
-	"51cfbcff36da74a9fc47f3a5140f99f2": "Restart",
+	"51cfbcff36da74a9fc47f3a5140f99f2": "Mulai ulang",
 	"a5d7a43e16e9d2783a5cc946fca76687": "Restart server atau panel",
 	"7fa1703997e476777b9619c5144fc5d3": "Panel Perbaikan",
 	"cb86485014e9658f84cc793e501098f4": "Verifikasi dan perbaiki panel, lanjutkan?",
@@ -130,7 +130,7 @@
 	"dd9d28bfefd68e9dd263dcac9a515831": "Perbarui sekarang",
 	"e08ef39f88adae7a6d32ade4e1ee2e09": "Instruksi untuk penguji beta",
 	"f9c8e264681070b0a0f25a0ccc8b122f": "Log Pembaruan Linux Beta",
-	"7fe236332ed052aa60fc46c06b877b8f": "Saya sudah memeriksa {title} {tunggu}",
+	"7fe236332ed052aa60fc46c06b877b8f": "Saya sudah memeriksa {title} {wait}",
 	"cbec16e9170a091c98d24de86452a8f4": "\"Instruksi untuk penguji beta\"",
 	"a973d32e0bfec3702633b1f09c8d9533": "{0} detik menunggu untuk mengklik",
 	"f37f00ee6579faf1a329096ec5b10dae": "Perbarui ke versi Linux Beta",
@@ -287,5 +287,11 @@
 	"1eb79d43dbb97d5ceb3c157fdb27fa60": "Sedang",
 	"960b44c579bc2f6818d2daaf9e4c16f0": "Biasa",
 	"c146a1bd71e190b848e36475d75b94dd": "Inti | Inti",
-	"a3173d2d27edcf8227a96b54dd59d96f": "Konten saat ini kosong, klik untuk mengedit"
+	"a3173d2d27edcf8227a96b54dd59d96f": "Konten saat ini kosong, klik untuk mengedit",
+	"24efa7ee4511563b16144f39706d594f": "Pemberitahuan",
+	"9aa1b03934893d7134a660af4204f2a9": "Server yang",
+	"ec53a8c4f07baed5d8825072c89799be": "Status sys",
+	"2fec392304a5c23ac138da22847f9b7c": "Php",
+	"675db48cd8d5ec259dfd9dfd1b3f1dba": "Domain publik",
+	"60aaf44d4b562252c04db7f98497e9aa": "Pelabuhan"
 }

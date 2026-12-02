@@ -972,9 +972,13 @@ class panelPlugin:
     def clean_panel_log(self):
         try:
             log_path = 'logs/request'
-            if not os.path.exists(log_path): return False
+            if not os.path.isdir(log_path): return False
             limit_num = 180
-            p_logs = sorted(os.listdir(log_path))
+            p_logs = [
+                name for name in sorted(os.listdir(log_path))
+                if os.path.isfile(os.path.join(log_path, name))
+                and not os.path.islink(os.path.join(log_path, name))
+            ]
             num = len(p_logs) - limit_num
             if num > 0:
                 for i in range(num):
@@ -983,18 +987,35 @@ class panelPlugin:
                     os.remove(filename)
 
             today = public.getDate(format='%Y-%m-%d')
+            pending = []
             for fname in os.listdir(log_path):
+                file_path = os.path.join(log_path, fname)
+                if os.path.islink(file_path) or not os.path.isfile(file_path):
+                    continue
                 fsplit = fname.split('.')
                 if fsplit[-1] != 'json':
                     continue
                 if fsplit[0] == today:
                     continue
-                public.ExecShell("cd {} && gzip {}".format(log_path,fname))
+                pending.append(fname)
+
+            import subprocess
+            for fname in sorted(pending)[:30]:
+                result = subprocess.run(
+                    ["gzip", "-f", "--", fname],
+                    cwd=log_path,
+                    capture_output=True,
+                    text=True,
+                )
+                if result.returncode != 0:
+                    public.print_log("Compress panel log failed: {}".format(fname))
 
             #清理错误日志
-            public.clean_max_log('/www/server/panel/logs/error.log',10,20)
-            public.clean_max_log('/www/server/panel/logs/socks5.log',10,20)
-            public.clean_max_log('/www/server/panel/logs/oos.log',10,20)
+            public.clean_max_log('/www/server/panel/logs/error.log',10,100)
+            public.clean_max_log('/www/server/panel/logs/socks5.log',10,100)
+            public.clean_max_log('/www/server/panel/logs/oos.log',10,100)
+            public.clean_max_log('/www/server/panel/logs/task.log',10,100)
+            public.clean_max_log('/www/server/panel/logs/ipfilter.log',10,100)
             return True
         except:return False
 

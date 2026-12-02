@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "Ưu đãi có thời hạn",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -39,7 +39,7 @@
 		"index_22": "Nâng cấp ngay bây giờ",
 		"index_23": "{0} cpu, {1} lõi vật lý, {2} lõi logic",
 		"index_24": "Tên quy trình",
-		"index_25": "CPU",
+		"index_25": "Bộ vi xử lý",
 		"index_26": "Giết",
 		"index_98": "Giết",
 		"index_27": "Quá trình tiêu diệt",
@@ -175,7 +175,7 @@
 			"index_36": "Sửa bảng điều khiển",
 			"index_37": "Sửa chữa bảng điều khiển giải quyết các vấn đề không mong muốn khác nhau",
 			"index_38": "Trì hoãn cập nhật",
-			"index_39": "Notice",
+			"index_39": "Thông báo",
 			"index_40": "Scheduled updates run in the background. In rare cases, network failures or stuck processes may prevent the panel from opening normally after the update.",
 			"index_41": "If the panel cannot open after updating, run the update command {cmd} manually in the terminal and check again.",
 			"index_42": "If it still does not work, please email {email}",
@@ -365,6 +365,14 @@
 						"title": "Trình tạo trang web AI",
 						"description": "Xây dựng một trang web tuyệt đẹp trong vài giây với AI.",
 						"action": "Bắt đầu xây dựng"
+					},
+					"go": {
+						"description": "Triển khai và quản lý ứng dụng Go.",
+						"title": "Tạo dự án Go"
+					},
+					"python": {
+						"description": "Triển khai và quản lý ứng dụng Python.",
+						"title": "Tạo dự án Python"
 					}
 				}
 			},
@@ -486,7 +494,10 @@
 					"reading": "Đọc tệp dự án và các phần phụ thuộc...",
 					"checking": "Kiểm tra cấu hình và sao lưu cơ sở dữ liệu...",
 					"detecting": "Đang phát hiện loại dự án và thời gian chạy...",
-					"complete": "Phân tích hoàn tất. Đang chuẩn bị đánh giá..."
+					"complete": "Phân tích hoàn tất. Đang chuẩn bị đánh giá...",
+					"failedTitle": "Phân tích dự án thất bại",
+					"failedDescription": "Không thể hoàn tất phân tích. Hãy quay lại cấu hình và thử lại.",
+					"queryFailed": "Không thể lấy tiến độ phân tích. Đang tự động thử lại..."
 				},
 				"review": {
 					"title": "Xem lại cài đặt dự án",
@@ -497,7 +508,7 @@
 					"domain": "Tên miền",
 					"applySsl": "Đăng ký SSL",
 					"domainRequiredHint": "Bắt buộc đối với PHP và trang web tĩnh.",
-					"domainOptionalHint": "Tùy chọn. Để trống nếu ứng dụng sẽ được truy cập bằng IP và cổng.",
+					"domainOptionalHint": "Để trống để truy cập ứng dụng qua IP và cổng.",
 					"projectName": "Tên dự án",
 					"phpVersion": "Phiên bản PHP",
 					"nodeVersion": "Phiên bản Node.js",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "Trang web PHP",
 						"node": "Dự án Node.js",
-						"static": "Trang web tĩnh"
-					}
+						"static": "Trang web tĩnh",
+						"go": "Dự án Go",
+						"python": "Dự án Python"
+					},
+					"environmentValues": "Biến",
+					"environmentValuesHint": "Nhập mỗi dòng một biến theo định dạng KEY=value.",
+					"environmentFile": "Tệp biến môi trường",
+					"pythonInterpreterHint": "Chọn môi trường hoặc nhập đường dẫn tuyệt đối đến trình thông dịch. Không thể sử dụng môi trường pyenv của chính bảng điều khiển."
 				},
 				"database": {
 					"title": "Nhập cơ sở dữ liệu",
@@ -605,7 +622,12 @@
 					"databaseFileRequired": "Vui lòng chọn bản sao lưu cơ sở dữ liệu",
 					"databaseCredentialsRequired": "Bắt buộc phải có tên cơ sở dữ liệu, người dùng và mật khẩu",
 					"databaseFormat": "Chọn tệp sao lưu SQL, SQL.GZ hoặc GZ",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "Chỉ sử dụng chữ cái, chữ số và dấu gạch dưới.",
+					"goDomainPortInvalid": "Tên miền của dự án Go không thể sử dụng cổng 443.",
+					"pythonProjectNameInvalid": "Tên dự án không được chứa các ký tự sau: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "Nhập đường dẫn tuyệt đối đến trình thông dịch Python nằm ngoài môi trường pyenv của bảng điều khiển.",
+					"pythonEntryRequired": "Vui lòng nhập đường dẫn đến tệp khởi chạy ứng dụng."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "Khởi chạy dự án Node.js",
 					"description": "Khởi tạo cấu trúc thư mục tiêu chuẩn, tập lệnh và cấu hình định tuyến cổng.",
 					"submit": "Khởi chạy dự án Node.js"
+				},
+				"go": {
+					"description": "Cấu hình và khởi chạy ứng dụng Go.",
+					"submit": "Tạo dự án Go",
+					"title": "Tạo dự án Go"
+				},
+				"python": {
+					"appNameInvalid": "Nhập tên ứng dụng hợp lệ, chẳng hạn app hoặc application.",
+					"asgiHint": "Chế độ ASGI yêu cầu gunicorn và uvicorn-worker trong môi trường đã chọn.",
+					"description": "Cấu hình môi trường Python và thiết lập khởi động ứng dụng.",
+					"entryInvalid": "Nhập đường dẫn đầu vào Python tương đối, chẳng hạn app.py hoặc myproject/wsgi.py.",
+					"entryPlaceholder": "app.py hoặc myproject/wsgi.py",
+					"nameInvalid": "Sử dụng 1–64 chữ cái, số, dấu gạch nối hoặc gạch dưới, bắt đầu bằng chữ cái hoặc số.",
+					"pathInvalid": "Nhập đường dẫn dự án tuyệt đối bắt đầu bằng /.",
+					"requirementsInvalid": "Chọn tệp phụ thuộc .txt hoặc .in.",
+					"requirementsPlaceholder": "Chọn requirements.txt",
+					"resetCommand": "Khôi phục mặc định",
+					"submit": "Tạo dự án Python",
+					"title": "Tạo dự án Python",
+					"userInvalid": "Nhập tên người dùng hệ thống hợp lệ."
 				}
 			},
 			"fields": {
@@ -662,7 +704,10 @@
 				"targetHostPlaceholder": "IP hoặc tên miền đích (ví dụ: 127.0.0.1)",
 				"httpHostHeader": "HTTP host header",
 				"proxyCache": "Bộ nhớ đệm proxy",
-				"enableProxyCaching": "Bật bộ nhớ đệm proxy"
+				"enableProxyCaching": "Bật bộ nhớ đệm proxy",
+				"directory": "Đường dẫn trang web",
+				"projectRemark": "Ghi chú dự án",
+				"repositoryHelp": "Làm thế nào để lấy?"
 			},
 			"validation": {
 				"domainRequired": "Tên miền không được để trống",
@@ -682,7 +727,9 @@
 				"portInvalid": "Vui lòng nhập cổng hợp lệ",
 				"portFrameworkMismatch": "Cổng không khớp với framework đã chọn",
 				"protocolRequired": "Vui lòng chọn giao thức",
-				"targetHostRequired": "Máy chủ đích không được để trống"
+				"targetHostRequired": "Máy chủ đích không được để trống",
+				"databaseUserMaxLength": "Tài khoản không được vượt quá 16 ký tự",
+				"directoryRequired": "Vui lòng chọn đường dẫn trang web"
 			},
 			"progress": {
 				"processing": "Đang xử lý",
@@ -696,8 +743,11 @@
 					"wordpress": "WordPress",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "Proxy ngược"
-				}
+					"proxy": "Proxy ngược",
+					"go": "Go"
+				},
+				"minimizedDescription": "Đang triển khai. Nhấp để khôi phục.",
+				"minimizedTitle": "Triển khai trang web"
 			},
 			"success": {
 				"title": "Thành công! Trang web của bạn đã chính thức hoạt động.",
@@ -705,7 +755,7 @@
 				"configurationParameters": "Thông số cấu hình",
 				"active": "Đang hoạt động",
 				"copyPassword": "Sao chép mật khẩu",
-				"nodeRuntime": "Node.js runtime",
+				"nodeRuntime": "Môi trường chạy Node.js",
 				"localPortValue": "Cổng {0}",
 				"enabled": "Đã bật",
 				"disabled": "Đã tắt",
@@ -749,15 +799,67 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "Trang web - Dự án PHP",
 					"proxyButton": "Trang web - Dự án Proxy",
-					"nodeButton": "Trang web - Dự án Node.js"
+					"nodeButton": "Trang web - Dự án Node.js",
+					"goButton": "Trang web - Dự án Go",
+					"goPrefix": "Mẹo: Cấu hình nâng cao và thiết lập dự án có thể được quản lý trong ",
+					"goSuffix": ".",
+					"pythonButton": "Trang web - Dự án Python",
+					"pythonPrefix": "Mẹo: Cấu hình nâng cao và thiết lập dự án có thể được quản lý trong ",
+					"pythonSuffix": "."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "Tên miền công cộng",
+				"goDomains": "Miền",
+				"goExecutable": "Tệp thực thi",
+				"goManage": "Quản lý dự án Go",
+				"goPort": "Cổng",
+				"goProjectName": "Tên dự án",
+				"goRunUser": "Người dùng chạy"
+			},
+			"environmentFile": {
+				"hint": "Sử dụng các cặp KEY=value, mỗi dòng một cặp. Tệp được đọc trong trình duyệt của bạn.",
+				"readError": "Không thể đọc tệp này. Vui lòng chọn lại.",
+				"title": "Chọn tệp môi trường"
+			},
+			"site_go_add_validation_environment_invalid": "Biến môi trường phải dùng định dạng KEY=VALUE, mỗi dòng một biến",
+			"site_go_add_validation_port_invalid": "Vui lòng nhập cổng dự án hợp lệ",
+			"site_python_form_variable_file": "Tải từ tệp",
+			"site_python_form_variable_text": "Chỉ định biến"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "Mức sử dụng dung lượng đĩa: {value}",
+			"spaceWarning": "Mức sử dụng dung lượng đĩa quá cao",
+			"usage": "Mức sử dụng",
+			"diskUsage": "Mức sử dụng đĩa",
+			"basicInfo": "Thông tin cơ bản",
+			"inodeInfo": "Thông tin inode",
+			"inodeUsage": "Sử dụng inode",
+			"status": "Trạng thái sys",
+			"usageHint": "Nhấp vào một danh mục để xem thư mục chính và các thao tác khả dụng.",
+			"statsSchedule": "Thống kê được cập nhật hằng ngày lúc 2 giờ sáng; bật lại sẽ không chạy ngay",
+			"statistics": "Thống kê",
+			"statsScope": "Kiểm soát thống kê theo danh mục cho tất cả đĩa",
+			"statsPaused": "Thống kê đã tạm dừng cho tất cả đĩa; kết quả hiện có được giữ lại",
+			"statsPending": "Thống kê đầu tiên sẽ hoàn tất lúc 2 giờ sáng",
+			"updatedAt": "Cập nhật: {time}",
+			"projectFiles": "Tệp dự án/website",
+			"databases": "Cơ sở dữ liệu",
+			"backups": "Bản sao lưu",
+			"systemLogs": "Hệ thống & nhật ký",
+			"otherFiles": "Tệp khác",
+			"statusNormal": "Bình thường",
+			"statusWarning": "Cảnh báo",
+			"statusPending": "Đang chờ",
+			"usageAlarm": "Cảnh báo dung lượng",
+			"alarmThreshold": "Thông báo khi đạt {threshold}",
+			"inodeUsedPercent": "Đã dùng {value}",
+			"inodeHealthy": "Dung lượng inode bình thường.",
+			"inodeUsageLabel": "Mức sử dụng inode: {value}",
+			"analysisFailed": "Không thể mở phân tích đĩa. Vui lòng thử lại sau."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		}
 	}
 }

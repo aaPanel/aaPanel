@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "绑定账号",
-				"promoTitle": "周年庆特惠",
+				"promoTitle": "限时优惠",
 				"promoCopy": "专业版功能限时享 25% 优惠。",
 				"promoBadge": "立减 25%",
 				"boundServers": "已绑定服务器",
@@ -85,7 +85,7 @@
 		"index_66": "状态",
 		"index_67": "概述",
 		"index_68": "网站",
-		"index_69": "FTP",
+		"index_69": "文件传输协议",
 		"index_70": "数据库",
 		"index_71": "安全",
 		"index_72": "跳转至{0}页面",
@@ -117,16 +117,47 @@
 		"serverRestartedAt": "您的服务器在 {time} 发生了重启。",
 		"iKnow": "我知道了",
 		"memoEmpty": "当前内容为空，点击编辑",
+		"StateDisk": {
+			"spaceUsageLabel": "磁盘空间使用率：{value}",
+			"spaceWarning": "磁盘空间使用率过高",
+			"usage": "使用情况",
+			"diskUsage": "磁盘占用",
+			"basicInfo": "基本信息",
+			"inodeInfo": "Inode信息",
+			"inodeUsage": "使用率",
+			"status": "状态",
+			"usageHint": "点击分类可查看其主目录及可用操作。",
+			"statsSchedule": "每天凌晨 2 点更新统计，重新开启后不会立即统计",
+			"statistics": "磁盘统计",
+			"statsScope": "控制所有磁盘的分类统计",
+			"statsPaused": "所有磁盘统计已暂停，已有结果保留",
+			"statsPending": "将在凌晨 2 点完成首次统计",
+			"updatedAt": "更新于：{time}",
+			"projectFiles": "项目/网站文件",
+			"databases": "数据库",
+			"backups": "备份",
+			"systemLogs": "系统与日志",
+			"otherFiles": "其他文件",
+			"statusNormal": "正常",
+			"statusWarning": "警告",
+			"statusPending": "待统计",
+			"usageAlarm": "容量告警",
+			"alarmThreshold": "达到 {threshold} 时通知",
+			"inodeUsedPercent": "已使用 {value}",
+			"inodeHealthy": "Inode 容量状态正常。",
+			"inodeUsageLabel": "Inode 使用率：{value}",
+			"analysisFailed": "无法打开磁盘分析，请稍后重试"
+		},
 		"SetupTabs": {
 			"softwareInstall": "软件安装",
 			"projectCreate": "项目创建",
-			"newBadge": "New!!!"
+			"newBadge": "NEW"
 		},
 		"Install": {
 			"index_1_1": "我们为您推荐以下一键套件，请按需选择或在{soft_}页面中自动选择，推荐安装LNMP。",
 			"index_1_2": "软件商店",
 			"index_2": "LNMP（推荐）",
-			"index_3": "LAMP",
+			"index_3": "灯",
 			"index_4": "安装方式：",
 			"index_5": "极速安装",
 			"index_6": "即rpm/deb，安装时间极快（5-10分钟），版本与稳定性略低于编译安装，适合快速部署测试",
@@ -370,6 +401,14 @@
 						"title": "AI 建站",
 						"description": "使用 AI 在数秒内创建精美网站。",
 						"action": "开始创建"
+					},
+					"go": {
+						"description": "部署并管理 Go 应用。",
+						"title": "创建 Go 项目"
+					},
+					"python": {
+						"description": "部署并管理 Python 应用。",
+						"title": "创建 Python 项目"
 					}
 				}
 			},
@@ -405,7 +444,7 @@
 					"archive": {
 						"title": "配置压缩包上传",
 						"description": "上传项目压缩包并选择目标目录。",
-						"action": "上传 & 分析",
+						"action": "上传并分析",
 						"projectArchive": "项目压缩包",
 						"dropTitle": "将压缩包拖到此处或选择文件",
 						"dropHint": "ZIP、TAR.GZ 或 TGZ · 最大 5 GB",
@@ -416,7 +455,7 @@
 					"remote": {
 						"title": "连接 FTP / SFTP",
 						"description": "填写远程连接信息和本地目标目录。",
-						"action": "连接 & 分析",
+						"action": "连接并分析",
 						"testConnectedAndSelectDirectory": "测试连接并选择目录",
 						"authentication": "认证方式",
 						"passwordAuthentication": "密码",
@@ -428,7 +467,7 @@
 					"git": {
 						"title": "克隆 Git 仓库",
 						"description": "配置仓库、认证方式和本地目标目录。",
-						"action": "克隆 & 分析",
+						"action": "克隆并分析",
 						"repositoryUrl": "仓库地址",
 						"branch": "分支或标签",
 						"branchPlaceholder": "测试连接并选择分支",
@@ -491,7 +530,10 @@
 					"reading": "正在读取项目文件和依赖……",
 					"checking": "正在检查配置和数据库备份……",
 					"detecting": "正在识别项目类型和运行时……",
-					"complete": "分析完成，正在准备复核……"
+					"complete": "分析完成，正在准备复核……",
+					"failedTitle": "项目分析失败",
+					"failedDescription": "分析未能完成，请返回配置阶段后重试。",
+					"queryFailed": "获取分析进度失败，正在自动重试……"
 				},
 				"review": {
 					"title": "复核项目设置",
@@ -502,7 +544,7 @@
 					"domain": "域名",
 					"applySsl": "申请 SSL",
 					"domainRequiredHint": "PHP 和静态网站必须填写。",
-					"domainOptionalHint": "可选。如果应用通过 IP 和端口访问，可留空。",
+					"domainOptionalHint": "留空可通过 IP 和端口访问应用。",
 					"projectName": "项目名称",
 					"phpVersion": "PHP 版本",
 					"nodeVersion": "Node.js 版本",
@@ -516,8 +558,14 @@
 					"types": {
 						"php": "PHP 网站",
 						"node": "Node.js 项目",
-						"static": "静态网站"
-					}
+						"static": "静态网站",
+						"go": "Go 项目",
+						"python": "Python 项目"
+					},
+					"environmentValues": "变量",
+					"environmentValuesHint": "每行输入一个 KEY=value 格式的环境变量。",
+					"environmentFile": "环境变量文件",
+					"pythonInterpreterHint": "请选择环境或输入解释器绝对路径，不能使用面板自身的 pyenv 环境。"
 				},
 				"database": {
 					"title": "数据库导入",
@@ -610,7 +658,12 @@
 					"databaseFileRequired": "请选择数据库备份",
 					"databaseCredentialsRequired": "数据库名称、用户和密码不能为空",
 					"databaseFormat": "请选择 SQL、SQL.GZ 或 GZ 备份文件",
-					"databaseNameExists": "数据库名称已存在，请修改 Database name"
+					"databaseNameExists": "数据库名称已存在，请修改 Database name",
+					"goProjectNameInvalid": "项目名称仅支持字母、数字和下划线。",
+					"goDomainPortInvalid": "Go 项目的域名不能使用 443 端口。",
+					"pythonProjectNameInvalid": "请输入项目名称，不能包含 \\ / : * < > | \" ' # & $ ^ ) (。",
+					"pythonInterpreterInvalid": "请输入面板 pyenv 环境之外的 Python 解释器绝对路径。",
+					"pythonEntryRequired": "请输入应用入口文件路径。"
 				}
 			},
 			"form": {
@@ -633,6 +686,26 @@
 					"title": "启动 Node.js 项目",
 					"description": "配置项目详情，并选择目标 Node.js 运行时。",
 					"submit": "启动 Node.js 项目"
+				},
+				"go": {
+					"description": "配置并启动 Go 应用。",
+					"submit": "创建 Go 项目",
+					"title": "创建 Go 项目"
+				},
+				"python": {
+					"appNameInvalid": "请输入有效的应用名称，例如 app 或 application。",
+					"asgiHint": "ASGI 模式需要在所选环境中安装 gunicorn 和 uvicorn-worker。",
+					"description": "配置 Python 环境及应用启动设置。",
+					"entryInvalid": "请输入 Python 入口文件的相对路径，例如 app.py 或 myproject/wsgi.py。",
+					"entryPlaceholder": "app.py 或 myproject/wsgi.py",
+					"nameInvalid": "请输入 1–64 位字母、数字、连字符或下划线，并以字母或数字开头。",
+					"pathInvalid": "请输入以 / 开头的项目绝对路径。",
+					"requirementsInvalid": "请选择 .txt 或 .in 格式的依赖文件。",
+					"requirementsPlaceholder": "选择 requirements.txt",
+					"resetCommand": "恢复默认命令",
+					"submit": "创建 Python 项目",
+					"title": "创建 Python 项目",
+					"userInvalid": "请输入有效的系统用户名。"
 				}
 			},
 			"fields": {
@@ -667,7 +740,10 @@
 				"targetHostPlaceholder": "目标 IP 或域名（例如：127.0.0.1）",
 				"httpHostHeader": "HTTP Host 头",
 				"proxyCache": "代理缓存",
-				"enableProxyCaching": "启用代理缓存"
+				"enableProxyCaching": "启用代理缓存",
+				"directory": "网站路径",
+				"projectRemark": "项目备注",
+				"repositoryHelp": "如何获取？"
 			},
 			"validation": {
 				"domainRequired": "域名不能为空",
@@ -687,7 +763,9 @@
 				"portInvalid": "请输入有效端口",
 				"portFrameworkMismatch": "端口与所选框架不匹配",
 				"protocolRequired": "请选择协议",
-				"targetHostRequired": "目标主机不能为空"
+				"targetHostRequired": "目标主机不能为空",
+				"databaseUserMaxLength": "账号不能超过16个字符",
+				"directoryRequired": "请选择网站路径"
 			},
 			"progress": {
 				"processing": "处理中",
@@ -701,8 +779,11 @@
 					"wordpress": "WordPress",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "反向代理"
-				}
+					"proxy": "反向代理",
+					"go": "Go"
+				},
+				"minimizedDescription": "部署任务进行中，点击恢复",
+				"minimizedTitle": "网站部署"
 			},
 			"success": {
 				"title": "成功！您的网站已正式上线。",
@@ -755,9 +836,30 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "网站 - PHP 项目",
 					"proxyButton": "网站 - 反向代理项目",
-					"nodeButton": "网站 - Node.js 项目"
-				}
-			}
+					"nodeButton": "网站 - Node.js 项目",
+					"goButton": "网站 - Go 项目",
+					"goPrefix": "提示：高级配置和项目设置可在 ",
+					"goSuffix": " 管理。",
+					"pythonButton": "网站 - Python 项目",
+					"pythonPrefix": "提示：高级配置和项目设置可在 ",
+					"pythonSuffix": " 管理。"
+				},
+				"goDomains": "域名",
+				"goExecutable": "可执行文件",
+				"goManage": "管理 Go 项目",
+				"goPort": "端口",
+				"goProjectName": "项目名称",
+				"goRunUser": "运行用户"
+			},
+			"environmentFile": {
+				"hint": "每行一个 KEY=value，文件内容将在浏览器中读取。",
+				"readError": "无法读取此文件，请重新选择。",
+				"title": "选择环境变量文件"
+			},
+			"site_go_add_validation_environment_invalid": "环境变量必须使用 KEY=VALUE 格式，每行一个",
+			"site_go_add_validation_port_invalid": "请输入有效的项目端口",
+			"site_python_form_variable_file": "从文件加载",
+			"site_python_form_variable_text": "指定变量"
 		}
 	}
 }

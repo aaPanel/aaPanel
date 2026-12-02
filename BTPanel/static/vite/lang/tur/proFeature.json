@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "Kuponu kullan ve etkinleştir",
+				"voucherNote": "Pro kuponunuz var mı?"
+			},
+			"payGate": {
+				"upgrade": "Pro’ya yükselt"
+			}
+		}
+	}
+}

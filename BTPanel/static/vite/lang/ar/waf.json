@@ -685,7 +685,7 @@
 			"index_34": "نوع الحماية"
 		},
 		"Setting": {
-			"index_1": "CC defense",
+			"index_1": "دفاع CC",
 			"index_2": "تصفية الوصول",
 			"index_3": "الدفاع ضد ثغرات الموقع الإلكتروني",
 			"index_4": "كلمات حساسة",
@@ -1124,8 +1124,8 @@
 			"setting_76": "جاري استيراد الكلمات المحظورة، يرجى الانتظار...",
 			"setting_77": "جاري حذف الكلمات المحظورة، يرجى الانتظار...",
 			"setting_78": "جاري مسح الكلمات المحظورة، يرجى الانتظار...",
-			"exclusive_79": "Setting rule status, please wait...",
-			"exclusive_80": "Setting status, please wait..."
+			"exclusive_79": "جاري ضبط حالة القاعدة، يرجى الانتظار...",
+			"exclusive_80": "جاري ضبط الحالة، يرجى الانتظار..."
 		},
 		"Exclusive": {
 			"index_1": "Exclusive Rules",
@@ -1133,8 +1133,8 @@
 			"index_3": ". Enable them to enhance protection for WordPress, DedeCMS, and other applications.",
 			"index_4": "Enable now",
 			"index_5": "Rule ID",
-			"index_6": "Name",
-			"index_7": "Description",
+			"index_6": "الاسم",
+			"index_7": "الوصف",
 			"index_8": "Status",
 			"index_9": "After enabling exclusive rules, they will apply to all websites. If false positives occur, you can disable individual rules.",
 			"index_10": "Exclusive rules are adapted for major CMSs based on each program's characteristics. Most of them target remote code execution.",

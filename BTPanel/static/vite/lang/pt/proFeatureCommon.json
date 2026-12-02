@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "Confirmar"
+			},
+			"field": {
+				"document_root": "Diretório Raiz",
+				"operate": "Operar",
+				"username": "Nome de usuário"
+			},
+			"proFeature": {
+				"upgrade": "Atualizar para o Pro"
+			}
+		}
+	}
+}

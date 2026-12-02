@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "log listesi"
+			},
+			"pro": {
+				"auditDescription": "Sistem, ağ ve uygulama programları tarafından kaydedilen çeşitli işlemler, olaylar ve anormal durumlar gibi bilgileri toplayın, analiz edin ve denetleyin.",
+				"auditFeature": "Yaygın günlükleri analiz etme ve ayrıştırma",
+				"auditLoginActivity": "Kullanıcı login aktivitesini takip edin",
+				"auditTitle": "Günlük Denetimi - giriş",
+				"auditTroubleshooting": "Sunucu Sorun Çözümü",
+				"ftpDescription": "FTP kullanıcı istemcisi giriş günlüğü ve dosya işlemi günlüğü bilgilerini kaydedin",
+				"ftpFeature": "Mevcut FTP giriş günlüğünü ve işlem günlüğünü kaydedin ve görüntüleyin",
+				"ftpLoginActivity": "FTP login aktivitesini takip edin",
+				"ftpTitle": "FTP günlükleri - giriş",
+				"ftpUserOperations": "FTP Kullanıcı Operasyonları",
+				"sshDescription": "Mevcut SSH oturum açma günlüğü bilgilerini kaydedin",
+				"sshFailedLogins": "Başarısız giriş girişimlerini tespit etmek",
+				"sshFeature": "Mevcut SSH oturum açma günlüklerini kaydedin ve görüntüleyin",
+				"sshLoginSources": "Login kaynaklarını ve faaliyetlerini takip edin",
+				"sshTitle": "SSH oturum açma günlükleri - giriş"
+			},
+			"software": {
+				"ftp": "FTP Kayıtları"
+			},
+			"tabs": {
+				"ssh": "SSH Giriş Logları"
+			}
+		}
+	}
+}

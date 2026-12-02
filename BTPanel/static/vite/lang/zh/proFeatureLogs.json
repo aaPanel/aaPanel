@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "日志列表"
+			},
+			"pro": {
+				"auditDescription": "收集，分析和审核信息，例如系统，网络和应用程序记录的各种操作，事件和异常情况。",
+				"auditFeature": "分析和解析常见日志",
+				"auditLoginActivity": "追踪用户登录活动",
+				"auditTitle": "日志审核 - 简介",
+				"auditTroubleshooting": "简化服务器故障排查",
+				"ftpDescription": "记录FTP用户客户端登录日志和文件操作日志信息",
+				"ftpFeature": "记录并查看当前的FTP登录日志和操作日志",
+				"ftpLoginActivity": "追踪 FTP 登录活动",
+				"ftpTitle": "FTP日志 - 简介",
+				"ftpUserOperations": "审计 FTP 用户操作",
+				"sshDescription": "记录当前的SSH登录日志信息",
+				"sshFailedLogins": "识别失败的登录尝试",
+				"sshFeature": "记录并查看当前的SSH登录日志",
+				"sshLoginSources": "追踪登录来源和活动",
+				"sshTitle": "SSH登录日志 - 简介"
+			},
+			"software": {
+				"ftp": "FTP 日志"
+			},
+			"tabs": {
+				"ssh": "SSH 登录日志"
+			}
+		}
+	}
+}

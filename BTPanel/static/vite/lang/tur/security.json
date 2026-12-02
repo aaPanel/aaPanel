@@ -42,7 +42,7 @@
 				"index_16": "Rsync veri senkronizasyon hizmeti",
 				"index_17": "Web Sitesinin varsayılan portu",
 				"index_18": "Protokol",
-				"index_19": "Port",
+				"index_19": "Liman",
 				"index_20": "Dinleniyor ",
 				"index_21": "Strateji",
 				"index_22": "Dinlenmiyor",
@@ -70,7 +70,7 @@
 				"process_2": "İşlem PID'si",
 				"process_3": "Başlatma komutu",
 				"form_1": "Protokol",
-				"form_2": "Port",
+				"form_2": "Liman",
 				"form_3": "Lütfen portu girin",
 				"form_4": "Kaynak IP",
 				"form_5": "IP Belirt",
@@ -174,7 +174,7 @@
 				"index_6": "Bölge",
 				"index_7": "Strateji",
 				"index_8": "Engelle",
-				"index_9": "Port",
+				"index_9": "Liman",
 				"index_10": "Tümü",
 				"index_11": "Eklenme Zamanı",
 				"index_12": "Bölge kuralını sil [Port: {0}]",
@@ -183,7 +183,7 @@
 				"index_15": "Bölge kurallarını toplu sil",
 				"index_16": "Seçili bölge kuralları toplu olarak silinsin mi?",
 				"form_1": "Strateji",
-				"form_2": "Port",
+				"form_2": "Liman",
 				"form_3": "Belirtilen port",
 				"form_4": "Lütfen belirtilen portu girin",
 				"form_5": "Bölge",
@@ -311,7 +311,7 @@
 				"index_2": "Başarılı",
 				"index_3": "Başarısız",
 				"index_4": "Lütfen IP/Kullanıcı girin",
-				"index_5": "IP:Port",
+				"index_5": "IP: Port",
 				"index_6": "Konum",
 				"index_7": "Kullanıcı",
 				"index_8": "Durum",
@@ -329,15 +329,15 @@
 				"clear_logs": "Clear login logs",
 				"scheduled_ban": "Scheduled blocking",
 				"history_all": "All time",
-				"history_7_days": "Last 7 days",
+				"history_7_days": "Son 7 gün",
 				"manual_ban_title": "Block brute-force IPs",
 				"auto_ban_title": "Automatic brute-force blocking",
-				"period": "Period",
-				"schedule": "Schedule",
+				"period": "Periyot",
+				"schedule": "Planı",
 				"failure_count": "Failed attempts",
 				"ban_duration": "Block duration",
 				"hours": "Hour(s)",
-				"times": "Time(s)",
+				"times": "Kez",
 				"manual_ban_desc": "Block IPs with more than {count} failures in {hour}h for {banHour}h.",
 				"auto_ban_desc": "Every {hour}h, block IPs with more than {count} failures in {hour}h for {banHour}h.",
 				"ban_rule_tip": "Blocked IPs can be viewed under Security - IP rules.",
@@ -376,7 +376,7 @@
 			"overview_service": "SSH service",
 			"overview_enabled": "SSH service enabled",
 			"overview_disabled": "SSH service disabled",
-			"overview_current_status": "Current status: "
+			"overview_current_status": "Mevcut durum: "
 		},
 		"Tabs": {
 			"Index_1": "Yapılandırma",
@@ -565,7 +565,7 @@
 			"viewMore": "Daha fazlasını görün",
 			"ip": "IP",
 			"loginTime": "Giriş Zamanı",
-			"port": "Port",
+			"port": "Liman",
 			"success": "Başarılı",
 			"failure": "Başarısız",
 			"browser": "Tarayıcı",
@@ -636,17 +636,17 @@
 		},
 		"SiteSecurity": {
 			"Header": {
-				"scanning": "Scanning",
+				"scanning": "Taranıyor",
 				"lastScanTime": "Last scan time:",
-				"cancelScan": "Cancel Scan",
-				"scanNow": "Scan Now",
+				"cancelScan": "İptal Scan",
+				"scanNow": "Şimdi Tara",
 				"title": "Intelligent Website Security",
 				"desc": "Free website security powered by a robust engine. With one click you can check for website risk signals; aaPanel automatically provides optimization and remediation suggestions so you can harden your site with simple operations.",
 				"noPhpSite": "No PHP websites found"
 			},
 			"Metric": {
-				"duration": "Duration",
-				"seconds": "seconds",
+				"duration": "Süre",
+				"seconds": "saniyede bir",
 				"durationDesc": "Total duration of this website scan",
 				"xssDesc": "XSS attacks in this website scan",
 				"sqlDesc": "SQL injection in this website scan",
@@ -662,7 +662,7 @@
 			"Top": {
 				"title": "IP (Top 5)",
 				"columns": {
-					"ip": "IP Address",
+					"ip": "IP Adresi",
 					"count": "Visits"
 				},
 				"banTitle": "Ban IP [{0}]",
@@ -683,7 +683,7 @@
 					"webshell": "Webshell Detection",
 					"backup": "Backup Files",
 					"weakpass": "Weak Password Detection",
-					"weblog": "Website Logs"
+					"weblog": "Web Sitesi Logları"
 				}
 			},
 			"Risk": {
@@ -691,13 +691,13 @@
 				"repairLabel": "Fix:"
 			},
 			"RiskLevel": {
-				"warning": "Warning",
-				"low": "Low",
-				"middle": "Medium",
+				"warning": "Uyarı",
+				"low": "Düşük",
+				"middle": "ortalama",
 				"high": "High"
 			},
 			"Info": {
-				"overviewTitle": "Overview",
+				"overviewTitle": "Genel bakış",
 				"features": {
 					"scan": {
 						"title": "Free and powerful all-in-one website intrusion scan",
@@ -715,18 +715,31 @@
 			}
 		},
 		"Overview": {
+			"nps": {
+				"title": "Bu genel bakış sayfasını beğendiniz mi?",
+				"suggestionPlaceholder": "Başka önerileriniz varsa buraya yazabilirsiniz (isteğe bağlı)",
+				"submit": "Gönder",
+				"closeConfirm": "Bu geri bildirim istemi kapatıldıktan sonra bir daha gösterilmeyecek. Kapatmak istiyor musunuz?",
+				"ratings": {
+					"veryDissatisfied": "Hiç memnun değilim",
+					"dissatisfied": "Memnun değilim",
+					"neutral": "Kararsızım",
+					"satisfied": "Memnunum",
+					"verySatisfied": "Çok memnunum"
+				}
+			},
 			"header": {
-				"title": "Security Overview",
+				"title": "Güvenlik Genel Bakışı",
 				"subtitle": "Monitor your server security posture and respond to threats before they impact your services.",
 				"systemRunning": "System running"
 			},
 			"sections": {
-				"securityScan": "Security Scan",
+				"securityScan": "Güvenlik Taraması",
 				"recommendedActions": "Recommended Actions",
 				"recentSecurityEvents": "Recent Security Events",
 				"scanOverview": "Scan Overview",
-				"last7Days": "Last 7 days",
-				"scanning": "Scanning..."
+				"last7Days": "Son 7 gün",
+				"scanning": "Tarama..."
 			},
 			"Api": {
 				"settingStatus": "Applying settings, please wait..."
@@ -744,16 +757,16 @@
 					"disableContent": "{name} özelliğini devre dışı bırakmak istediğinizden emin misiniz?"
 				},
 				"names": {
-					"firewall": "Firewall",
-					"tamperCore": "Tamper-proof for Enterprise",
+					"firewall": "Güvenlik Duvarı",
+					"tamperCore": "Enterprise için Tamper kanıtı",
 					"ssh": "SSH Protection",
 					"btwaf": "Nginx WAF",
 					"fail2ban": "Fail2Ban"
 				},
 				"status": {
-					"enabled": "Enabled",
+					"enabled": "Etkin",
 					"disabled": "Disabled",
-					"notInstalled": "Not installed"
+					"notInstalled": "Kurulu değil"
 				},
 				"details": {
 					"allowedPorts": "Allowed ports: ",
@@ -801,24 +814,24 @@
 				"detailsAria": "{label} details"
 			},
 			"riskLevels": {
-				"critical": "Critical",
+				"critical": "eleştirel",
 				"high": "High",
-				"medium": "Medium",
-				"low": "Low",
-				"normal": "Normal"
+				"medium": "ortalama",
+				"low": "Düşük",
+				"normal": "Sorunsuz çalışma"
 			},
 			"recommended": {
 				"emptyTitle": "No recommended actions",
 				"emptyDesc": "Recommended actions will be generated automatically after a security scan.",
 				"noDescription": "No recommendation details",
 				"defaultTitle": "Recommended Action",
-				"badgeItems": "{count} items",
+				"badgeItems": "{count} adet",
 				"badgeZeroItems": "0 items",
 				"buttons": {
 					"fixNow": "Fix Now",
 					"resolve": "Resolve",
-					"review": "Review",
-					"view": "View"
+					"review": "İnceleme",
+					"view": "Görüntüle"
 				}
 			},
 			"events": {
@@ -831,30 +844,30 @@
 				"viewAll": "View All →",
 				"autoRecord": "Events will be recorded after the first scan",
 				"filters": {
-					"all": "All categories",
-					"info": "Info",
-					"low": "Low",
-					"medium": "Medium",
+					"all": "Tüm kategoriler",
+					"info": "Bilgi",
+					"low": "Düşük",
+					"medium": "ortalama",
 					"high": "High",
-					"critical": "Critical",
+					"critical": "eleştirel",
 					"searchPlaceholder": "Search security events"
 				},
 				"status": {
-					"normal": "Normal",
-					"warning": "Warning",
-					"blocked": "Blocked"
+					"normal": "Sorunsuz çalışma",
+					"warning": "Uyarı",
+					"blocked": "Engellendi"
 				}
 			},
 			"health": {
 				"status": {
-					"scanning": "Scanning",
+					"scanning": "Taranıyor",
 					"pending": "Not scanned"
 				},
 				"levels": {
 					"healthy": "Healthy",
-					"good": "Good",
+					"good": "İyi",
 					"attention": "Needs Attention",
-					"critical": "Critical"
+					"critical": "eleştirel"
 				},
 				"scanningDesc": "Running a full server security scan",
 				"pleaseWait": "Please wait",
@@ -866,17 +879,17 @@
 		},
 		"NetworkScan": {
 			"Tabs": {
-				"overview": "Overview",
-				"blocked": "Blocked Records",
-				"operationLog": "Operation Log",
-				"realtimeLog": "Real-time Log"
+				"overview": "Genel bakış",
+				"blocked": "blok kayıtları",
+				"operationLog": "İşlem Günlüğü",
+				"realtimeLog": "Gerçek Zamanlı Log"
 			},
 			"Conversion": {
-				"title": "Scan Detection - Features",
-				"feature1": "Identify malicious scan IPs 24/7",
-				"feature2": "Quickly detect and block abnormal traffic",
-				"buttonSetup": "Install Now",
-				"buttonRenew": "Buy Now"
+				"title": "Scan Deteksiyon - Özellikler",
+				"feature1": "Kötü niyetli IP'leri 24/7 tespit etmek",
+				"feature2": "Anormal trafik hızla tespit ve engelleme",
+				"buttonSetup": "Şimdi Kur",
+				"buttonRenew": "Şimdi satın alın"
 			},
 			"Overview": {
 				"title": "Scan Overview",
@@ -885,13 +898,13 @@
 				"totalScanCount": "Total Scan Count",
 				"scanSwitch": "Scan Detection",
 				"refresh": "Refresh",
-				"export": "Export",
+				"export": "Dışa Aktar",
 				"advancedConfig": "Advanced Config",
 				"durationText": "{minutes}m {seconds}s",
 				"durationOverflow": "999+h",
 				"columns": {
 					"scanIp": "Scan IP",
-					"scanType": "Scan Type",
+					"scanType": "Tarama Türü",
 					"todayScanCount": "Today's Scans",
 					"totalScanCount": "Total Scans",
 					"scannedPorts": "Scanned Ports",
@@ -900,11 +913,11 @@
 				},
 				"actions": {
 					"details": "Details",
-					"block": "Block"
+					"block": "Engelle"
 				},
 				"dialogs": {
 					"scanDetail": "{ip} Scan Details",
-					"blockTitle": "Block IP",
+					"blockTitle": "IP Engelle",
 					"blockContent": "Block {ip} for 24 hours?",
 					"exportTitle": "Export IP List",
 					"exportContent": "Export the current scan IP list?",
@@ -920,8 +933,8 @@
 					"reason": "Reason"
 				},
 				"actions": {
-					"unlock": "Unblock",
-					"unlockTitle": "Unblock IP",
+					"unlock": "Engeli Kaldır",
+					"unlockTitle": "IP Engelini Kaldır",
 					"unlockContent": "Allow {ip} to access after unblocking?",
 					"batchUnlockTitle": "Batch Unblock",
 					"batchUnlockDesc": "Batch unblock selected IPs?"
@@ -933,21 +946,21 @@
 			},
 			"OperationLog": {
 				"columns": {
-					"time": "Time",
-					"detail": "Detail"
+					"time": "Zaman",
+					"detail": "Detay"
 				}
 			},
 			"ScanDetail": {
 				"totalScanCount": "Total Scans:",
 				"localNetwork": "Local Network",
 				"columns": {
-					"date": "Date",
+					"date": "Tarih",
 					"scanCount": "Scan Count"
 				}
 			},
 			"DateRange": {
-				"today": "Today",
-				"yesterday": "Yesterday"
+				"today": "Bugün",
+				"yesterday": "Dün"
 			},
 			"AdvancedConfig": {
 				"tabs": {
@@ -956,13 +969,13 @@
 				},
 				"form": {
 					"scanTime": "Scan Time",
-					"accessCount": "Access Count",
+					"accessCount": "Erişim Sayısı",
 					"cleanupDays": "Scan Days",
-					"minuteUnit": "minutes",
-					"countUnit": "times",
-					"cleanupUnit": "days",
+					"minuteUnit": "dakika",
+					"countUnit": "kez",
+					"cleanupUnit": "gün",
 					"cleanupTip": "Scan data is retained for {days} days. Older data will be cleaned automatically.",
-					"save": "Save"
+					"save": "Kaydet"
 				},
 				"validation": {
 					"scanTime": "Please enter scan time",

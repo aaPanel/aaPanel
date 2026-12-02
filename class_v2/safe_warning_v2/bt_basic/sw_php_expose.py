@@ -39,21 +39,23 @@ def check_run():
     dirs = os.listdir(path)
     resulit=[]
     for dir in dirs:
-        if dir in ["52","53","54","55","56","70","71","72","73","74","80","81"]:
-            file_path=path+"/"+dir+"/etc/php.ini"
-            if os.path.exists(file_path):
-                #获取文件内容
-                try:
-                    php_ini = public.readFile(file_path)
-                    #查找expose_php
-                    if re.search("\nexpose_php\\s*=\\s*(\\w+)",php_ini):
-                        expose_php = re.search("\nexpose_php\\s*=\\s*(\\w+)",php_ini).groups()[0]
-                        if expose_php.lower() == "off":
-                            pass
-                        else:
-                            resulit.append(dir)
-                except:
-                    pass
+        if not dir.isascii() or not dir.isdigit() or len(dir) not in (2, 3):
+            continue
+        file_path=path+"/"+dir+"/etc/php.ini"
+        php_bin = os.path.join(path, dir, "bin", "php")
+        if os.path.isfile(file_path) and os.path.isfile(php_bin):
+            #获取文件内容
+            try:
+                php_ini = public.readFile(file_path)
+                #查找expose_php
+                if re.search("\nexpose_php\\s*=\\s*(\\w+)",php_ini):
+                    expose_php = re.search("\nexpose_php\\s*=\\s*(\\w+)",php_ini).groups()[0]
+                    if expose_php.lower() == "off":
+                        pass
+                    else:
+                        resulit.append(dir)
+            except:
+                pass
     if resulit:
         return False, "The affected php versions are as follows: ["+",".join(resulit)+"], please set expose_php to Off in php.ini"
     else:

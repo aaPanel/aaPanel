@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "Logs list"
+			},
+			"pro": {
+				"auditDescription": "Collect, analyze and audit information such as various operations, events, and abnormal situations recorded by the system, network, and application programs.",
+				"auditFeature": "Analyze and parse common logs",
+				"auditLoginActivity": "Track user login activity",
+				"auditTitle": "Logs Audit - introduction",
+				"auditTroubleshooting": "Simplify server troubleshooting",
+				"ftpDescription": "Record FTP user client login log and file operation log information",
+				"ftpFeature": "Record and view the current FTP login log and operation log",
+				"ftpLoginActivity": "Track FTP login activity",
+				"ftpTitle": "FTP logs - introduction",
+				"ftpUserOperations": "Audit FTP user operations",
+				"sshDescription": "Record current SSH login logs information",
+				"sshFailedLogins": "Identify failed login attempts",
+				"sshFeature": "Record and view the current SSH login logs",
+				"sshLoginSources": "Trace login sources and activity",
+				"sshTitle": "SSH login logs - introduction"
+			},
+			"software": {
+				"ftp": "FTP Logs"
+			},
+			"tabs": {
+				"ssh": "SSH Login Logs"
+			}
+		}
+	}
+}

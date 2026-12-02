@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "فضای ذخیره‌سازی FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "ایجاد و سازماندهی پوشه ها به طور مستقیم در {storage}",
+				"benefitTransfer": "انتقال فایل ها و پوشه ها بدون دانلود میانگین",
+				"demo": "{storage} تظاهرات انتقال",
+				"description": "مرور پوشه های محلی و از راه دور، یک طرف به یک، انتقال آیتم ها در هر جهت، و مدیریت {storage} بدون ترک aaPanel.",
+				"fileName": "نام فایل",
+				"highlight": "محل و {storage}",
+				"localFiles": "فایل های محلی",
+				"operation": "عملیات",
+				"redeem": "استفاده از کوپن و فعال‌سازی",
+				"selectLocal": "انتخاب تمام فایل های محلی",
+				"selectRemote": "انتخاب تمام فایل های از راه دور",
+				"sendToLocal": "ارسال به محلی",
+				"title": "انتقال فایل ها بین",
+				"voucher": "کوپن Pro دارید؟",
+				"sendToStorage": "ارسال به {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "مسدود کردن تغییرات فایل های مخرب یا غیر مجاز قبل از تغییر اعمال می شود.",
+				"benefitRecords": "بررسی اقدامات مسدود شده، هشدارها و فعالیت های حفاظت از یک مکان.",
+				"benefitWhitelist": "اجازه دادن به فرآیندهای و کاربران قابل اعتماد از طریق قوانین سفید لیست سفارشی.",
+				"demo": "تامپر حفاظت از فایل ها",
+				"demoLabels": {
+					"active": "حفاظت فعال است",
+					"alerts": "هشدار فعال",
+					"blockedChanges": "تغییرات مسدود شده",
+					"changePermissions": "تغییر مجوزها",
+					"changeType": "نوع تغییر",
+					"changesBlocked": "تغییرات مسدود شده",
+					"count": "فرمانده",
+					"createDirectory": "ایجاد دایرکتوری",
+					"createFile": "ایجاد فایل",
+					"days": "431 روز",
+					"daysProtected": "روزهای محافظت شده",
+					"deleteBlocked": "حذف مسدود شده",
+					"deleteDirectory": "دایرکتوری حذف",
+					"modifyFile": "تغییر فایل",
+					"monitored": "تغییرات فایلهای و دایرکتوری در حال نظارت است",
+					"noAlerts": "بدون هشدار فعال",
+					"normal": "همه سیستم های عادی",
+					"productTitle": "تامپر برای کسب و کار",
+					"protectedDirectory": "دایرکتوری محافظت شده",
+					"protectedFor": "محافظت شده برای",
+					"realTime": "در زمان واقعی",
+					"renameFile": "نام فایل",
+					"rulesEnforced": "قوانین اعمال شده",
+					"sinceEnabled": "از آنجایی که حفاظت امکان پذیر است",
+					"today": "امروز 12",
+					"viewTypes": "مشاهده همه انواع",
+					"writeBlocked": "نوشتن مسدود",
+					"writeFile": "نوشتن فایل"
+				},
+				"description": "با جلوگیری از دستکاری در سطح هسته، مسدودسازی تغییرات در لحظه، قواعد فهرست مجاز و گزارش‌های امنیتی دقیق، از فایل‌ها و پوشه‌های حیاتی محافظت کنید.",
+				"highlight": "تغییرات فایلهای غیر مجاز",
+				"redeem": "استفاده از کوپن و فعال‌سازی",
+				"title": "جلوگیری از",
+				"titleSuffix": "",
+				"voucher": "کوپن Pro دارید؟"
+			}
+		}
+	}
+}

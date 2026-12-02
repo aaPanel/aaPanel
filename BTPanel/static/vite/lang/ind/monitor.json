@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "Status pemantauan",
-			"index_2": "Jumlah hari untuk menyimpan: ",
+			"index_2": "Retensi data (hari): ",
 			"index_3": "Memodifikasi",
 			"index_4": "Log Bersih",
 			"index_5": "Harap masukkan jumlah hari untuk menghemat",

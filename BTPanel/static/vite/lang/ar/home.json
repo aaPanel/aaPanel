@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "عرض لفترة محدودة",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -175,7 +175,7 @@
 			"index_36": "إصلاح اللوحة",
 			"index_37": "يؤدي إصلاح اللوحة إلى حل المشكلات المختلفة غير المتوقعة",
 			"index_38": "Delay update",
-			"index_39": "Notice",
+			"index_39": "إشعار",
 			"index_40": "Automatic updates are executed in the background. In rare cases (such as network issues or stalled processes), the panel service may become inaccessible after an update.",
 			"index_41": "If the panel cannot be accessed after updating, please run the command {cmd} manually in the server terminal and check whether the panel returns to normal.",
 			"index_42": "If the issue persists, Email us anytime: {email}",
@@ -365,6 +365,14 @@
 						"title": "أداة إنشاء مواقع الويب بالذكاء الاصطناعي",
 						"description": "قم ببناء موقع ويب مذهل في ثوانٍ باستخدام الذكاء الاصطناعي.",
 						"action": "ابدأ البناء"
+					},
+					"go": {
+						"description": "نشر وإدارة تطبيق Go.",
+						"title": "إنشاء مشروع Go"
+					},
+					"python": {
+						"description": "نشر وإدارة تطبيق Python.",
+						"title": "إنشاء مشروع Python"
 					}
 				}
 			},
@@ -486,7 +494,10 @@
 					"reading": "قراءة ملفات المشروع وتبعياته...",
 					"checking": "التحقق من التكوين والنسخ الاحتياطية لقاعدة البيانات...",
 					"detecting": "الكشف عن نوع المشروع ووقت التشغيل...",
-					"complete": "اكتمل التحليل. جارٍ إعداد المراجعة..."
+					"complete": "اكتمل التحليل. جارٍ إعداد المراجعة...",
+					"failedTitle": "فشل تحليل المشروع",
+					"failedDescription": "تعذر إكمال التحليل. ارجع إلى الإعدادات وحاول مرة أخرى.",
+					"queryFailed": "تعذر جلب تقدم التحليل. جارٍ إعادة المحاولة تلقائيًا..."
 				},
 				"review": {
 					"title": "مراجعة إعدادات المشروع",
@@ -497,7 +508,7 @@
 					"domain": "اسم النطاق",
 					"applySsl": "التقدم بطلب للحصول على SSL",
 					"domainRequiredHint": "مطلوب لمواقع PHP والمواقع الثابتة.",
-					"domainOptionalHint": "اختياري. اتركه فارغًا إذا كان سيتم الوصول إلى التطبيق عن طريق IP والمنفذ.",
+					"domainOptionalHint": "اترك الحقل فارغًا للوصول إلى التطبيق عبر عنوان IP والمنفذ.",
 					"projectName": "اسم المشروع",
 					"phpVersion": "نسخة PHP",
 					"nodeVersion": "إصدار Node.js",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "موقع PHP",
 						"node": "مشروع Node.js",
-						"static": "موقع ويب ثابت"
-					}
+						"static": "موقع ويب ثابت",
+						"go": "مشروع Go",
+						"python": "مشروع Python"
+					},
+					"environmentValues": "المتغيرات",
+					"environmentValuesHint": "أدخل متغيرًا واحدًا بصيغة KEY=value في كل سطر.",
+					"environmentFile": "ملف متغيرات البيئة",
+					"pythonInterpreterHint": "اختر بيئة أو أدخل المسار المطلق للمفسر. لا يمكن استخدام بيئة pyenv الخاصة باللوحة."
 				},
 				"database": {
 					"title": "استيراد قاعدة البيانات",
@@ -605,7 +622,12 @@
 					"databaseFileRequired": "الرجاء تحديد نسخة احتياطية لقاعدة البيانات",
 					"databaseCredentialsRequired": "مطلوب اسم قاعدة البيانات والمستخدم وكلمة المرور",
 					"databaseFormat": "حدد ملف النسخ الاحتياطي SQL أو SQL.GZ أو GZ",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "استخدم الأحرف والأرقام والشرطات السفلية فقط.",
+					"goDomainPortInvalid": "لا يمكن لنطاقات مشاريع Go استخدام المنفذ 443.",
+					"pythonProjectNameInvalid": "لا يمكن أن يحتوي اسم المشروع على الأحرف التالية: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "أدخل المسار المطلق لمفسر Python خارج بيئة pyenv الخاصة باللوحة.",
+					"pythonEntryRequired": "يرجى إدخال مسار ملف بدء التطبيق."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "إطلاق مشروع Node.js",
 					"description": "تهيئة هياكل المجلدات القياسية، وتشغيل البرامج النصية، وتكوين مسارات المنافذ.",
 					"submit": "إطلاق مشروع Node.js"
+				},
+				"go": {
+					"description": "تكوين تطبيق Go وتشغيله.",
+					"submit": "إنشاء مشروع Go",
+					"title": "إنشاء مشروع Go"
+				},
+				"python": {
+					"appNameInvalid": "أدخل اسم تطبيق صالح، مثل app أو application.",
+					"asgiHint": "يتطلب وضع ASGI وجود gunicorn و uvicorn-worker في البيئة المحددة.",
+					"description": "قم بتكوين بيئة Python وإعدادات تشغيل التطبيق.",
+					"entryInvalid": "أدخل مسار إدخال Python نسبيًا، مثل app.py أو myproject/wsgi.py.",
+					"entryPlaceholder": "app.py أو myproject/wsgi.py",
+					"nameInvalid": "استخدم من 1 إلى 64 حرفًا أو رقمًا أو شرطة أو شرطة سفلية، بدءًا بحرف أو رقم.",
+					"pathInvalid": "أدخل مسار مشروع مطلق يبدأ بـ /.",
+					"requirementsInvalid": "اختر ملف تبعيات بصيغة .txt أو .in.",
+					"requirementsPlaceholder": "اختر requirements.txt",
+					"resetCommand": "إعادة التعيين إلى الافتراضي",
+					"submit": "إنشاء مشروع Python",
+					"title": "إنشاء مشروع Python",
+					"userInvalid": "أدخل اسم مستخدم نظام صالح."
 				}
 			},
 			"fields": {
@@ -662,7 +704,10 @@
 				"targetHostPlaceholder": "عنوان IP أو نطاق الهدف (مثال: 127.0.0.1)",
 				"httpHostHeader": "رأس مضيف HTTP",
 				"proxyCache": "ذاكرة تخزين مؤقت للوكيل",
-				"enableProxyCaching": "تمكين التخزين المؤقت للوكيل"
+				"enableProxyCaching": "تمكين التخزين المؤقت للوكيل",
+				"directory": "مسار الموقع الإلكتروني",
+				"projectRemark": "ملاحظة المشروع",
+				"repositoryHelp": "كيف تحصل عليه؟"
 			},
 			"validation": {
 				"domainRequired": "النطاق لا يمكن أن يكون فارغاً",
@@ -682,7 +727,9 @@
 				"portInvalid": "يرجى إدخال منفذ صالح",
 				"portFrameworkMismatch": "المنفذ لا يتطابق مع الإطار المحدد",
 				"protocolRequired": "يرجى اختيار بروتوكول",
-				"targetHostRequired": "المضيف الهدف لا يمكن أن يكون فارغاً"
+				"targetHostRequired": "المضيف الهدف لا يمكن أن يكون فارغاً",
+				"databaseUserMaxLength": "لا يمكن أن يتجاوز الحساب 16 حرفًا",
+				"directoryRequired": "يرجى تحديد مسار الموقع الإلكتروني"
 			},
 			"progress": {
 				"processing": "معالجة",
@@ -696,8 +743,11 @@
 					"wordpress": "وكيل عكسي",
 					"php": "وكيل عكسي",
 					"nodeFramework": "وكيل عكسي",
-					"proxy": "وكيل عكسي"
-				}
+					"proxy": "وكيل عكسي",
+					"go": "Go"
+				},
+				"minimizedDescription": "النشر قيد التنفيذ. انقر للاستعادة.",
+				"minimizedTitle": "نشر الموقع الإلكتروني"
 			},
 			"success": {
 				"title": "تم بنجاح! موقعك أصبح على الهواء رسمياً.",
@@ -749,15 +799,67 @@
 					"wordpressButton": "الموقع - مشروع PHP",
 					"phpButton": "الموقع - مشروع PHP",
 					"proxyButton": "الموقع - مشروع الوكيل",
-					"nodeButton": "الموقع - مشروع Node.js"
+					"nodeButton": "الموقع - مشروع Node.js",
+					"goButton": "الموقع - مشروع Go",
+					"goPrefix": "تلميح: يمكن إدارة التكوين المتقدم وإعدادات المشروع من ",
+					"goSuffix": ".",
+					"pythonButton": "الموقع - مشروع Python",
+					"pythonPrefix": "تلميح: يمكن إدارة التكوين المتقدم وإعدادات المشروع من ",
+					"pythonSuffix": "."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "النطاق العام",
+				"goDomains": "النطاقات",
+				"goExecutable": "الملف التنفيذي",
+				"goManage": "إدارة مشروع Go",
+				"goPort": "المنفذ",
+				"goProjectName": "اسم المشروع",
+				"goRunUser": "مستخدم التشغيل"
+			},
+			"environmentFile": {
+				"hint": "استخدم أزواج KEY=value، واحدًا في كل سطر. تتم قراءة الملف في متصفحك.",
+				"readError": "تعذر قراءة هذا الملف. يرجى اختياره مرة أخرى.",
+				"title": "اختيار ملف البيئة"
+			},
+			"site_go_add_validation_environment_invalid": "يجب أن تستخدم متغيرات البيئة الصيغة KEY=VALUE، واحدًا في كل سطر",
+			"site_go_add_validation_port_invalid": "يرجى إدخال منفذ مشروع صالح",
+			"site_python_form_variable_file": "التحميل من ملف",
+			"site_python_form_variable_text": "تحديد المتغيرات"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "استخدام مساحة القرص: {value}",
+			"spaceWarning": "استخدام مساحة القرص مرتفع جدًا",
+			"usage": "الاستخدام",
+			"diskUsage": "استخدام القرص",
+			"basicInfo": "معلومات أساسية",
+			"inodeInfo": "معلومات الـ Inode",
+			"inodeUsage": "معدل استخدام الـ Inode",
+			"status": "حالة النظام",
+			"usageHint": "انقر على فئة لعرض دليلها الرئيسي والإجراءات المتاحة.",
+			"statsSchedule": "يتم تحديث الإحصاءات يوميًا في الساعة 2 صباحًا، وإعادة التشغيل لا تنفذها فورًا",
+			"statistics": "الإحصاءات",
+			"statsScope": "التحكم في إحصاءات الفئات لجميع الأقراص",
+			"statsPaused": "الإحصاءات متوقفة مؤقتًا لجميع الأقراص، مع الاحتفاظ بالنتائج الحالية",
+			"statsPending": "ستكون الإحصاءات الأولى جاهزة في الساعة 2 صباحًا",
+			"updatedAt": "آخر تحديث: {time}",
+			"projectFiles": "ملفات المشاريع/المواقع",
+			"databases": "قواعد البيانات",
+			"backups": "النسخ الاحتياطية",
+			"systemLogs": "النظام والسجلات",
+			"otherFiles": "ملفات أخرى",
+			"statusNormal": "طبيعي",
+			"statusWarning": "تحذير",
+			"statusPending": "قيد الانتظار",
+			"usageAlarm": "تنبيه السعة",
+			"alarmThreshold": "الإشعار عند {threshold}",
+			"inodeUsedPercent": "المستخدم {value}",
+			"inodeHealthy": "سعة الـ Inode طبيعية.",
+			"inodeUsageLabel": "استخدام الـ Inode: {value}",
+			"analysisFailed": "تعذّر فتح تحليل القرص. يُرجى المحاولة لاحقًا."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		}
 	}
 }

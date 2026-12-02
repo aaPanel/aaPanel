@@ -475,7 +475,7 @@
 	"46e4c9ef8686e58a89edb553aba6d938": "循環",
 	"8237775f7579f281dda0dd6b68428577": "{0} sec",
 	"57b028140bd0fef8028c33ad6f42b1ab": "*無參數的URL",
-	"d931070f81b0ef871e826c6dbb4ea19c": "時間",
+	"d931070f81b0ef871e826c6dbb4ea19c": "次",
 	"2d5cc554c126edb041901fa7d79b558b": "秒",
 	"2c77b4674fbea34ac11d0ee8e6233198": "將CC防禦設置為單個URL，建議的最小範圍為60秒和30次",
 	"13c576ffccd0ad121dd4c8998835a576": "URL內容不能為空！",
@@ -1469,7 +1469,7 @@
 	"53427ab4452bd30864fa3bf1aa94e187": "假設uri地址： /admin/admin.php參數名：測試參數值：bt.cn",
 	"234dfa88bfce552a856012dafb22615a": "正確的訪問方式： /admin/admin.php?test = bt.cn",
 	"20fa97dc37a527b49ccf3b1cbaa3a22a": "單IP{index_2}秒內累計請求同一url超過{index_1}次，觸發cc防禦，封鎖此ip {index_3}秒",
-	"4bf9a40ea9a2f258c0857743c911043e": "地區人機驗證：選中的地區自動開啟增強模式，驗證模式：{index_1}，訪問時間：{index_2}秒，如驗證失敗：{index_3}次",
+	"4bf9a40ea9a2f258c0857743c911043e": "地區人機驗證：選中的地區自動開啟增強模式，驗證模式：{index_1}，訪問時間：{index_2}秒，如驗證失敗：{index_3}次，封鎖：{index_4}秒",
 	"d6db6c37c7ff6a475a9a45a7e62d34dc": "瀏覽器驗證：驗證是否為正常瀏覽器請求，若打開後網站訪問異常，請關閉它",
 	"055703d0395532b189c80eec6463b212": "擴展名，不包含點（。），示例：sql",
 	"7a998193837f44d0ac1cd9449f5a47ef": "禁止文件類型上傳【{0}】",
@@ -2369,5 +2369,6 @@
 	"c20474ffc1b2cbd4a6bfa88d36926deb": "訪問來源 TOP 50",
 	"b6f05e5ddde1ec63d992d61144452dfa": "來源（Referer）",
 	"88183b946cc5f0e8c96b2e66e1c74a7e": "未知",
-	"e0aebee1064dd8704f2e5c93f016bd2e": "TOP 10"
+	"e0aebee1064dd8704f2e5c93f016bd2e": "TOP 10",
+	"11894e50631c26cb99ceeb37f4ae5f65": "次"
 }

@@ -157,7 +157,7 @@
 	"cc071e0a017a53461630e82d8188cc24": "Habilite la contraseña segura para el panel, reglas:",
 	"6658eb7fa2b77b99e2ff2bf9b87a7db8": "Longitud 8, existen letras, números y caracteres de la caja superior y minúscula",
 	"1e95c0409f45ab73d692fd5b5a5a470a": "{0} contraseña segura",
-	"ce9a3c6c3ba54d136f199c36d2a055ec": "Una vez habilitado la contraseña segura, se juzgará la complejidad de la contraseña. Regla: {Tips_}",
+	"ce9a3c6c3ba54d136f199c36d2a055ec": "Una vez habilitado la contraseña segura, se juzgará la complejidad de la contraseña. Regla: {tips_}",
 	"409e1fb9e0186c352da7fab1ffa90baa": "Cuando se apaga la contraseña segura, el inicio de sesión de contraseña ya no verificará la complejidad de la contraseña",
 	"eae639a70006feff484a39363c977e24": "Dominio",
 	"6d211b447f96df892ad27fa87f656d5f": "Establezca un nombre de dominio para el panel, ",

@@ -84,7 +84,8 @@
 			"index_44": "Économisez jusqu'à $ {0}",
 			"index_45": "Autre paiement",
 			"index_46": "Convertir automatiquement la monnaie de paiement en fonction de votre emplacement",
-			"index_47": "Payer maintenant"
+			"index_47": "Payer maintenant",
+			"index_48": "Paiement en cours. Ce message se fermera lorsque vous fermerez la fenêtre de paiement."
 		},
 		"BindAccount": {
 			"index_1": "Lier le compte Aapanel",

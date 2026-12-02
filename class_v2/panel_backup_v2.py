@@ -13,6 +13,7 @@
 import json
 import os
 import re
+import shlex
 import sys
 import time
 from typing import Tuple, Union, Optional
@@ -26,6 +27,11 @@ if not 'class_v2/' in sys.path:
 import public
 
 _VERSION = 2.0
+
+
+def _is_split_cloud_path(path):
+    name = os.path.basename(str(path or '').rstrip('/'))
+    return bool(re.search(r'_split(?:-\(\d+\))?$', name))
 
 
 class backup:
@@ -114,6 +120,7 @@ class backup:
 
         self._cloud_new = None
         self._cloud = cloud_object
+        self._last_cloud_upload_path = None
         self.cron_info = None
         self.echo_id = cron_info.get('echo')
         if cron_info and 'echo' in cron_info.keys():
@@ -288,27 +295,30 @@ class backup:
         :param data_type: 数据类型 site/database/path, 需遵循云对象 build obj name 要求
         """
 
-        if self._cloud._title == "Google Drive":
-            # Google Drive upload_path 特殊处理
-            upload_path = upload_path.rstrip('/')
-            upload_path = os.path.dirname(upload_path)
-
         backup_size = os.path.getsize(abs_file)
         # 判断是否 大于 5 GB 进行切割上传
 
+        self._last_cloud_upload_path = None
         split_type_flag = self.cron_info.get("split_type", "") != "size"
         split_val_flag = backup_size // 1024 // 1024 > self.cron_info.get("split_value", 0)
-        if all([
+        should_split = all([
             self.cron_info.get("split_type"),
             self.cron_info.get("split_value"),
             backup_size >= self._SPLIT_SIZE,
             (split_type_flag or split_val_flag),
-        ]):
-            is_status, err = self.split_upload_file(abs_file, upload_path)
+        ])
+        if self._cloud._title == "Google Drive" and should_split:
+            # 切割上传需要目录；普通上传保留完整对象路径，由上传层拆出目录。
+            upload_path = os.path.dirname(upload_path.rstrip('/'))
+
+        if should_split:
+            is_status, split_result = self.split_upload_file(abs_file, upload_path)
             if is_status is False:
                 remark = "Backup to " + self._cloud._title
-                self.send_failture_notification(err, target=f"{obj_name}|{data_type}", remark=remark)
+                self.send_failture_notification(split_result, target=f"{obj_name}|{data_type}", remark=remark)
                 return False
+            self._last_cloud_upload_path = split_result
+            return True
         else:  # 正常上传
             error_msg = ""
             if self._cloud._title != "S3 Storage":
@@ -344,6 +354,7 @@ class backup:
 
     def cloud_upload_ctrller(self, *args, **kwargs) -> Optional[bool]:
         """异常处理重试的上传控制器, (失败重试需要云对象支持)"""
+        self._last_cloud_upload_path = None
         fial_count = 0
         res = None
         while fial_count <= 2:  # 防止CloudApi限流
@@ -453,7 +464,7 @@ class backup:
                 abs_file=backup_path, upload_path=upload_path, obj_name=spath, data_type=self.path_data_type
             )
             if res:
-                upload_path = upload_path.lstrip("/")
+                upload_path = str(self._last_cloud_upload_path or upload_path).replace('\\', '/').lstrip('/')
                 # 云端路径入库
                 pdata["filename"] = f"{self.cron_info.get("backupTo", "unknown")}|{upload_path}"
                 public.M("backup").insert(pdata)
@@ -508,25 +519,27 @@ class backup:
         num = len(backups) - int(save)
         if num > 0:
             for backup in backups:
-                if backup['filename'].find('|') != -1:
-                    # 处理目录备份到云
-                    tmp = backup['filename'].split('|')
-                    abs_file_name = tmp[-1]
-                else:  # 是本地
-                    abs_file_name = backup['filename']
+                if num < 1:
+                    break
+                num -= 1
+                raw_filename = str(backup.get('filename', '') or '')
+                is_remote = '|' in raw_filename
+                abs_file_name = raw_filename.split('|')[-1] if is_remote else raw_filename
 
-                file_name = os.path.basename(abs_file_name)
-
-                # 尝试删除本地文件
-                if os.path.exists(abs_file_name):
-                    os.remove(abs_file_name)
-
-                # 尝试删除远程文件
-                if self._cloud:
-                    if file_name.endswith("_split"):  # 是否为切割文件
-                        self._cloud_new.cloud_delete_dir(file_name)
+                if is_remote:
+                    if not self._cloud:
+                        continue
+                    if _is_split_cloud_path(abs_file_name):  # 是否为切割目录
+                        deleted = bool(self._cloud_new.cloud_delete_dir(abs_file_name))
                     else:  # 统一删除云函数入口
-                        self._cloud_new.cloud_delete_file(abs_file_name)
+                        deleted = bool(self._cloud_new.cloud_delete_file(abs_file_name))
+                    if not deleted:
+                        continue
+                else:
+                    # 本地文件不存在时也允许清理失效数据库记录
+                    if os.path.exists(abs_file_name):
+                        os.remove(abs_file_name)
+                    deleted = True
 
                 if not abs_file_name.startswith("/"):
                     abs_file_name = "/" + abs_file_name
@@ -536,9 +549,6 @@ class backup:
 
                 # 从数据库清理
                 public.M('backup').where('id=?', (backup['id'],)).delete()
-                num -= 1
-                if num < 1:
-                    break
 
     # 压缩目录
     def backup_path_to(
@@ -634,48 +644,58 @@ class backup:
         num = len(backups) - int(save)
         if num > 0:
             for backup in backups:
+                if num < 1:
+                    break
+                num -= 1
                 try:
-                    # 从数据库清理
-                    if not if_wp:
-                        public.M('backup').where('id=?', (backup['id'],)).delete()
-                    else:
-                        public.M('wordpress_backups').where('id=?', (backup['id'],)).delete()
-
-                    if os.path.exists(backup.get('filename', '')):
-                        os.remove(backup['filename'])
-                        self.echo_info(public.lang(
-                            'Expired backup files have been cleaned from disk: {}', backup['filename'])
-                        )
-                    # 尝试删除远程site文件
-                    elif backup.get('filename', '').find('|') != -1 and self._cloud and data_type == 'site':
+                    filename = str(backup.get('filename', '') or '')
+                    deleted = False
+                    if '|' in filename and self._cloud and data_type == 'site':
                         try:
-                            tmp = backup['filename'].split('|')
-                            backup['filename'] = tmp[0]
-                            backup['name'] = tmp[-1]
+                            remote_path = filename.split('|')[-1].replace('\\', '/').lstrip('/')
                             siteName = public.M('sites').where('id=?', (backup['pid'],)).getField('name')
-                            site_backup_dir = self._cloud_new.backup_path
-                            fname = backup['name']
-                            dfile = os.path.join(site_backup_dir, 'site', siteName, fname)
-                            res = self._cloud_new.cloud_delete_file(dfile, 'site')
+                            if remote_path and '/' not in remote_path and siteName:
+                                site_backup_dir = str(self._cloud_new.backup_path or '').replace('\\', '/').strip('/')
+                                remote_path = '/'.join(
+                                    part.strip('/') for part in (site_backup_dir, 'site', siteName, remote_path)
+                                    if part and part.strip('/')
+                                )
+                            if not remote_path:
+                                res = False
+                            elif _is_split_cloud_path(remote_path):
+                                res = bool(self._cloud_new.cloud_delete_dir(remote_path))
+                            else:
+                                res = bool(self._cloud_new.cloud_delete_file(remote_path))
                             if res:
-                                remote_name = backup.get('name', '')
-                                if not remote_name:
-                                    remote_name = backup.get('filename', '').split('|')[-1]
-                                remote_path = os.path.join(self._cloud.backup_path, 'site', siteName, remote_name)
                                 self.echo_info(
                                     public.lang(
                                         'Expired backup files have been cleaned from {}: {}', target, remote_path
                                     ))
-                            return res
-                        except Exception:
+                                deleted = True
+                        except Exception as e:
+                            self.echo_error(str(e))
                             continue
+                    elif os.path.exists(filename):
+                        os.remove(filename)
+                        self.echo_info(public.lang(
+                            'Expired backup files have been cleaned from disk: {}', filename)
+                        )
+                        deleted = True
                     else:
+                        # 本地文件已不存在且不是云端记录，清理失效数据库记录即可
+                        deleted = data_type == 'site' and '|' not in filename
+
+                    if not deleted:
                         continue
-                except Exception:
+
+                    # 删除成功后再清理数据库记录，避免远端删除失败后丢失可恢复记录
+                    if not if_wp:
+                        public.M('backup').where('id=?', (backup['id'],)).delete()
+                    else:
+                        public.M('wordpress_backups').where('id=?', (backup['id'],)).delete()
+                except Exception as e:
+                    self.echo_error(str(e))
                     continue
-                num -= 1
-                if num < 1:
-                    break
 
     # 备份指定站点
     def backup_site(self, siteName, save: int = 3, exclude: list = None, echo_id=None) -> str | bool:
@@ -766,7 +786,6 @@ class backup:
 
         # cloud part
         if self._cloud:
-            cloud_file_name = dfile + '|' + self._cloud._name + '|' + fname
             basename = os.path.basename(dfile)
             upload_path = os.path.join(self._cloud_new.backup_path, "site", siteName, basename)
             self.echo_info(public.lang("Uploading to {}, please wait...".format(self._cloud._title)))
@@ -774,6 +793,8 @@ class backup:
                 abs_file=dfile, upload_path=upload_path, obj_name=siteName, data_type="site"
             )
             if res:
+                record_upload_path = str(self._last_cloud_upload_path or upload_path).replace('\\', '/').lstrip('/')
+                cloud_file_name = dfile + '|' + self._cloud._name + '|' + record_upload_path
                 # insert data
                 if find['project_type'] != 'WP2':
                     public.M('backup').insert({
@@ -1062,7 +1083,7 @@ class backup:
                 abs_file=backup_path, upload_path=upload_path, obj_name=db_name, data_type=self.db_data_type
             )
             if res:
-                upload_path = upload_path.lstrip("/")
+                upload_path = str(self._last_cloud_upload_path or upload_path).replace('\\', '/').lstrip('/')
                 # 云端路径入库
                 pdata["filename"] = f"{self.cron_info.get("backupTo", "unknown")}|{upload_path}"
                 public.M("backup").insert(pdata)
@@ -2035,8 +2056,8 @@ Please handle it as soon as possible""".format(
 
             upload_path_temp = os.path.join(upload_dir, name)
             if not self._cloud_new.cloud_upload_file(path, upload_path_temp):
-                public.ExecShell("chattr -i -R {split_dir}".format(split_dir=save_dir))
-                public.ExecShell("rm -rf {}".format(save_dir))
+                public.ExecShell("chattr -i -R {}".format(shlex.quote(save_dir)))
+                public.ExecShell("rm -rf {}".format(shlex.quote(save_dir)))
                 error_msg = "Backup task execution failed."
                 if hasattr(self._cloud, "error_msg"):
                     if self._cloud.error_msg:
@@ -2047,8 +2068,8 @@ Please handle it as soon as possible""".format(
                 return False, error_msg
 
         self.echo_info("Successfully uploaded to {}".format(self._cloud._title))
-        public.ExecShell("chattr -i -R {split_dir}".format(split_dir=save_dir))
-        public.ExecShell("rm -rf {}".format(save_dir))
+        public.ExecShell("chattr -i -R {}".format(shlex.quote(save_dir)))
+        public.ExecShell("rm -rf {}".format(shlex.quote(save_dir)))
         return True, upload_dir
 
     def split_file(self,
@@ -2103,14 +2124,15 @@ Please handle it as soon as possible""".format(
 
         if not split_file_ext:
             split_file_ext = ".bt_split"
-        split_file_shell = "--additional-suffix={split_file_ext}".format(split_file_ext=split_file_ext)
+        split_file_shell = "--additional-suffix={split_file_ext}".format(
+            split_file_ext=shlex.quote(str(split_file_ext)))
 
-        shell = "cd '{save_dir}' && split {split_file_option} --numeric-suffixes=1 --suffix-length={split_length} {split_file_shell} '{file_path}' {split_file_name}".format(
-            save_dir=save_dir,
-            split_file_option=split_file_option,
+        shell = "cd {save_dir} && split {split_file_option} --numeric-suffixes=1 --suffix-length={split_length} {split_file_shell} {file_path} {split_file_name}".format(
+            save_dir=shlex.quote(save_dir),
+            split_file_option=shlex.quote(str(split_file_option)),
             split_length=len(str(split_num)),
-            file_path=file_path,
-            split_file_name=split_file_name,
+            file_path=shlex.quote(file_path),
+            split_file_name=shlex.quote(split_file_name),
             split_file_shell=split_file_shell,
         )
         public.ExecShell(shell)
@@ -2134,7 +2156,7 @@ Please handle it as soon as possible""".format(
         split_config_path = os.path.join(save_dir, "split_config.bt_split_json")
         public.writeFile(split_config_path, json.dumps(split_config_info))
 
-        public.ExecShell("chattr +i -R {split_dir}".format(split_dir=save_dir))
+        public.ExecShell("chattr +i -R {}".format(shlex.quote(save_dir)))
         return True, split_config_info
 
     def get_backup_dir(self, db_find: dict, args: dict, db_type: str) -> str:
@@ -2251,18 +2273,52 @@ Please handle it as soon as possible""".format(
     def get_remote_save_mkdir(self, remote):
         try:
             backup_path = ''
-            if remote == 'aws_s3':
+            remote_name = str(remote or '').strip()
+            if remote_name in ('aws_s3', 'S3 Storage', 'AWS S3'):
                 path = "/www/server/panel/plugin/aws_s3/config.conf"
                 conf = public.readFile(path)
-                backup_path = conf.split('|')[-2].strip()
-            elif remote == 'ftp':
+                parts = conf.split('|') if conf else []
+                backup_path = parts[3].strip() if len(parts) > 3 else ''
+            elif remote_name in ('ftp', 'FTP Storage'):
                 path = "/www/server/panel/plugin/ftp/ftp.config.conf"
-                conf = json.loads(public.readFile(path))
-                backup_path = conf.get('backup_path')
-            elif remote == 'gdrive':
+                if not os.path.exists(path):
+                    path = "/www/server/panel/data/ftpAS.conf"
+                conf = public.readFile(path)
+                if conf and os.path.isfile('/www/server/panel/plugin/ftp/aes_status'):
+                    try:
+                        key = public.readFile('/www/server/panel/data/a_pass.pl')
+                        conf = public.aes_decrypt(conf, key)
+                    except Exception:
+                        pass
+                if isinstance(conf, str):
+                    try:
+                        conf = json.loads(conf)
+                    except Exception:
+                        try:
+                            key = public.readFile('/www/server/panel/data/a_pass.pl')
+                            conf = public.aes_decrypt(conf, key)
+                        except Exception:
+                            pass
+                        if isinstance(conf, str):
+                            try:
+                                conf = json.loads(conf)
+                            except Exception:
+                                parts = conf.split('|')
+                                conf = {'backup_path': parts[3]} if len(parts) >= 4 else {}
+                backup_path = conf.get('backup_path', '') if isinstance(conf, dict) else ''
+            elif remote_name in ('gdrive', 'Google Drive'):
                 backup_path = 'bt_backup'
-            elif remote == 'gcloud_storage':
+            elif remote_name in ('gcloud_storage', 'Google Cloud', 'Google Cloud Storage'):
                 backup_path = 'bt_backup'
+            elif remote_name in ('msonedrive', 'Microsoft OneDrive'):
+                backup_path = 'bt_backup'
+                path = "/www/server/panel/plugin/msonedrive/config.conf"
+                try:
+                    conf = json.loads(public.readFile(path) or '{}')
+                    if isinstance(conf, dict):
+                        backup_path = str(conf.get('backup_path') or backup_path).strip() or backup_path
+                except Exception:
+                    pass
 
             return backup_path
         except Exception as e:

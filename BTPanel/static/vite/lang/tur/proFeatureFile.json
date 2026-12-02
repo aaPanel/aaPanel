@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "FTP depolama alanı"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Dosyaları doğrudan {storage}'de oluşturun ve düzenleyin",
+				"benefitTransfer": "Dosyaları ve klasörleri orta indirme olmadan hareket ettirin",
+				"demo": "{storage} transfer gösterisi",
+				"description": "Yerel ve uzaktan dosyaları bir taraftan, her yönde öğeleri aktarın ve aaPanel'den ayrılmadan {storage}'i yönetin.",
+				"fileName": "Dosya Adı",
+				"highlight": "yerel ve {storage} arasında hareket ettirin",
+				"localFiles": "Yerel dosyalar",
+				"operation": "İşlem",
+				"redeem": "Kuponu kullan ve etkinleştir",
+				"selectLocal": "Tüm yerel dosyaları seçin",
+				"selectRemote": "Tüm uzaktan dosyaları seçin",
+				"sendToLocal": "Yerel Gönder",
+				"title": "Dosyaları",
+				"voucher": "Pro kuponunuz var mı?",
+				"sendToStorage": "Gönder {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Değişiklikler uygulanmadan önce zararlı veya yetkisiz dosya değişikliklerini engelleme.",
+				"benefitRecords": "Bir yerden engellenmiş eylemleri, uyarıları ve koruma faaliyetlerini inceleyin.",
+				"benefitWhitelist": "Güvenilir süreçleri ve kullanıcıları özelleştirilebilir beyaz listeler kuralları aracılığıyla izin verin.",
+				"demo": "Dosya tamper koruma gösterisi",
+				"demoLabels": {
+					"active": "Koruma etkin",
+					"alerts": "Aktif uyarı",
+					"blockedChanges": "Bloklanmış değişiklikler",
+					"changePermissions": "izin değişikliği",
+					"changeType": "Değişim türü",
+					"changesBlocked": "Değişiklikler engellendi",
+					"count": "Sayı",
+					"createDirectory": "Directory oluşturma",
+					"createFile": "Dosya oluşturma",
+					"days": "431 gün",
+					"daysProtected": "Korunan Günler",
+					"deleteBlocked": "Blok Ediliyor",
+					"deleteDirectory": "Directory Kaldır",
+					"modifyFile": "Dosya Değiştirme",
+					"monitored": "Dosya ve dizin değişiklikleri izleniyor",
+					"noAlerts": "Aktif uyarı yok",
+					"normal": "Tüm sistemler normal",
+					"productTitle": "Enterprise için Tamper kanıtı",
+					"protectedDirectory": "Korunan dizin",
+					"protectedFor": "korumak için",
+					"realTime": "Gerçek zamanlı olarak.",
+					"renameFile": "Dosya Adı",
+					"rulesEnforced": "Kurallar uygulanır",
+					"sinceEnabled": "koruma sağlandığı için",
+					"today": "12 Bugün",
+					"viewTypes": "Tüm türleri görüntüle",
+					"writeBlocked": "Yazı Blok",
+					"writeFile": "Dosya Yazma"
+				},
+				"description": "Önemli dosya ve dizinleri çekirdek düzeyinde kurcalamaya karşı koruma, gerçek zamanlı değişiklik engelleme, izin listeleri ve ayrıntılı güvenlik kayıtlarıyla koruyun.",
+				"highlight": "yetkisiz dosya değişiklikleri",
+				"redeem": "Kuponu kullan ve etkinleştir",
+				"title": "önlemek",
+				"titleSuffix": "",
+				"voucher": "Pro kuponunuz var mı?"
+			}
+		}
+	}
+}

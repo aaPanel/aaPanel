@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "Daftar Log"
+			},
+			"pro": {
+				"auditDescription": "Kumpulkan, analisis, dan udisi informasi seperti berbagai operasi, acara, dan situasi abnormal yang direkam oleh sistem, jaringan, dan program aplikasi.",
+				"auditFeature": "Menganalisis dan menguraikan log umum",
+				"auditLoginActivity": "Mengikuti aktivitas login pengguna",
+				"auditTitle": "Audit Log - Pendahuluan",
+				"auditTroubleshooting": "Penyelesaian masalah server",
+				"ftpDescription": "Rekam Log Login Klien Pengguna FTP dan Informasi Log Operasi File",
+				"ftpFeature": "Catat dan lihat log login FTP saat ini dan log operasi",
+				"ftpLoginActivity": "Mengikuti aktivitas login FTP",
+				"ftpTitle": "Log FTP - Pendahuluan",
+				"ftpUserOperations": "Audit Operasi Pengguna FTP",
+				"sshDescription": "Catat informasi log login SSH saat ini",
+				"sshFailedLogins": "Mengidentifikasi percobaan login yang gagal",
+				"sshFeature": "Catat dan lihat log login SSH saat ini",
+				"sshLoginSources": "Mengesan sumber login dan aktivitas",
+				"sshTitle": "Log Login SSH - Pendahuluan"
+			},
+			"software": {
+				"ftp": "Daftar FTP"
+			},
+			"tabs": {
+				"ssh": "Log Login SSH"
+			}
+		}
+	}
+}

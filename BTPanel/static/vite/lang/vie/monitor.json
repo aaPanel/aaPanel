@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "Tình trạng giám sát",
-			"index_2": "Số ngày để tiết kiệm: ",
+			"index_2": "Thời gian lưu dữ liệu (ngày): ",
 			"index_3": "Biến đổi",
 			"index_4": "Nhật ký sạch",
 			"index_5": "Vui lòng nhập số ngày để lưu",

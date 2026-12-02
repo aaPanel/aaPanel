@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "쿠폰 사용 및 활성화",
+				"voucherNote": "Pro 쿠폰이 있나요?"
+			},
+			"payGate": {
+				"upgrade": "Pro로 업그레이드"
+			}
+		}
+	}
+}

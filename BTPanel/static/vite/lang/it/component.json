@@ -84,7 +84,8 @@
 			"index_44": "Salva fino a $ {0}",
 			"index_45": "Altro pagamento",
 			"index_46": "Convertire automaticamente la valuta di pagamento in base alla tua posizione",
-			"index_47": "Paga ora"
+			"index_47": "Paga ora",
+			"index_48": "Pagamento in corso. Questo messaggio verrà chiuso quando chiudi la finestra di pagamento."
 		},
 		"BindAccount": {
 			"index_1": "Associa l'account Aapanel",

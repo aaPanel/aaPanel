@@ -715,6 +715,19 @@
       }
     },
     "Overview": {
+      "nps": {
+        "title": "Do you like this overview page?",
+        "suggestionPlaceholder": "If you have more suggestions, enter them here (optional)",
+        "submit": "Submit",
+        "closeConfirm": "This feedback prompt will no longer appear after closing. Close it?",
+        "ratings": {
+          "veryDissatisfied": "Very dissatisfied",
+          "dissatisfied": "Dissatisfied",
+          "neutral": "Neutral",
+          "satisfied": "Satisfied",
+          "verySatisfied": "Very satisfied"
+        }
+      },
       "header": {
         "title": "Security Overview",
         "subtitle": "Monitor your server security posture and respond to threats before they impact your services.",

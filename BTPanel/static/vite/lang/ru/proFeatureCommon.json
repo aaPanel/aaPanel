@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "Подтвердить"
+			},
+			"field": {
+				"document_root": "Документ корневой",
+				"operate": "Операция",
+				"username": "Имя пользователя"
+			},
+			"proFeature": {
+				"upgrade": "Перейти на Pro"
+			}
+		}
+	}
+}

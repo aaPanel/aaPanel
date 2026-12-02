@@ -715,6 +715,19 @@
       }
     },
     "Overview": {
+      "nps": {
+        "title": "你喜欢这个概览页面吗",
+        "suggestionPlaceholder": "如果你有更多建议，可以在此处输入（选填）",
+        "submit": "提交",
+        "closeConfirm": "关闭后将不再显示此反馈，确定关闭吗？",
+        "ratings": {
+          "veryDissatisfied": "非常不满意",
+          "dissatisfied": "不满意",
+          "neutral": "一般",
+          "satisfied": "满意",
+          "verySatisfied": "非常满意"
+        }
+      },
       "header": {
         "title": "安全概览",
         "subtitle": "实时掌握服务器安全状态，及时发现并处置安全威胁",

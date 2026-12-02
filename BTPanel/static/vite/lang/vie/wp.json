@@ -184,6 +184,21 @@
 			"index_45": "Đề xuất tải lên tệp HTML cho mẫu và sử dụng URL dữ liệu cho tệp tĩnh của mẫu.",
 			"index_46": "Nếu bạn muốn mẫu của mình sử dụng chức năng cấu hình mẫu của aapanel, bạn có thể bắt đầu chế độ bảo trì một lần và sửa đổi tệp /wp-content/mintensionce/mintensione-template.html, giữ nguyên phần giữ chỗ {'{'}{'{'}{'}'}{'}'}."
 		},
+		"protection": "Bảo vệ",
+		"securityTools": {
+			"securityChecks": "Kiểm tra bảo mật",
+			"fileDescription": "Hạn chế thay đổi đối với các tệp được bảo vệ để giảm nguy cơ bị can thiệp.",
+			"wafDescription": "Chặn các cuộc tấn công và yêu cầu độc hại bằng quy tắc bảo mật.",
+			"hotlinkDescription": "Ngăn các trang web khác liên kết trực tiếp đến hình ảnh và tài nguyên của bạn.",
+			"scanDescription": "Định kỳ kiểm tra plugin và giao diện để tìm lỗ hổng đã biết.",
+			"integrityDescription": "So sánh các tệp lõi với bản phát hành WordPress chính thức để phát hiện thay đổi bất thường.",
+			"settings": "Cài đặt",
+			"scheduledScan": "Quét lỗ hổng theo lịch",
+			"checkFiles": "Kiểm tra tệp",
+			"notChecked": "Chưa kiểm tra",
+			"verificationPassed": "Xác minh gần nhất: Đạt",
+			"verificationFailed": "Xác minh gần nhất: Không đạt"
+		},
 		"Label": {
 			"index_1": "Đặt lại mật khẩu",
 			"index_2": "Địa chỉ email",

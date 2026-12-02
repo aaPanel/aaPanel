@@ -13,6 +13,8 @@
 
 import os,sys,time,db,json
 import shlex
+import ipaddress
+import re
 panel_path = '/www/server/panel'
 if not os.name in ['nt']:
     os.chdir(panel_path)
@@ -22,6 +24,7 @@ if not 'class_v2/' in sys.path:
     sys.path.insert(0, 'class_v2/')
     
 import public
+from public.safe_shell import join_args, quote_arg, literal_file_operand
 from public.regexplib import match_ipv4,match_ipv6
 from safeModelV2.base import safeBase
 
@@ -249,11 +252,73 @@ class main(safeBase):
         return timestamp
         
         
+    @staticmethod
+    def _ssh_peer(line):
+        """Return the validated sshd peer in log line, or None for malformed data."""
+        message = re.search(r'\bsshd(?:-session)?(?:\[[0-9]+\])?: (.*)', line)
+        if not message:
+            return None
+        message = message.group(1)
+        if message.startswith('Connection closed by authenticating user '):
+            pattern = r' (\S+) port [0-9]+(?: \[preauth\])?\s*$'
+        elif message.startswith(('Failed password for ', 'Invalid user ')):
+            pattern = r' from (\S+) port [0-9]+(?: ssh2)?(?: \[preauth\])?\s*$'
+        else:
+            return None
+        match = re.search(pattern, message)
+        if not match:
+            return None
+        peer = match.group(1)
+        try:
+            ipaddress.ip_address(peer)
+        except ValueError:
+            return None
+        return peer
+
+    @staticmethod
+    def _valid_ipset_address(value):
+        """Return whether value is an IPv4 address/network accepted by this set."""
+        if not isinstance(value, str):
+            return False
+        try:
+            if '/' in value:
+                address = ipaddress.ip_network(value, strict=False)
+                return address.version == 4 and address.prefixlen > 0
+            return ipaddress.ip_address(value).version == 4
+        except ValueError:
+            return False
+
+    def _ipset(self, operation, list_type=None, address=None, timeout=0):
+        """Run a fixed ipset operation with validated data; return stdout/stderr.
+
+        list_type selects the existing black/white set; address is IPv4/CIDR;
+        timeout is a nonnegative integer in seconds used only for add.
+        """
+        if operation not in ('list', 'flush', 'create', 'test', 'del', 'add'):
+            raise ValueError('unsupported ipset operation')
+        args = ['ipset', operation]
+        if list_type is not None:
+            if list_type not in ('black', 'white'):
+                raise ValueError('invalid ipset list type')
+            args.append(self._types[list_type])
+        elif operation != 'list':
+            raise ValueError('ipset list type required')
+        if operation in ('test', 'del', 'add'):
+            if not self._valid_ipset_address(address):
+                raise ValueError('invalid IPv4 address or network')
+            args.append(address)
+        if operation == 'create':
+            args.extend(['hash:net', 'timeout', '0'])
+        elif operation == 'add':
+            if isinstance(timeout, bool) or not isinstance(timeout, int) or timeout < 0:
+                raise ValueError('invalid ipset timeout')
+            args.extend(['timeout', str(timeout)])
+        return public.ExecShell(join_args(args))
+
     def get_ssh_info(self,result, data=[], keyword='', get_data: bool = False):
-        """
-        @获取SSH信息
-        @param since_time:'2024-07-01 05:39:30'
-        """
+        """Parse result log sources into data and per-peer counts; return (data, counts).
+
+        keyword filters displayed rows; get_data controls inclusion of row details."""
         self._config=self.read_config()
         ssh_info_list=data
         keys=['journalctl_fail','journalctl_connection','journalctl_invalid_user',"log_file_fail","log_file_connection","log_file_invalid_user"]
@@ -270,24 +335,16 @@ class main(safeBase):
                     # ssh_info={"user":"","exptime":"","ip":"","authservice":"aapanel safe","country_code":"","logintime":"","service":"","country_name":"","timeleft":"","lock_status":'unlock'}
                     ssh_info={"user":"","exptime":"","ip":"","authservice":"","country_code":"","logintime":"","service":"","country_name":"","timeleft":"","lock_status":'unlock'}
                     user='root'
-                    ip='127.0.0.1'
+                    ip = self._ssh_peer(line)
+                    if ip is None:
+                        continue
 
                     #取user
                     try:
                         user=line.split(' for ',1)[1].split(' ')[0]
                     except: pass
                 
-                    #取ip
-                    try:
-                        ip=line.split(' from ',1)[1].split(' ')[0]
-                    except: pass
-                    
                     ssh_info['service']='sshd'
-                    if ip =="127.0.0.1" and "Connection closed by authenticating user" in line:            
-                        #取ip
-                        try:
-                            ip=line.split(' user ',1)[1].split(' ')[1]
-                        except: pass
                     #从爆破用户日志取用户
                     if key in ['journalctl_invalid_user','log_file_invalid_user']:
                         #取user
@@ -300,15 +357,22 @@ class main(safeBase):
                         user='-'
                     ssh_info['ip']=ip
                     ssh_info['user']=user
-                    check_result=public.ExecShell('ipset test aapanel.ipv4.blacklist '+ip)[1]
-                    if 'is in set' in check_result:ssh_info['lock_status']='lock'
+                    # Keep IPv6 statistics/custom actions without sending it to an IPv4 set.
+                    if self._valid_ipset_address(ip):
+                        check_result = self._ipset('test', 'black', ip)[1]
+                        if 'is in set' in check_result:ssh_info['lock_status']='lock'
 
                     #取时间
                     try:
                         tmp_time=self.format_date_to_timestamp(line[:15])
                         
                     except:
-                        tmp_time=public.to_date(format="%Y-%m-%dT%H:%M:%S.%f%z",times=line[:32])
+                        try:
+                            tmp_time=public.to_date(format="%Y-%m-%dT%H:%M:%S.%f%z",times=line[:32])
+                        except (ValueError, TypeError, OverflowError):
+                            continue
+                    if not isinstance(tmp_time, (int, float)):
+                        continue
 
                     logintime=public.format_date(times=tmp_time)
                     tmp_exp_time=tmp_time+limit_time
@@ -338,10 +402,7 @@ class main(safeBase):
             
         
     def get_ssh_intrusion(self,since_time):
-            """
-            @获取SSH爆破次数
-            @param since_time:'2024-07-01 05:39:30'
-            """
+            """Collect SSH messages since since_time; return the existing six-source dictionary."""
             test_string="""Aug  4 05:22:56 cpanel76262789 sshd[2112635]: Failed password for root from 218.92.0.52 port 20956 ssh2
     Aug  4 05:23:01 cpanel76262789 sshd[2112635]: Failed password for root from 218.92.0.52 port 20956 ssh2
     Aug  4 05:23:04 cpanel76262789 sshd[2112635]: Failed password for root from 218.92.0.52 port 20956 ssh2
@@ -366,15 +427,15 @@ class main(safeBase):
                     except:
                         version = 11
                 if version >= 12:
-                    result['journalctl_fail'] = public.ExecShell("journalctl -u ssh --no-pager --since '"+since_time+"'|grep -a 'Failed password for' |grep -v 'invalid'")[0]
-                    result['journalctl_connection']=public.ExecShell("journalctl -u ssh --no-pager --since '"+since_time+"'|grep -a 'Connection closed by authenticating user' |grep -a 'preauth'")[0]
-                    result['journalctl_invalid_user']=public.ExecShell("journalctl -u ssh --no-pager --since '"+since_time+"'|grep -a 'sshd' |grep -a 'Invalid user'|grep -v 'Connection closed by'")[0]
+                    result['journalctl_fail'] = public.ExecShell("journalctl -u ssh --no-pager --since "+quote_arg(since_time)+"|grep -a 'Failed password for' |grep -v 'invalid'")[0]
+                    result['journalctl_connection']=public.ExecShell("journalctl -u ssh --no-pager --since "+quote_arg(since_time)+"|grep -a 'Connection closed by authenticating user' |grep -a 'preauth'")[0]
+                    result['journalctl_invalid_user']=public.ExecShell("journalctl -u ssh --no-pager --since "+quote_arg(since_time)+"|grep -a 'sshd' |grep -a 'Invalid user'|grep -v 'Connection closed by'")[0]
                     return result
             for sfile in self.get_ssh_log_files(None):
                 start_timestramp=public.to_date(times=since_time)
                 try:
                     try:
-                        tmp_result = public.ExecShell("cat %s|grep -a 'Failed password for' |grep -v 'invalid'" % (sfile))[0].strip()
+                        tmp_result = public.ExecShell("cat -- %s|grep -a 'Failed password for' |grep -v 'invalid'" % (quote_arg(literal_file_operand(sfile))))[0].strip()
                         add_result=[]
                         line_list=tmp_result.split('\n')
                         for line in line_list:
@@ -389,7 +450,7 @@ class main(safeBase):
                         result['log_file_fail']+=add_string
                     except:pass
                     try:
-                        tmp_result= public.ExecShell("cat %s|grep -a 'Connection closed by authenticating user' |grep -a 'preauth'" % (sfile))[0].strip()
+                        tmp_result= public.ExecShell("cat -- %s|grep -a 'Connection closed by authenticating user' |grep -a 'preauth'" % (quote_arg(literal_file_operand(sfile))))[0].strip()
                         
                         add_result=[]
                         line_list=tmp_result.split('\n')
@@ -406,8 +467,7 @@ class main(safeBase):
                         result['log_file_connection']+=add_string
                     except:pass
                     try:
-                        cmd="cat %s|grep -a 'sshd' |grep -a 'Invalid user '|grep -v 'Connection closed by'" % (sfile)
-                        tmp_result= public.ExecShell("cat %s|grep -a 'sshd' |grep -a 'Invalid user'|grep -v 'Connection closed by'" % (sfile))[0].strip()
+                        tmp_result= public.ExecShell("cat -- %s|grep -a 'sshd' |grep -a 'Invalid user'|grep -v 'Connection closed by'" % (quote_arg(literal_file_operand(sfile))))[0].strip()
                         
                         add_result=[]
                         line_list=tmp_result.split('\n')
@@ -428,41 +488,34 @@ class main(safeBase):
             return result
             
     def check_black_white_ipset(self):
+        """Replay valid stored lists, preserving expiry; return None.
+
+        Invalid old rows remain visible to the administrator, but cannot reach
+        the shell or prevent the following valid rows from being restored.
         """
-        @name 检测ipset黑白名单
-        """
-        for list_type,list_name in self._types.items():
-            ip_info=public.M('black_white').where('add_type=?', (list_type,)).select()
-            if list_type=='white':#白名单检测
-                for ip in ip_info:
-                    public.ExecShell('ipset add '+list_name+' '+ip['ip']+' timeout 0')
-            else:#黑名单检测
-                for ip in ip_info:
-                    timeout=timeleft=0
-                    if int(ip['timeout'])!=0:
-                        add_time=int(public.to_date(times=ip['add_time']))
-                        now_time=int(time.time())
-                        exptime=add_time+int(ip['timeout'])
-                        timeleft=exptime-now_time
-                        timeout=timeleft
-                        if timeleft>0:
-                            public.ExecShell('ipset add '+list_name+' '+ip['ip']+' timeout '+str(timeout))
-                        else:
-                            public.M('black_white').where('id=?', (ip['id'],)).delete()
-                    else:
-                        public.ExecShell('ipset add '+list_name+' '+ip['ip']+' timeout 0')
-                        
-                        
-        return
-                            
-                        
-                
-            
-            
+        for list_type in self._types:
+            rows = public.M('black_white').where('add_type=?', (list_type,)).select()
+            for row in rows:
+                if not self._valid_ipset_address(row.get('ip')):
+                    continue
+                try:
+                    stored_timeout = row['timeout']
+                    if not re.fullmatch(r'[0-9]+', str(stored_timeout)):
+                        continue
+                    timeout = int(stored_timeout)
+                    if list_type == 'white':
+                        timeout = 0
+                    elif timeout:
+                        timeout += int(public.to_date(times=row['add_time'])) - int(time.time())
+                        if timeout <= 0:
+                            public.M('black_white').where('id=?', (row['id'],)).delete()
+                            continue
+                except (ValueError, TypeError, KeyError, OverflowError):
+                    continue
+                self._ipset('add', list_type, row['ip'], timeout)
+
     def cron_method(self):
-        """
-        @name 防爆破检测方法
-        """
+        """Apply enabled protection and configured actions; return None."""
         self.init_ipset()
         # public.print_log('Starting through check task execution')
         self.check_black_white_ipset()
@@ -505,7 +558,7 @@ class main(safeBase):
                 if int(details['count'])<ip_count:continue
                 # public.print_log('统计到ssh登录最大尝试次数')
 
-                if self._config['based_on_ip']['ipset_filter']:
+                if self._config['based_on_ip']['ipset_filter'] and self._valid_ipset_address(ip):
                     # public.print_log('防火墙防护状态打开')
                     args = public.dict_obj()
                     args.types = 'black'
@@ -898,18 +951,18 @@ class main(safeBase):
             
             
     def clear_history_record_limit(self,get):
-        """
-        @name 移除并清空历史记录
-        """
+        """Clear temporary history for request get; return the existing API response."""
         self.init_ipset()
         get.history_start=int(time.time())
         self.set_history_record_limit(get)
         #清除历史记录
         clear_ips=public.M('black_white').where('add_type=? and timeout !=?', ('black',0)).select()
         for clear_info in clear_ips:
-            check_result=public.ExecShell('ipset test aapanel.ipv4.blacklist '+clear_info['ip'])[1]
+            if not self._valid_ipset_address(clear_info.get('ip')):
+                continue
+            check_result = self._ipset('test', 'black', clear_info['ip'])[1]
             if 'is in set' in check_result:
-                public.ExecShell('ipset del '+self._types['black']+' '+clear_info['ip'])
+                self._ipset('del', 'black', clear_info['ip'])
         public.M('black_white').where('add_type=? and timeout !=?', ('black',0)).delete()
         
         #写日志
@@ -928,11 +981,11 @@ class main(safeBase):
         return public.return_message(0,0,result)
         
     def add_black_white(self,get,write_log=True):
-        """
-        @name 添加、编辑、删除黑/白名单
-        """
+        """Apply get list changes; write_log controls audit logging; return the API response."""
         self.init_ipset()
         self.init_complier()
+        if get.types not in self._types:
+            return public.return_message(-1, 0, public.lang("Invalid list type"))
         if 'black_reason' not in get:get.black_reason=0
         ip_infos=get.ips.strip().split('\\n')
         ip_list=[]
@@ -952,22 +1005,22 @@ class main(safeBase):
                 return {'status': -1, "timestamp": int(time.time()), "message": {'result':'[{}] IP address incorrect'.format(ip)}}
         if len(ip_list)==0:
             #清空黑/白名单
-            public.ExecShell('ipset flush '+self._types[get.types])
+            self._ipset('flush', get.types)
             public.M('black_white').where('add_type=? and black_reason =?', (get.types,0)).delete()
             self.writeListFile()
             if write_log:
                 public.write_log_gettext(self.__log_type,  'The black and white list operation settings have been executed')
             return public.return_message(0, 0, public.lang("The operation has been executed"))
         if 'ps' not in get and 'cron' not in get:       
-            public.ExecShell('ipset flush '+self._types[get.types])
+            self._ipset('flush', get.types)
             public.M('black_white').where('add_type=? and black_reason =?', (get.types,0)).delete()
         timeout=0
         if get.types=='black' and 'hand' not in get:
             timeout=int(self._config['based_on_ip']['limit']) *60
         
-        check_result=public.ExecShell('ipset list')[0]
+        check_result=self._ipset('list')[0]
         if self._types[get.types] not in check_result:
-            public.ExecShell('ipset create '+self._types[get.types]+' hash:net timeout 0')
+            self._ipset('create', get.types)
         
         # success_list=[]
         # failed_list=[]
@@ -984,7 +1037,7 @@ class main(safeBase):
                     
                 #解封黑名单
                 if 'clear_black' in get:
-                    public.ExecShell('ipset del '+self._types['black']+' '+ip )
+                    self._ipset('del', 'black', ip)
                     public.M('black_white').where('ip=?', (ip,)).delete()
                     
                 if get.types=='black' and 'hand' not in get:
@@ -999,7 +1052,7 @@ class main(safeBase):
                         if write_log:
                             public.write_log_gettext(self.__log_type,  'Successfully added IP [{}] to the interception system [{}]', (ip,self._types_system[get.types]))
                 
-                result=public.ExecShell('ipset add '+self._types[get.types]+' '+ip+' timeout '+str(timeout))
+                result=self._ipset('add', get.types, ip, timeout)
                 # if public.M('black_white').where('ip=? and add_type=?', (ip, get.types)).count():
                 #     success_list.append(ip)
                 # else:
@@ -1016,11 +1069,13 @@ class main(safeBase):
         # return public.return_message(0, 0, public.lang("The operation has been executed"))
         
     def writeListFile(self):
+        """Export valid stored white-list addresses to the existing file; return None."""
         result=public.M('black_white').where('add_type=?', ('white',)).select()
         if len(result)<1:return
         ip_list=[]
         for i in result:
-            ip_list.append(i['ip'])
+            if self._valid_ipset_address(i.get('ip')):
+                ip_list.append(i['ip'])
         ip_string=','.join(ip_list)
         public.writeFile(self._breaking_white_file,ip_string)
         return 

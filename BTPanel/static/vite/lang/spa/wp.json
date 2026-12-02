@@ -184,6 +184,21 @@
 			"index_45": "Se recomienda cargar archivos HTML para plantillas y utilizar URL de datos para archivos estáticos de plantillas.",
 			"index_46": "Si desea que su plantilla utilice la función de configuración de plantilla de aapanel, puede iniciar el modo de mantenimiento una vez y modificar el archivo /wp-content/mintensionce/mintensione-template.html, manteniendo el marcador de posición {'{'}{'{'}{'}'}{'}'}."
 		},
+		"protection": "Protección",
+		"securityTools": {
+			"securityChecks": "Comprobaciones de seguridad",
+			"fileDescription": "Restrinja los cambios en los archivos protegidos para reducir el riesgo de manipulación.",
+			"wafDescription": "Bloquee ataques y solicitudes maliciosas mediante reglas de seguridad.",
+			"hotlinkDescription": "Evite que otros sitios enlacen directamente a sus imágenes y recursos.",
+			"scanDescription": "Compruebe periódicamente plugins y temas en busca de vulnerabilidades conocidas.",
+			"integrityDescription": "Compare los archivos principales con la versión oficial de WordPress para detectar cambios inesperados.",
+			"settings": "Ajustes",
+			"scheduledScan": "Escaneo programado de vulnerabilidades",
+			"checkFiles": "Comprobar archivos",
+			"notChecked": "Aún no comprobado",
+			"verificationPassed": "Última verificación: Correcta",
+			"verificationFailed": "Última verificación: Fallida"
+		},
 		"Label": {
 			"index_1": "Restablecer contraseña",
 			"index_2": "Dirección de correo electrónico",

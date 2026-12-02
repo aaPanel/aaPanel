@@ -23,7 +23,7 @@
 	"b830361b78c1b2360d1f60883485c65a": "Lütfen satır başına bir tane olmak üzere geçerli birden çok etki alanı girin",
 	"6b93b370937982e4dc99a5535b619f7f": "Lütfen bir Wildcard Alanı girin",
 	"320e60967cb9ce9aa752eaa5a285a0a4": "Lütfen geçerli bir joker karakter alan adına girin, ör. *.aapanel.com, satır başına bir",
-	"8ae0366b62d58d63726a3a76664bb894": "SSL {A} 'yı dağıtmak için",
+	"8ae0366b62d58d63726a3a76664bb894": "SSL {a} dağıtılacak yer",
 	"9bcdf5417bc492d03ba74d42e678e717": "Eşleşen Web Siteleri",
 	"a31a44ec4b2211ddc888aedf01c59840": "Tüm web siteleri",
 	"507a3a88cebc46603ce2be8eaa924eee": "Dağıtmak",

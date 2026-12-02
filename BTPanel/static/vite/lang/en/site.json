@@ -1,5 +1,93 @@
 {
 	"Site": {
+		"All": {
+			"result": "Result",
+			"purge_cache": "Purge Cache",
+			"quick_actions": "Quick Actions",
+			"cache": "Cache",
+			"maintenance": "Maintenance",
+			"batch": {
+				"start": "Start Websites",
+				"stop": "Stop Websites",
+				"backup": "Batch Backup",
+				"backup_result": "{submitted} backup tasks submitted, {failed} failed, {skipped} skipped.",
+				"start_confirm": "Start the selected websites? Reverse proxies do not support start/stop and will be skipped.",
+				"stop_confirm": "Stop the selected websites? Stopped websites will be inaccessible. Reverse proxies will be skipped.",
+				"backup_skipped": "This project type does not support batch backup and was skipped",
+				"missing_result": "No result was returned for this website. Refresh the list to verify its status."
+			},
+			"toolbar": {
+				"add_project": "Add Project",
+				"scan_import": "Scan & Import",
+				"runtime": "Runtime",
+				"runtime_environments": "Runtime Environments",
+				"pm2_monitor": "PM2 Monitor",
+				"supervisor_manager": "Supervisor Manager"
+			},
+			"scan_import": {
+				"description": "Select the project type to scan",
+				"scan_projects": "Scan {type} Projects"
+			},
+			"unavailable": "Not available yet",
+			"login": "Login",
+			"type_filter": "Project type",
+			"search": "Project name, alias or remarks",
+			"site_not_found": "This site is no longer available. Refresh the project list and try again.",
+			"cpu": "CPU {value}",
+			"memory": "Memory {value}",
+			"expiry": "Expiry",
+			"ssl": "SSL",
+			"permanent": "Perpetual",
+			"ssl_unset": "Not configured",
+			"ssl_expired": "Expired",
+			"ssl_days": "{days} days remaining",
+			"blocks": "Blocked requests: {value}",
+			"status": {
+				"all": "All statuses",
+				"running": "Running",
+				"stopped": "Stopped",
+				"enabled": "Enabled"
+			},
+			"quick": {
+				"files": "File Manager",
+				"terminal": "Terminal",
+				"domains": "Domains / Access",
+				"ssl": "SSL / Security",
+				"version": "Runtime Version"
+			},
+			"columns": {
+				"name": "Project Name",
+				"resources": "Status / Resources",
+				"backups": "Backup / Restore",
+				"expiry_ssl": "SSL / Expiry",
+				"requests": "Requests",
+				"waf": "WAF"
+			},
+			"statistics": {
+				"total": "Total Projects",
+				"php_wordpress": "PHP / WordPress Sites",
+				"runtime": "Node.js / Go / Python",
+				"reverse_proxy": "Proxy",
+				"stopped": "Stopped"
+			},
+			"title": "All Projects",
+			"advanced_settings": "Advanced Settings",
+			"statistics_label": "Statistics",
+			"config": "Config",
+			"logs": "Logs",
+			"more": "More",
+			"category": "Category",
+			"modules": "Modules",
+			"delete": "Delete",
+			"security_scan": "Security Scan",
+			"requests_activate": "Activate",
+			"batch_success": "Success",
+			"batch_failed": "Failed",
+			"batch_skipped": "Skipped",
+			"batch_ready": "Ready",
+			"delete_confirm": "Delete project {name}?",
+			"delete_files_confirm": "This operation will delete the project and all its files. Continue?"
+		},
 		"PHP": {
 			"index_1": "Web server is not installed, ",
 			"index_2": "Install Nginx",
@@ -164,7 +252,11 @@
 			"index_162": "Generate website performance analysis report based on Google PageSpeed Insights",
 			"index_163": "Only supports domains accessible from the external network",
 			"index_164": "Performance Check",
-			"index_165": "Report generated successfully, redirecting to link"
+			"index_165": "Report generated successfully, redirecting to link",
+			"index_166": "Website name: ",
+			"index_167": "Copy site name",
+			"index_168": "Rename",
+			"index_169": "Click the editing content, press Enter or lose the focus and automatically save"
 		},
 		"Proxy": {
 			"index_1": "Target",

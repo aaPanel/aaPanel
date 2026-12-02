@@ -11,7 +11,7 @@ from .detector import ProjectDetector
 from .exceptions import ProjectImportError
 from .progress import ProgressReporter
 from .resource_ledger import ResourceLedger
-from .security import safe_realpath
+from .security import check_run_user_access, safe_realpath
 from .session_store import SessionStore
 from .task_store import TaskStore
 from ..creators import (
@@ -455,7 +455,7 @@ def _preflight(session, project_config):
         raise ProjectImportError("Prepared project files no longer exist", "SOURCE_NOT_FOUND")
     source_mode = session.get("internal", {}).get("source_mode", "staged")
     project_type = str(project_config.get("project_type", session.get("analysis", {}).get("detected_project_type", ""))).lower()
-    if project_type not in ("php", "static", "node"):
+    if project_type not in ("php", "static", "node", "python", "go"):
         raise ProjectImportError("Unsupported project type", "UNSUPPORTED_PROJECT_TYPE")
     destination = str(project_config.get("destination", "")).strip()
     if source_mode == "register":
@@ -492,6 +492,31 @@ def _preflight(session, project_config):
         prepare_node_config(project_config, source_root, install_runtime=False)
     if project_type == "python" and not str(project_config.get("python_bin", project_config.get("runtime_path", ""))).strip():
         raise ProjectImportError("Python runtime path is required", "PYTHON_RUNTIME_REQUIRED")
+    if project_type == "python":
+        run_method = str(project_config.get("run_method", "command") or "command").strip().lower()
+        if run_method not in ("uwsgi", "gunicorn", "command"):
+            raise ProjectImportError(
+                "Unsupported Python startup method: {}".format(run_method),
+                "PYTHON_RUN_METHOD_UNSUPPORTED",
+            )
+        run_user = str(project_config.get("run_user", "www") or "www").strip()
+        run_user_ok, _ = check_run_user_access(run_user)
+        if not run_user_ok:
+            raise ProjectImportError("Run user does not exist: {}".format(run_user), "PYTHON_RUN_USER_INVALID")
+    if project_type == "go":
+        if not str(project_config.get("project_exe", "")).strip():
+            raise ProjectImportError("Executable file is required", "GO_EXECUTABLE_REQUIRED")
+        port = str(project_config.get("port", "")).strip()
+        if not port:
+            raise ProjectImportError("Port is required", "GO_PORT_REQUIRED")
+        try:
+            int(port)
+        except (TypeError, ValueError):
+            raise ProjectImportError("Port must be a valid number", "GO_PORT_INVALID")
+        run_user = str(project_config.get("run_user", "www") or "www").strip()
+        run_user_ok, _ = check_run_user_access(run_user)
+        if not run_user_ok:
+            raise ProjectImportError("Run user does not exist: {}".format(run_user), "GO_RUN_USER_INVALID")
     return source_root, source_mode, destination, project_type
 
 
@@ -500,6 +525,8 @@ def _project_record_name(project_type, project_config):
         return str(project_config.get("project_name", "imported_node")).strip()
     if project_type == "python":
         return str(project_config.get("project_name", "imported_python")).strip()
+    if project_type == "go":
+        return str(project_config.get("project_name", "imported_go")).strip()
     return ""
 
 
@@ -633,16 +660,27 @@ def _health_check(project_result, project_path):
             "message": "Node.js project startup failed",
         }
     port = int(project_result.get("port", 0) or 0)
-    if project_type in ("node", "python") and port:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.settimeout(2)
-        try:
-            if sock.connect_ex(("127.0.0.1", port)) != 0:
+    if project_type in ("node", "python", "go") and port:
+        # 10 秒内重试探测端口
+        deadline = time.time() + 10
+        while True:
+            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            sock.settimeout(2)
+            try:
+                listening = sock.connect_ex(("127.0.0.1", port)) == 0
+            finally:
+                sock.close()
+            if listening:
+                break
+            if time.time() >= deadline:
+                # python 项目启动是异步的
+                # 准备中（prep_status == running）不算失败，避免误报 warning
+                if project_type == "python" and project_result.get("prep_status") == "running":
+                    return {"status": "ok", "message": "Python environment is still preparing"}
                 return {
                     "status": "warning",
                     "warning": "The project was created but port {} is not listening yet".format(port),
                     "message": "Project process is not ready",
                 }
-        finally:
-            sock.close()
+            time.sleep(1)
     return {"status": "ok", "message": "Project health check completed"}

@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "استرداد القسيمة والتفعيل",
+				"voucherNote": "هل لديك قسيمة Pro؟"
+			},
+			"payGate": {
+				"upgrade": "الترقية إلى Pro"
+			}
+		}
+	}
+}

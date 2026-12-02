@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "ການປິ່ນປົວຂອງການປະຕິບັດທີ່ສໍາຄັນໃນ server ຈາກຄວາມຄິດສ້າງສັນໂດຍຜ່ານການຄວບຄຸມຢ່າງຕໍ່ເນື່ອງ, ຄວາມໄວ້ວາງ.",
+					"feature1": "ການຄາດຄະເນດິນຟ້າອາກາດຈາກ hanging",
+					"feature2": "ດາວນ໌ໂຫລດ crypto-mining malware",
+					"feature3": "ການປິ່ນປົວການຝຶກອົບຮົມ Escalation",
+					"title": "ການປິ່ນປົວຂອງ Intrusion"
+				},
+				"tabs": {
+					"index_5": "ພາບລວມ",
+					"index_6": "ລາຍຊື່ສີຂາວໂປຣເຊສ",
+					"index_7": "ການເຮັດວຽກ Logs"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "ການຕິດຕັ້ງ Now",
+					"description": "ການຄົ້ນຄວ້າ scanning ທີ່ບໍ່ແພງໃນໄລຍະເວລາແລະກວດສອບແລະລວມເອົາການຂົນສົ່ງທີ່ແຕກຕ່າງກັນໃນປັດຈຸບັນ, ໃນເວລາທີ່ມັນເປັນປະໂຫຍດຂອງ server ຂອງທ່ານ.",
+					"feature1": "ລະບຸຕົວສະແກນທີ່ເປັນອັນຕະລາຍ 24/7",
+					"feature2": "ກວດ​ພົບ​ຢ່າງ​ວ່ອງ​ໄວ​ແລະ​ຕັນ​ການ​ຈະ​ລາ​ຈອນ​ຜິດ​ປົກ​ກະ​ຕິ​",
+					"feature3": "ການຄົ້ນຄວ້າການດໍາເນີນການ scan ໃນເວລາທີ່ real",
+					"title": "ການກວດຫາສະແກນ - ຄຸນສົມບັດ"
+				},
+				"tabs": {
+					"blocked": "ບັນທຶກທີ່ຖືກບລັອກ",
+					"operationLog": "ການເຮັດວຽກ Log",
+					"overview": "ພາບລວມ",
+					"realtimeLog": "ບັນທຶກເວລາຈິງ"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "ການຈັດການບັນຊີລະບົບ SSH",
+					"feature_log_commands": "ການຄົ້ນຄວ້າແລະລວມການນໍາໃຊ້ User Commands",
+					"feature_manage_accounts": "ລະຫັດການບໍລິຫານແລະ Access System",
+					"feature_restrict_commands": "ລະຫັດ QR High Risk",
+					"install_plugin": "ຕິດຕັ້ງປລັກອິນ",
+					"overview": "ພາບລວມ",
+					"professional_desc": "ການຄຸ້ມຄອງບັນຊີລະບົບ SSH ມີຄວາມສະດວກ. ສ້າງ, ດາວນ໌ໂຫລດແລະການ cấu hìnhບັນຊີຜູ້ໃຊ້ເພື່ອຄວບຄຸມການນໍາໃຊ້ຂອງ server ແລະໃຫ້ແນ່ໃຈວ່າພຽງແຕ່ຜູ້ບໍລິຫານທີ່ຖືກຕ້ອງສາມາດຕິດຕໍ່ໂດຍຜ່ານ SSH."
+				},
+				"logs": {
+					"featureDescription": "ການທົບທວນຄືນການສື່ຫຍໍ້ຂອງ SSH login ແລະການດໍາເນີນການຂໍ້ມູນທີ່ໃຊ້ເວລາເພື່ອສ້າງຄວາມຮູ້ສຶກແລະໄດ້ຮັບການຄວບຄຸມການນໍາໃຊ້ Server.",
+					"feature_detect_failures": "ການເດີນທາງທີ່ບໍ່ໄດ້ສົນໃຈ",
+					"feature_monitor_activity": "ລະຫັດ QR SSH Login",
+					"feature_track_logins": "Tracks Login IPs ແລະ Timestamps",
+					"free_1": "ລະຫັດ QR"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "ການປອດໄພຂອງລະບົບທີ່ສໍາຄັນແລະການເຮັດວຽກກັບການຄວບຄຸມຄວາມປອດໄພທີ່ຊ່ວຍໃຫ້ທ່ານບໍ່ແພງປະໂຫຍດ.",
+					"feature1": "ສະຫນັບສະຫນູນການປິ່ນປົວໂດຍໃຊ້ Trojan",
+					"feature2": "Harden ການ configuration ການບໍລິການ",
+					"feature3": "ການຄົ້ນຄວ້າແລະການປິ່ນປົວທີ່ບໍ່ມີອະນຸຍາດ",
+					"title": "ລະຫັດ QR Hardening"
+				},
+				"tabs": {
+					"index_10": "ການເຮັດວຽກ Logs",
+					"index_8": "ການປົກປ້ອງ",
+					"index_9": "ບລັອກ IP"
+				}
+			}
+		}
+	}
+}

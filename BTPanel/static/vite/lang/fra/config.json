@@ -519,7 +519,7 @@
 			"index_45": "Nom du plugin",
 			"index_46": "Taille du plugin",
 			"index_47": "Environnement",
-			"index_48": "Version",
+			"index_48": "Version du tableau",
 			"index_49": "Veuillez saisir le nom de sauvegarde",
 			"index_50": "Emplacement de stockage",
 			"index_51": "Temps d'exécution",
@@ -673,9 +673,9 @@
 			"SkyBlue": "Sky Blue",
 			"CherryPink": "Cherry Pink",
 			"DarkGold": "Dark Gold",
-			"Custom": "Custom",
+			"Custom": "Coutume",
 			"ColorDesc": "Select a preset system theme color scheme or custom color, affecting the overall interface tone",
-			"RestoreDefault": "Restore Default",
+			"RestoreDefault": "Restaurer par défaut",
 			"GoldNotSupportedDefault": "Dark gold theme is not supported in auto/light mode, automatically switched to default color",
 			"GoldNotSupportedDark": "Dark gold theme is not supported in auto/light mode, automatically switched to dark mode"
 		}

@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "Protégez les processus critiques du serveur contre les comportements d’intrusion courants avec des contrôles continuels au niveau de la comptabilité.",
+					"feature1": "Évitez les programmes de pendre",
+					"feature2": "Blocage des logiciels malveillants crypto-miner",
+					"feature3": "Les privilèges de l’escalade",
+					"title": "Protection contre les intrusions"
+				},
+				"tabs": {
+					"index_5": "Résumé",
+					"index_6": "Traiter la liste blanche",
+					"index_7": "Journaux d'opération"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "Installer maintenant",
+					"description": "Surveillez les scans malveillants autour de l’horloge et détecter et bloquer le trafic suspect avant qu’il menace votre serveur.",
+					"feature1": "Identifier les IPs de scan malveillants 24/7",
+					"feature2": "Détecter et bloquer rapidement le trafic anormal",
+					"feature3": "Monitoriser l’activité de scan en temps réel",
+					"title": "Détection de l'écran - Caractéristiques"
+				},
+				"tabs": {
+					"blocked": "Les records bloqués",
+					"operationLog": "Log de l'opération",
+					"overview": "Résumé",
+					"realtimeLog": "Log en temps réel"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "Gestion des comptes système SSH",
+					"feature_log_commands": "Montrer et enregistrer les commandes utilisateur",
+					"feature_manage_accounts": "Gestion des comptes système et accès",
+					"feature_restrict_commands": "Commandes à risque élevé",
+					"install_plugin": "Installer le plugin",
+					"overview": "Résumé",
+					"professional_desc": "Créer, supprimer et configurer les comptes utilisateurs pour contrôler l'accès au serveur et s'assurer que seuls les utilisateurs autorisés peuvent se connecter via SSH."
+				},
+				"logs": {
+					"featureDescription": "Réviser l'activité de connexion SSH et les enregistrements d'accès pour identifier les signatures suspectes et maintenir l'accès au serveur sous contrôle.",
+					"feature_detect_failures": "Découvrir les tentatives de logement échouées",
+					"feature_monitor_activity": "Activité SSH Login",
+					"feature_track_logins": "Traces de connexion IPs et timestamps",
+					"free_1": "Journaux de connexion SSH"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "Protégez les fichiers et processus système critiques avec des contrôles de sécurité qui aident à prévenir les changements malveillants.",
+					"feature1": "Il empêche le système d'être implanté avec un trojan",
+					"feature2": "Réserver la configuration de sécurité du système",
+					"feature3": "Détecter et arrêter les processus anormaux",
+					"title": "Système Hardening prévention fonctionnalités"
+				},
+				"tabs": {
+					"index_10": "Journaux d'opération",
+					"index_8": "Protection",
+					"index_9": "Blocage IP"
+				}
+			}
+		}
+	}
+}

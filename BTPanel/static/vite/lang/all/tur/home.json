@@ -130,7 +130,7 @@
 	"dd9d28bfefd68e9dd263dcac9a515831": "Şimdi Güncelle",
 	"e08ef39f88adae7a6d32ade4e1ee2e09": "Beta test cihazları için talimatlar",
 	"f9c8e264681070b0a0f25a0ccc8b122f": "Linux Beta Güncelleme Günlüğü",
-	"7fe236332ed052aa60fc46c06b877b8f": "Zaten {title} {bekle}",
+	"7fe236332ed052aa60fc46c06b877b8f": "{title} okudum ve onaylıyorum {wait}",
 	"cbec16e9170a091c98d24de86452a8f4": "\"Beta Test Aracıları İçin Talimatlar\"",
 	"a973d32e0bfec3702633b1f09c8d9533": "{0} saniye (ler) tıklamak için bekleyin",
 	"f37f00ee6579faf1a329096ec5b10dae": "Linux Beta sürümüne güncelleme",
@@ -261,5 +261,9 @@
 	"921fd067f5f59d36f697493e0b0e7f97": "Kullanılmış",
 	"ea211fd1ca41812bd3e73d8b1bb57504": "Mevcut",
 	"9dd90affd6244a7fc2f09dc8fb7a0551": "Kullanım",
-	"a3173d2d27edcf8227a96b54dd59d96f": "Mevcut içerik boş, düzenlemek için tıklayın"
+	"a3173d2d27edcf8227a96b54dd59d96f": "Mevcut içerik boş, düzenlemek için tıklayın",
+	"df19b1fcee11636e30b0fb095938c4e7": "Güncelleme zamanı: ",
+	"24efa7ee4511563b16144f39706d594f": "Bildirim",
+	"675db48cd8d5ec259dfd9dfd1b3f1dba": "Genel alan adı",
+	"960b44c579bc2f6818d2daaf9e4c16f0": "Sorunsuz çalışma"
 }

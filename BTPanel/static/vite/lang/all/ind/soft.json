@@ -59,7 +59,7 @@
 	"fec81107ac41aa5fac5d181120ea18dd": "Sebelum mengaktifkan Multi-WebServer Hosting, pastikan konfigurasi master layanan saat ini, port, dan konfigurasi situs web individual belum diubah secara manual. Harap pulihkan konfigurasi asli atau hapus instalan dan instal ulang dari App Store.",
 	"d34cca888bd74b9724f189f8a62efb43": "Deskripsi Multi-WebServer:",
 	"0c3e7c5e60811c948a6a3f3f764e1a26": "Klik untuk melihat",
-	"ec53a8c4f07baed5d8825072c89799be": "Status",
+	"ec53a8c4f07baed5d8825072c89799be": "Status sys",
 	"5bda814c4aedb126839228f1a3d92f09": "Berlari",
 	"ef399b2d446bb37b7c32ad2cc1b6045b": "berhenti",
 	"0493d27e20d11e356e53e0a730b0ad08": "Memperbaiki",

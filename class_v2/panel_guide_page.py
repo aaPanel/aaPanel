@@ -57,7 +57,9 @@ class GuidePage:
                 'wp': self.install_wp_site,
                 'nodejs': self.install_nodejs_project,
                 'proxy': self.install_proxy_project,
-                'php': self.install_php_site
+                'php': self.install_php_site,
+                'go': self.install_go_project,
+                'python': self.install_python_project
             }
             if install_type not in task_mapping:
                 return public.return_message(-1, 0, public.lang('Unsupported installation type.'))
@@ -85,7 +87,11 @@ class GuidePage:
         # 同步安装的插件 必填 install_tmp_path，用于解压导入安装包
 
         install_list = [self.default_service]
-        if install_type == 'php':
+        if install_type in ('go', 'python'):
+            # go/python 无插件可装；仅在有域名时依赖 nginx 做反代
+            has_domain = param.get('domains') if install_type == 'go' else param.get('domain')
+            install_list = [self.default_service] if has_domain else []
+        elif install_type == 'php':
             install_list.append({'display_name':'PHP','name': 'php', 'version': param['version']})
             if param['database'] == 'mysql':
                 install_list.append({'display_name':'MySql','name' : 'mysql', 'version' : '8.0'})
@@ -135,7 +141,8 @@ class GuidePage:
                         return {'status': False, 'msg': f'Missing required parameter: {field}', 'data': {}}
 
                 clean_data['domain'] = str(param['domain']).strip()
-                clean_data['ssl_auto'] = param['ssl_auto']
+                # AddSite 内以字符串 "1" 判断是否自动申请SSL，须统一转成字符串（兼容 int/bool）
+                clean_data['ssl_auto'] = '1' if str(param['ssl_auto']).strip().lower() in ('1', 'true') else '0'
                 clean_data['version'] = str(param['version'].strip())
                 if clean_data['version'] not in self.php_version:
                     return {'status': False, 'msg': f'Missing required parameter: php version', 'data': {}}
@@ -217,6 +224,157 @@ class GuidePage:
                 clean_data['proxy_cache'] = str(param['proxy_cache']).strip()
                 clean_data['proxy_host'] = str(param['proxy_host']).strip()
                 clean_data['proxy_pass'] = str(param['proxy_pass']).strip()
+
+            # --- 5. go项目参数校验 ---
+            elif install_type == 'go':
+                required_fields = ['name', 'executable', 'port']
+                for field in required_fields:
+                    if field not in param or not str(param[field]).strip():
+                        return {'status': False, 'msg': f'Missing required parameter: {field}', 'data': {}}
+
+                project_name = str(param['name']).strip()
+                if not re.match(r'^\w+$', project_name):
+                    return {'status': False,
+                            'msg': 'The Go project name format is incorrect. It supports only letters, numbers and underscores (no hyphens).',
+                            'data': {}}
+
+                executable = str(param['executable']).strip()
+                if not os.path.isabs(executable) or not os.path.isfile(executable):
+                    return {'status': False, 'msg': f'The executable file does not exist: {executable}', 'data': {}}
+
+                port_str = str(param['port']).strip()
+                if not port_str.isdigit():
+                    return {'status': False, 'msg': 'Port must be a positive integer.', 'data': {}}
+                port_int = int(port_str)
+                if port_int < 1 or port_int > 65535:
+                    return {'status': False, 'msg': 'Port must be between 1 and 65535.', 'data': {}}
+                import socket
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                    sock.settimeout(1)
+                    if sock.connect_ex(('127.0.0.1', port_int)) == 0:
+                        return {'status': False, 'msg': f'Port {port_int} is already in use.', 'data': {}}
+
+                domains = param.get('domains') if isinstance(param.get('domains'), list) else []
+                domains = [str(d).strip() for d in domains if str(d).strip()]
+                if domains:
+                    if public.get_webserver() in ['apache', 'openlitespeed']:
+                        return {'status': False,
+                                'msg': public.lang("The deployment of the introduction page only supports Nginx."),
+                                'data': {}}
+                    for domain in domains:
+                        m = re.match(r'^(\*\.)?([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?::(\d{1,5}))?$', domain)
+                        if not m or len(domain) > 259 or (m.group(3) and (int(m.group(3)) < 1 or int(m.group(3)) > 65535)):
+                            return {'status': False, 'msg': f'Enter a valid domain: {domain}', 'data': {}}
+
+                clean_data['name'] = project_name
+                clean_data['executable'] = executable
+                clean_data['port'] = port_str
+                clean_data['command'] = str(param.get('command', '')).strip() or executable
+                clean_data['user'] = str(param.get('user', '')).strip() or 'www'
+                clean_data['releasePort'] = bool(param.get('releasePort', False))
+                clean_data['environment'] = param.get('environment') if isinstance(param.get('environment'), dict) else {}
+                clean_data['remark'] = str(param.get('remark', '')).strip() or project_name
+                clean_data['domains'] = domains
+
+            # --- 6. python项目参数校验（对齐 pythonModel.CreateProject 原生字段）---
+            elif install_type == 'python':
+                required_fields = ['pjname', 'path', 'stype', 'python_bin']
+                for field in required_fields:
+                    if field not in param or not str(param[field]).strip():
+                        return {'status': False, 'msg': f'Missing required parameter: {field}', 'data': {}}
+
+                pjname = str(param['pjname']).strip()
+                if not re.match(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$', pjname):
+                    return {'status': False,
+                            'msg': 'The project name format is incorrect. It must start with a letter or number and contain only letters, numbers, hyphens or underscores.',
+                            'data': {}}
+
+                path = str(param['path']).strip().rstrip('/')
+                if not os.path.isabs(path) or not os.path.isdir(path):
+                    return {'status': False, 'msg': f'Project path not found: {path}', 'data': {}}
+
+                stype = str(param['stype']).strip().lower()
+                if stype not in ('command', 'uwsgi', 'gunicorn'):
+                    return {'status': False, 'msg': f'Unsupported startup way: {param["stype"]}', 'data': {}}
+
+                # python_bin 对齐 list_environment 的 bin_path：非空 + 存在 + 非面板 pyenv
+                python_bin = str(param['python_bin']).strip()
+                if not os.path.isfile(python_bin):
+                    return {'status': False, 'msg': 'Python environment not found. Please select an existing environment.', 'data': {}}
+                if python_bin.startswith(public.get_panel_path().rstrip('/') + '/pyenv'):
+                    return {'status': False,
+                            'msg': 'Please create a virtual environment based on the panel environment and use it to create the project.',
+                            'data': {}}
+
+                # env_list 支持 list 或 JSON 字符串
+                env_list = param.get('env_list', [])
+                if isinstance(env_list, str):
+                    try:
+                        env_list = json.loads(env_list.strip() or '[]')
+                    except:
+                        return {'status': False, 'msg': 'Environment variable format error.', 'data': {}}
+                if not isinstance(env_list, list):
+                    env_list = []
+                env_list = [{'k': str(e.get('k', '')), 'v': str(e.get('v', ''))}
+                            for e in env_list if isinstance(e, dict)]
+
+                project_cmd = str(param.get('project_cmd', '')).strip()
+                rfile = str(param.get('rfile', '')).strip()
+                xsgi = str(param.get('xsgi', '')).strip().lower()
+                if xsgi not in ('wsgi', 'asgi'):
+                    xsgi = 'wsgi'
+                call_app = str(param.get('call_app', '')).strip() or 'app'
+
+                # 端口：command 模式可空；其余 1~65534（对齐面板 _check_port）
+                if stype == 'command':
+                    if not project_cmd:
+                        return {'status': False, 'msg': 'Missing required parameter: project_cmd', 'data': {}}
+                    port = ''
+                else:
+                    if not rfile or not os.path.isabs(rfile) or not os.path.isfile(rfile):
+                        return {'status': False, 'msg': f'Project start file not found: {rfile}', 'data': {}}
+                    port_str = str(param.get('port', '')).strip()
+                    if not port_str.isdigit():
+                        return {'status': False, 'msg': 'Port must be a positive integer.', 'data': {}}
+                    port_int = int(port_str)
+                    if not (0 < port_int < 65535):
+                        return {'status': False, 'msg': 'Port must be between 1 and 65534.', 'data': {}}
+                    import socket
+                    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                        sock.settimeout(1)
+                        if sock.connect_ex(('127.0.0.1', port_int)) == 0:
+                            return {'status': False, 'msg': f'Port {port_int} is already in use.', 'data': {}}
+                    port = port_int
+
+                requirement_path = str(param.get('requirement_path', '')).strip()
+                if requirement_path and not os.path.isfile(requirement_path):
+                    return {'status': False, 'msg': f'Requirement file not found: {requirement_path}', 'data': {}}
+
+                domain = str(param.get('domain', '')).strip()
+                if domain:
+                    if public.get_webserver() in ['apache', 'openlitespeed']:
+                        return {'status': False,
+                                'msg': public.lang("The deployment of the introduction page only supports Nginx."),
+                                'data': {}}
+                    m = re.match(r'^(\*\.)?([a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.)*[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?::(\d{1,5}))?$', domain)
+                    if not m or len(domain) > 259:
+                        return {'status': False, 'msg': f'Enter a valid domain: {domain}', 'data': {}}
+
+                clean_data['pjname'] = pjname
+                clean_data['path'] = path
+                clean_data['stype'] = stype
+                clean_data['python_bin'] = python_bin
+                clean_data['port'] = port
+                clean_data['project_cmd'] = project_cmd
+                clean_data['rfile'] = rfile
+                clean_data['xsgi'] = xsgi
+                clean_data['call_app'] = call_app
+                clean_data['env_list'] = env_list
+                clean_data['env_file'] = str(param.get('env_file', '')).strip()
+                clean_data['framework'] = str(param.get('framework', '')).strip() or 'python'
+                clean_data['requirement_path'] = requirement_path
+                clean_data['user'] = str(param.get('user', '')).strip() or 'root'
+                clean_data['domain'] = domain
 
             else:
                 return {'status': False, 'msg': f'Unknown installation type: {install_type}', 'data': {}}
@@ -889,6 +1047,175 @@ fastify.listen({{ port: PORT, host: '0.0.0.0' }}, (err) => {{
         finally:
             public.progress_release_lock(self.lock_file)
 
+    # 一键部署 Go 项目（注册已编译二进制，后台异步运行）
+    def install_go_project(self, param, started=None):
+        service_count = self._init_log_structure('go', param)
+        public.writeFile(self.lock_file, str(threading.get_ident()))
+        if started:
+            started.set()
+
+        step_index = 0
+        progress = 0
+        try:
+            # 安装依赖服务（go 无域名时 install_list 为空，跳过）
+            install_list = self._init_plugin('go', param)
+            if install_list:
+                ok = self.install_plugin('go', param, step_index)
+                if not ok:
+                    return
+
+            progress = 55
+            step_index = service_count
+            self.write_deploy_log(step_index=step_index, ps="Creating Go project...", progress=progress, status=0)
+
+            from projectModelV2.goModel import main as goModel
+            domains = [d if ':' in d else d + ':80' for d in param.get('domains', [])]
+            get = public.to_dict_obj({
+                'project_name': param['name'],
+                'project_exe': param['executable'],
+                'project_ps': param.get('remark') or param['name'],
+                'bind_extranet': 1 if domains else 0,
+                'domains': domains,
+                'is_power_on': 0,
+                'run_user': param.get('user') or 'www',
+                'project_cmd': param.get('command') or param['executable'],
+                'port': int(param['port']),
+                'env_list': [{'k': k, 'v': v} for k, v in (param.get('environment') or {}).items()],
+                'release_firewall': 1 if param.get('releasePort') else 0,
+            })
+            go_obj = goModel()
+            res = go_obj.create_project(get)
+            if res.get('status') != 0:
+                message = res.get('message')
+                if isinstance(message, dict):
+                    raise ValueError(message.get('data', message))
+                raise ValueError(message)
+
+            # create_project 内部会尝试启动但吞掉了启动失败，这里显式校验运行状态
+            run_state = go_obj.get_project_run_state(project_name=param['name'])
+            if not run_state:
+                log_file = "/www/wwwlogs/go/{}.log".format(param['name'])
+                log_tail = public.GetNumLines(log_file, 20) if os.path.exists(log_file) else ""
+                raise ValueError(
+                    "Go project was created but failed to start. "
+                    "Please check the startup user, the executable permission and the directory access." + log_tail
+                )
+
+            project_id = None
+            if isinstance(res.get('message'), dict):
+                project_id = res['message'].get('project_id')
+
+            access_url = f"http://{domains[0]}" if domains else f"http://YOUR_SERVER_IP:{param['port']}"
+            result = {
+                "project_name": param['name'],
+                "executable": param['executable'],
+                "port": param['port'],
+                "user": param.get('user') or 'www',
+                "project_id": project_id,
+                "domains": domains,
+                "access_url": access_url,
+            }
+            self.write_deploy_log(step_index=step_index, ps="Go project deployed successfully!", progress=100, status=1, result=result)
+        except Exception as ex:
+            import traceback
+            traceback.print_exc()
+            self.write_deploy_log(step_index=step_index, ps="An error has occurred.", progress=progress, status=-1, error_msg=str(ex))
+        finally:
+            public.progress_release_lock(self.lock_file)
+
+    # 一键部署 Python 项目（注册已有项目，后台异步运行）
+    def install_python_project(self, param, started=None):
+        service_count = self._init_log_structure('python', param)
+        public.writeFile(self.lock_file, str(threading.get_ident()))
+        if started:
+            started.set()
+
+        step_index = 0
+        progress = 0
+        try:
+            # 安装依赖服务（python 无域名时 install_list 为空，跳过）
+            install_list = self._init_plugin('python', param)
+            if install_list:
+                ok = self.install_plugin('python', param, step_index)
+                if not ok:
+                    return
+
+            progress = 55
+            step_index = service_count
+            self.write_deploy_log(step_index=step_index, ps="Creating Python project...", progress=progress, status=0)
+
+            from projectModelV2.pythonModel import main as pythonModel
+            py_obj = pythonModel()
+            get = public.to_dict_obj({
+                'pjname': param['pjname'],
+                'path': param['path'],
+                'port': param['port'],
+                'stype': param['stype'],
+                'python_bin': param['python_bin'],
+                'rfile': param.get('rfile', ''),
+                'xsgi': param.get('xsgi', 'wsgi'),
+                'call_app': param.get('call_app', 'app'),
+                'project_cmd': param.get('project_cmd', ''),
+                'user': param.get('user', 'root'),
+                'requirement_path': param.get('requirement_path', ''),
+                'env_list': param.get('env_list', []),
+                'env_file': param.get('env_file', ''),
+                'framework': param.get('framework', 'python'),
+                'auto_run': False,
+            })
+            res = py_obj.CreateProject(get)
+            if res.get('status') != 0:
+                raise ValueError(res.get('message'))
+
+            # 轮询环境准备状态（环境准备是异步的，须等到 complete）
+            progress = 65
+            self.write_deploy_log(step_index=step_index, ps="Preparing Python environment...", progress=progress, status=0)
+            used_time = 0
+            while used_time < 900:
+                project_find = py_obj.get_project_find(param['pjname'])
+                prep = py_obj.prep_status(project_find['project_config'])
+                if prep == 'complete':
+                    break
+                if prep == 'failure':
+                    raise ValueError('Python project environment preparation failed. Please check the preparation log.')
+                time.sleep(2)
+                used_time += 2
+            else:
+                raise ValueError('Python project environment preparation timed out.')
+
+            # 可选域名绑定（须环境准备完成后）
+            if param.get('domain'):
+                res_domain = py_obj.AddProjectDomain(public.to_dict_obj({'name': param['pjname'], 'domains': [param['domain']]}))
+                if res_domain.get('status') != 0:
+                    raise ValueError(res_domain.get('message'))
+                res_bind = py_obj.BindExtranet(public.to_dict_obj({'name': param['pjname']}))
+                if res_bind.get('status') != 0:
+                    raise ValueError(res_bind.get('message'))
+
+            if param.get('domain'):
+                access_url = f"http://{param['domain']}"
+            elif param.get('port'):
+                # access_url = f"http://YOUR_SERVER_IP:{param.get('port')}"
+                access_url = ""
+            else:
+                # access_url = "http://YOUR_SERVER_IP"
+                access_url = ""
+            result = {
+                "project_name": param['pjname'],
+                "project_path": param['path'],
+                "startup_way": param['stype'],
+                "python_bin": param['python_bin'],
+                "port": param.get('port') or '',
+                "access_url": access_url,
+            }
+            self.write_deploy_log(step_index=step_index, ps="Python project deployed successfully!", progress=100, status=1, result=result)
+        except Exception as ex:
+            import traceback
+            traceback.print_exc()
+            self.write_deploy_log(step_index=step_index, ps="An error has occurred.", progress=progress, status=-1, error_msg=str(ex))
+        finally:
+            public.progress_release_lock(self.lock_file)
+
     # 获取进度日志
     def get_general_progress(self, get = None):
         from panel_site_v2 import panelSite
@@ -981,6 +1308,10 @@ fastify.listen({{ port: PORT, host: '0.0.0.0' }}, (err) => {{
         elif install_type == 'nodejs':
             steps.append({'status': 2, 'error': '', 'ps': '', 'title': "Installing Node.js and modules"})
             steps.append({'status': 2, 'error': '', 'ps': '', 'title': "Create Nodejs project"})
+        elif install_type == 'go':
+            steps.append({'status': 2, 'error': '', 'ps': '', 'title': "Create Go project"})
+        elif install_type == 'python':
+            steps.append({'status': 2, 'error': '', 'ps': '', 'title': "Create Python project"})
 
         structure_list['steps'] = steps
         public.writeFile(self.status_file, json.dumps(structure_list))

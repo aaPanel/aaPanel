@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "FTP 儲存空間"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "直接在 {storage} 中創建和整理目錄",
+				"benefitTransfer": "直接傳輸檔案和目錄，無需中轉下載",
+				"demo": "{storage}檔案傳輸演示",
+				"description": "并排瀏覽本地和遠程目錄，雙向傳輸檔案，無需離開 aaPanel 即可管理 {storage}。",
+				"fileName": "檔案名",
+				"highlight": "本地與 {storage}",
+				"localFiles": "本地檔案",
+				"operation": "操作",
+				"redeem": "兌換並啟用",
+				"selectLocal": "選擇全部本地檔案",
+				"selectRemote": "選擇全部遠程檔案",
+				"sendToLocal": "發送到本地",
+				"title": "輕松傳輸檔案，連接",
+				"voucher": "您有專業版抵用券嗎？",
+				"sendToStorage": "發送到 {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "阻止不必要的檔案和目錄更改",
+				"benefitRecords": "查看攔截、告警和活動記錄",
+				"benefitWhitelist": "通過白名單規則允許可信訪問",
+				"demo": "檔案防篡改保護演示",
+				"demoLabels": {
+					"active": "防護已開啟",
+					"alerts": "當前告警",
+					"blockedChanges": "已攔截的更改",
+					"changePermissions": "更改權限",
+					"changeType": "更改類型",
+					"changesBlocked": "已攔截更改",
+					"count": "次數",
+					"createDirectory": "創建目錄",
+					"createFile": "創建檔案",
+					"days": "431 天",
+					"daysProtected": "防護天數",
+					"deleteBlocked": "已攔截刪除",
+					"deleteDirectory": "刪除目錄",
+					"modifyFile": "修改檔案",
+					"monitored": "檔案和目錄更改正在接受",
+					"noAlerts": "暫無告警",
+					"normal": "系統執行正常",
+					"productTitle": "企業級防篡改",
+					"protectedDirectory": "受保護目錄",
+					"protectedFor": "已保護",
+					"realTime": "實時監控。",
+					"renameFile": "重命名檔案",
+					"rulesEnforced": "規則已生效",
+					"sinceEnabled": "自開啟防護以來",
+					"today": "今日 12 次",
+					"viewTypes": "查看所有類型",
+					"writeBlocked": "已攔截寫入",
+					"writeFile": "寫入檔案"
+				},
+				"description": "保護選定目錄免受未經授權的更改，集中查看攔截操作、告警和防護記錄。",
+				"highlight": "未經授權的更改",
+				"redeem": "兌換並啟用",
+				"title": "防止",
+				"titleSuffix": "",
+				"voucher": "您有專業版抵用券嗎？"
+			}
+		}
+	}
+}

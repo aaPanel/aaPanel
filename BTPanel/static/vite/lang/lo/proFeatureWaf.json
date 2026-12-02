@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "ການປິ່ນປົວເວັບໄຊທ໌ຈາກການດໍາເນີນການທີ່ບໍ່ແພງ, ການສອບ CC, scans vulnerability, ແລະຄໍາຮ້ອງສະຫມັກທີ່ມີຄຸນນະພາບອະນຸຍາດຂອງ web security.",
+				"features": {
+					"cc": "ການປິ່ນປົວ CC",
+					"hacker": "ການປິ່ນປົວການປະໂຫຍດຂອງ Web",
+					"keyword": "ປັດສະນະ Keyword Based Block",
+					"nginx": "ຮອງຮັບສະເພາະ Nginx ເທົ່ານັ້ນ",
+					"scan": "ການຄົ້ນຄວ້າ scan"
+				},
+				"install": "ຕິດຕັ້ງດຽວນີ້",
+				"title": "ແນະນຳຟີເຈີ Nginx WAF"
+			},
+			"tabs": {
+				"area": "ພາກພື້ນ",
+				"block": "ການປິດກັ້ນ",
+				"custom": "ກົດເກນກຳນົດເອງ",
+				"flow": "ຈຳກັດປະລິມານຂໍ້ມູນ",
+				"map": "ແຜນຜັງການໂຈມຕີ",
+				"overview": "ພາບລວມ",
+				"report": "ລາຍງານ",
+				"rules": "ລາຍຊື່ ຂາວ/ດຳ",
+				"setting": "ອັດຕາ Global",
+				"site": "ເວັບໄຊ"
+			}
+		}
+	}
+}

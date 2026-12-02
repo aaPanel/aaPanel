@@ -43,7 +43,7 @@
 	"2977988f0d0d5b4f141a9dbdc67379ed": "Reglas personalizadas",
 	"5e73701c1fe0763ba760c9774f0fbbd6": "Atacar el mapa",
 	"4b1b4dc8cf38b3c64b1d657da8f5ac8c": "Informe",
-	"4cc6684df7b4a92b1dec6fce3264fac8": "Global",
+	"4cc6684df7b4a92b1dec6fce3264fac8": "Globalidad",
 	"42388974913b939146f01d8ee56c233c": "Servidor de correo",
 	"eae639a70006feff484a39363c977e24": "Dominio",
 	"2dcff8c037093c5d3552ad532e603f9f": "Buzón",
@@ -104,5 +104,11 @@
 	"9df4f21b596436ff15371b9a629a0b28": "Composición acoplable",
 	"8d64cbb52e5ca5284056924cbaf84f7f": "Reglas exclusivas",
 	"ee28a5b6404360788b9c77201914884a": "Lista negra/blanca",
-	"a7a7ee519e587f2b67e314a2fcc4f0f6": "Reglas personalizadas"
+	"a7a7ee519e587f2b67e314a2fcc4f0f6": "Reglas personalizadas",
+	"803d35cde60e9cfb39e327332be69399": "Opción múltiple · Hasta {max} opciones",
+	"ca8fdfbdb278126fb38fabb56e9b317d": "Elija como máximo {max} opciones. Desmarque una primero.",
+	"a6c31b2d7f5d296a8102e8d84438b34e": "Introduzca su respuesta",
+	"5eef474793fcbab141688c0e5e86bbe2": "Detalles de {option}",
+	"285b8425c33b62c3d2e3394c3fa9c981": "Opcional · Hasta {max} caracteres",
+	"3cb267d3a3c163ba1d07099e7c4916df": "Añada detalles (opcional)"
 }

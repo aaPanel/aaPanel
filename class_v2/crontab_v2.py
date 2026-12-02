@@ -111,6 +111,14 @@ CLOUD_STORAGE = [
 
 class crontab:
     field = 'id,name,type,where1,where_hour,where_minute,echo,addtime,status,save,backupTo,sName,sBody,sType,urladdress,save_local,notice,notice_channel,db_type,split_type,split_value,type_id,rname,keyword,post_param,flock,time_set,backup_mode,db_backup_path,time_type,special_time,log_cut_path,user_agent,version,table_list,result,second'
+
+    @staticmethod
+    def _clean_rname(value):
+        if not isinstance(value, str):
+            raise ValueError(public.lang('Task name must be a string'))
+        if any(ord(char) < 32 or 127 <= ord(char) <= 159 or ord(char) in (0x2028, 0x2029) for char in value):
+            raise ValueError(public.lang('Task name cannot contain control characters'))
+        return value.strip()
     # field = 'id,name,type,where1,where_hour,where_minute,echo,addtime,status,save,backupTo,sName,sBody,sType,urladdress,save_local,notice,notice_channel,flock,time_set,backup_mode,db_backup_path,time_type,special_time,log_cut_path,user_agent,version,table_list,result,second'
     def __init__(self):
         try:
@@ -510,7 +518,7 @@ class crontab:
         def match(item):
             return any(
                 search_term in str(item.get(field, '') or '').lower()
-                for field in ('name', 'sName', 'addtime', 'echo')
+                for field in ('name', 'rname', 'sName', 'addtime', 'echo')
             )
 
         return [item for item in data if match(item)]
@@ -1012,7 +1020,34 @@ class crontab:
     # 修改计划任务
     def modify_crond(self, get):
         try:
+            rname_only = (
+                'rname' in get
+                and set(get.get_items()).issubset({
+                    'id', 'rname', 'rname_only', 'action', 'data',
+                    'request_time', 'request_token'
+                })
+                and get.get('data') in ('', [])
+                and get.get('rname_only') in ('', '1')
+            )
+            if rname_only and not get.get('id'):
+                return public.return_message(-1,0, public.lang('The specified task does not exist!'))
+            id = get['id']
+            cronInfo = public.M('crontab').where('id=?', (id,)).field(self.field).find()
+            if rname_only and not cronInfo:
+                return public.return_message(-1,0, public.lang('The specified task does not exist!'))
+            if 'rname' in get:
+                try:
+                    get['rname'] = self._clean_rname(get['rname'])
+                except ValueError as e:
+                    return public.return_message(-1,0,str(e))
+            if rname_only:
+                result = public.M('crontab').where('id=?', (id,)).setField('rname', get['rname'])
+                if isinstance(result, str):
+                    return public.return_message(-1,0,result)
+                public.WriteLog(public.lang('crontab tasks'), public.lang('Successfully modified plan task ['+cronInfo['name']+']'))
+                return public.return_message(0,0, public.lang('Modified successfully'))
             self._normalize_full_backup_params(get)
+            get['name'] = cronInfo['name']
             if re.search('<.*?>', get['name']):
                 return public.return_message(-1,0, public.lang("The category name cannot contain HTML statements"))
             if get['sType'] == 'toShell':
@@ -1034,9 +1069,6 @@ class crontab:
 
             if len(get['name']) < 1:
                 return public.return_message(-1,0, public.lang('CRONTAB_TASKNAME_EMPTY'))
-
-            id = get['id']
-            cronInfo = public.M('crontab').where('id=?', (id,)).field(self.field).find()
 
             try:
                 # 处理定时任务
@@ -1083,12 +1115,13 @@ WantedBy=timers.target
             cuonConfig, get, name = self.GetCrondCycle(get)
             projectlog = self.modify_project_log_split(cronInfo, get)
             if projectlog.modify():
+                if projectlog.flag and 'rname' in get:
+                    public.M('crontab').where('id=?', (id,)).setField('rname', get['rname'])
                 return public.return_message(0,0, projectlog.msg)
 
             if not get['where1']: get['where1'] = get['week']
             del (cronInfo['id'])
             del (cronInfo['addtime'])
-            cronInfo['name'] = get['name']
             if cronInfo['sType'] == "full_backup":
                 cronInfo['sName'] = get['sName']
             if cronInfo['sType'] == "sync_time": cronInfo['sName'] = get['sName']
@@ -1132,17 +1165,21 @@ WantedBy=timers.target
                     return public.fail_v2(error)
 
             # more future fields, 'stop_site', 'params', 'log_cut_path'...
-            columns = 'type,where1,where_hour,where_minute,save,backupTo,sName,sBody,urladdress,db_type,split_type,split_value,rname,post_param,flock,time_set,backup_mode,db_backup_path,time_type,special_time,user_agent,version,table_list,second'
+            columns = 'type,where1,where_hour,where_minute,save,backupTo,sName,sBody,urladdress,db_type,split_type,split_value,post_param,flock,time_set,backup_mode,db_backup_path,time_type,special_time,user_agent,version,table_list,second'
             values = (get['type'], get['where1'], get['hour'],
                       get['minute'], get['save'], get['backupTo'], cronInfo['sName'], get['sBody']
-                      , get['urladdress'], get.get("db_type"), get.get("split_type"), get.get("split_value"), get['name'], get.get('post_param', ''), get.get('flock', 0),get.get('time_set',''),get.get('backup_mode', ''),db_backup_path,get.get('time_type',''),get.get('special_time',''),get.get('user_agent',''),get.get('version',''),get.get('table_list',''),get.get('second',''))
+                      , get['urladdress'], get.get("db_type"), get.get("split_type"), get.get("split_value"), get.get('post_param', ''), get.get('flock', 0),get.get('time_set',''),get.get('backup_mode', ''),db_backup_path,get.get('time_type',''),get.get('special_time',''),get.get('user_agent',''),get.get('version',''),get.get('table_list',''),get.get('second',''))
 
             if 'save_local' in get:
                 columns += ",save_local, notice, notice_channel"
                 values = (get['type'], get['where1'], get['hour'],
                           get['minute'], get['save'], get['backupTo'], cronInfo['sName'], get['sBody'],
-                          get['urladdress'], get.get("db_type"), get.get("split_type"), get.get("split_value"), get['name'], get.get('post_param', ''), get.get('flock', 0),get.get('time_set',''),get.get('backup_mode', ''),db_backup_path,get.get('time_type',''),get.get('special_time',''),get.get('user_agent',''),get.get('version',''),get.get('table_list',''),get.get('second',''),
+                          get['urladdress'], get.get("db_type"), get.get("split_type"), get.get("split_value"), get.get('post_param', ''), get.get('flock', 0),get.get('time_set',''),get.get('backup_mode', ''),db_backup_path,get.get('time_type',''),get.get('special_time',''),get.get('user_agent',''),get.get('version',''),get.get('table_list',''),get.get('second',''),
                           get['save_local'], get["notice"],get["notice_channel"])
+
+            if 'rname' in get:
+                columns += ',rname'
+                values += (get['rname'],)
 
             public.M('crontab').where('id=?', (id,)).save(columns, values)
             public.WriteLog(public.lang('crontab tasks'), public.lang('Successfully modified plan task ['+cronInfo ['name']+']'))
@@ -1305,6 +1342,9 @@ WantedBy=timers.target
                       get.get('time_set', ''), get.get('backup_mode', ''), db_backup_path, get.get('time_type', ''), get.get('special_time', ''), get.get('user_agent', ''), get.get('verison', ''),
                       get.get('table_list', ''),
                       get["save_local"], get['notice'], get['notice_channel'])
+        if 'rname' in get:
+            columns += ',rname'
+            values += (get['rname'],)
         addData = public.M('crontab').add(columns, values)
         public.add_security_logs('crontab tasks', 'Add plan task ['+get['name']+'] successful'+str(values))
         if type(addData) == str:
@@ -1320,6 +1360,10 @@ WantedBy=timers.target
     def AddCrontab(self, get):
         try:
             self._normalize_full_backup_params(get)
+            if 'rname' in get:
+                get['rname'] = self._clean_rname(get['rname'])
+            if not get.get('name') and get.get('rname'):
+                get['name'] = get['rname']
             if get['type']=="second-n":
                 get['type']="minute-n"
                 get['where1']= "1"
@@ -1389,6 +1433,9 @@ WantedBy=timers.target
                         1, get['save'], get['backupTo'], get['sType'], get['sName'], get['sBody'],
                         get['urladdress'], get.get("db_type"), get.get("split_type"), get.get("split_value"), get.get('keyword', ''), get.get('post_param', ''), get.get('flock', 0),get.get('time_set', ''),get.get('backup_mode', ''),db_backup_path,get.get('time_type',''),get.get('special_time',''),get.get('user_agent',''),get.get('verison',''),get.get('table_list',''),get.get('result',1),get.get('second',''),
                         get["save_local"], get['notice'], get['notice_channel'])
+            if 'rname' in get:
+                columns += ',rname'
+                values += (get['rname'],)
             addData = public.M('crontab').add(columns, values)
             public.add_security_logs('crontab tasks', 'Add plan task ['+get['name']+'] successful'+str(values))
             if type(addData) == str:
@@ -1505,6 +1552,10 @@ WantedBy=timers.target
                 get.get('backup_mode', ''), db_backup_path, '', '', get.get('user_agent', ''),
                 get.get('version', ''), get.get('table_list', ''), get.get('result', 1), ''
             )
+
+            if 'rname' in get:
+                columns += ',rname'
+                values += (get['rname'],)
 
             addData = public.M('crontab').add(columns, values)
             public.add_security_logs('crontab tasks',

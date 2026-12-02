@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "Kritik sunucu süreçlerini sürekli, hesap düzeyinde kontrollerle ortak saldırı davranışlarından koruyun.",
+					"feature1": "Programları asmak için önlemek",
+					"feature2": "Kripto madencilik malware engelleme",
+					"feature3": "Eskalasyonun önlenmesi",
+					"title": "Giriş koruması"
+				},
+				"tabs": {
+					"index_5": "Genel Bakış",
+					"index_6": "İşlem beyaz listesi",
+					"index_7": "İşlem günlükleri"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "Şimdi Kur",
+					"description": "Kötü amaçlı tarama saatin etrafında izlemek ve şüpheli trafiği tespit etmek ve engellemek önce sunucunuza tehdit.",
+					"feature1": "Kötü niyetli IP'leri 24/7 tespit etmek",
+					"feature2": "Anormal trafik hızla tespit ve engelleme",
+					"feature3": "Gerçek zamanlı tarama aktivitesini izlemek",
+					"title": "Scan Deteksiyon - Özellikler"
+				},
+				"tabs": {
+					"blocked": "blok kayıtları",
+					"operationLog": "İşlem Günlüğü",
+					"overview": "Genel Bakış",
+					"realtimeLog": "Gerçek Zamanlı Log"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "SSH sistem hesabı yönetimi",
+					"feature_log_commands": "Kullanıcı komutlarını izlemek ve kaydetmek",
+					"feature_manage_accounts": "Sistem Hesapları ve Erişim Yönetimi",
+					"feature_restrict_commands": "Yüksek Riskli Sınırlı Komutlar",
+					"install_plugin": "Eklentiyi yükle",
+					"overview": "Genel Bakış",
+					"professional_desc": "SSH sistem hesaplarını kolayca yönetin.Server erişimi kontrol etmek için kullanıcı hesapları oluşturun, silin ve yapılandırın ve yalnızca yetkili kullanıcıların SSH aracılığıyla bağlanabileceğinden emin olun."
+				},
+				"logs": {
+					"featureDescription": "SSH giriş aktivitesini ve erişim kayıtlarını inceleyin şüpheli girişleri tespit etmek ve sunucu erişimi kontrol altında tutmak için.",
+					"feature_detect_failures": "Başarısız giriş girişimleri",
+					"feature_monitor_activity": "SSH login aktivitesi",
+					"feature_track_logins": "Giriş izleri IPs ve zaman çubuğu",
+					"free_1": "SSH giriş günlükleri"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "Önemli sistem dosyalarını ve süreçlerini, zararlı değişiklikleri önlemeye yardımcı olan güvenlik kontrolü ile koruyun.",
+					"feature1": "sistemin bir Trojan ile implant edilmesini engeller",
+					"feature2": "Sistem Güvenlik Konfigürasyonu Harden",
+					"feature3": "Anormal süreçleri tespit etmek ve durdurmak",
+					"title": "Hardening önleyici sistem özellikleri"
+				},
+				"tabs": {
+					"index_10": "İşlem günlükleri",
+					"index_8": "Koruma",
+					"index_9": "IP Engelle"
+				}
+			}
+		}
+	}
+}

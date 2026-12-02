@@ -57,7 +57,10 @@ class Compose():
                 if "Segmentation fault" not in cmd_result:
                     import json as _json
                     for item in _json.loads(cmd_result):
-                        if item.get('ConfigFiles', '') == self.path:
+                        # ConfigFiles 可能是逗号拼接的多个文件（同一个 project name 曾被多个 -f 用过），整串 == 会匹配失败，必须分段比对
+                        config_files = str(item.get('ConfigFiles', '') or '')
+                        parts = [seg.strip() for seg in config_files.split(',') if seg.strip()]
+                        if self.path in parts:
                             self.compose_name = item.get('Name', None)
                             break
             except:

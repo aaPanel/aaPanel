@@ -76,14 +76,14 @@
 			"index_3": "إنشاء مواقع جماعياً",
 			"index_4": "استيراد جماعي من نسخة احتياطية",
 			"import_1": "Backup Type",
-			"import_2": "Local",
+			"import_2": "محلي",
 			"import_3": "Plesk or CPanel",
 			"import_4": "Backup File Path",
 			"import_5": "Subdirectory, blank in the root directory",
 			"import_6": "Please enter backup file path",
 			"BackupBatch": {
 				"unifiedConfig": "Unified settings",
-				"phpVersion": "PHP Version",
+				"phpVersion": "إصدار PHP",
 				"sslForAllSites": "Apply SSL for all sites",
 				"importListTitle": "Import list",
 				"clearAll": "Clear all",
@@ -93,7 +93,7 @@
 				"Confirm": {
 					"clearTitle": "Confirm clear",
 					"clearContent": "Are you sure you want to clear all backup file records?",
-					"deleteTitle": "Confirm delete",
+					"deleteTitle": "تأكيد الحذف",
 					"deleteContent": "Are you sure you want to delete this backup file item?"
 				},
 				"Errors": {
@@ -104,7 +104,7 @@
 				"Item": {
 					"backupFile": "Backup file",
 					"domain": "Domain",
-					"websitePath": "Website Path",
+					"websitePath": "مسار الموقع الإلكتروني",
 					"subdirectory": "Subdirectory"
 				}
 			}
@@ -218,6 +218,21 @@
 			"index_44": "ملاحظة: لتجنب خفض ترتيب موقعك من قبل محركات البحث، يرجى عدم تفعيل وضع الصيانة لفترة طويلة.",
 			"index_45": "يوصى برفع ملفات HTML للقوالب، واستخدام روابط البيانات (data URLs) للملفات الثابتة الخاصة بالقوالب.",
 			"index_46": "إذا كنت ترغب في أن يستخدم قالبك وظيفة تكوين القالب في aapanel، يمكنك بدء وضع الصيانة مرة واحدة وتعديل ملف /wp-content/maintenance/maintenance-template.html مع الحفاظ على العنصر النائب {'{'}{'{'}{'}'}{'}'}."
+		},
+		"protection": "الحماية",
+		"securityTools": {
+			"securityChecks": "فحوصات الأمان",
+			"fileDescription": "قيّد التغييرات على الملفات المحمية لتقليل خطر التلاعب.",
+			"wafDescription": "احظر الهجمات والطلبات الضارة باستخدام قواعد الأمان.",
+			"hotlinkDescription": "امنع المواقع الأخرى من الارتباط مباشرة بصورك ومواردك.",
+			"scanDescription": "افحص الإضافات والقوالب بحثًا عن الثغرات المعروفة بشكل دوري.",
+			"integrityDescription": "قارن الملفات الأساسية بإصدار WordPress الرسمي لاكتشاف التغييرات غير المتوقعة.",
+			"settings": "الإعدادات",
+			"scheduledScan": "فحص الثغرات المجدول",
+			"checkFiles": "فحص الملفات",
+			"notChecked": "لم يتم الفحص بعد",
+			"verificationPassed": "آخر تحقق: ناجح",
+			"verificationFailed": "آخر تحقق: فاشل"
 		},
 		"Label": {
 			"index_1": "إعادة تعيين كلمة المرور",

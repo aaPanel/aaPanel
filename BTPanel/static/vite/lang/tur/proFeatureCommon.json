@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "Onayla"
+			},
+			"field": {
+				"document_root": "Belge Kök Dizini",
+				"operate": "İşlem",
+				"username": "Kullanıcı adı"
+			},
+			"proFeature": {
+				"upgrade": "Pro’ya yükselt"
+			}
+		}
+	}
+}

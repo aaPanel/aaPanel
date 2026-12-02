@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "ຢືນຢັນ"
+			},
+			"field": {
+				"document_root": "ຊື່ຫຍໍ້ຂອງ : Document Root",
+				"operate": "ການເຮັດວຽກ",
+				"username": "ຊື່ຜູ້ໃຊ້"
+			},
+			"proFeature": {
+				"upgrade": "ອັບເກຣດເປັນ Pro"
+			}
+		}
+	}
+}

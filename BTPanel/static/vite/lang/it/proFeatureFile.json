@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "Archiviazione FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Creare e organizzare cartelle direttamente in {storage}",
+				"benefitTransfer": "Movi file e cartelle senza download intermedi",
+				"demo": "{storage} Trasferimento",
+				"description": "Navigare su cartelle locali e remote, trasferire gli articoli in entrambe le direzioni e gestire {storage} senza lasciare aaPanel.",
+				"fileName": "Nome del file",
+				"highlight": "locale e {storage}",
+				"localFiles": "File locali",
+				"operation": "Operazione",
+				"redeem": "Riscatta e attiva",
+				"selectLocal": "Selezionare tutti i file locali",
+				"selectRemote": "Selezionare tutti i file remoti",
+				"sendToLocal": "Inviare al locale",
+				"title": "Movi file tra",
+				"voucher": "Hai un buono Pro?",
+				"sendToStorage": "Inviare a {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Bloccare modifiche di file dannose o non autorizzate prima che le modifiche siano applicate.",
+				"benefitRecords": "Esaminare le azioni bloccate, gli avvertimenti e l'attività di protezione da un posto.",
+				"benefitWhitelist": "Permettere processi e utenti affidati attraverso regole personalizzabili di whitelist.",
+				"demo": "Protezione dei file tamper",
+				"demoLabels": {
+					"active": "Protezione attiva",
+					"alerts": "Allarmi attivi",
+					"blockedChanges": "I cambiamenti bloccati",
+					"changePermissions": "Cambiare le autorizzazioni",
+					"changeType": "Tipo di cambiamento",
+					"changesBlocked": "I cambiamenti bloccati",
+					"count": "Il conte",
+					"createDirectory": "Creare il directory",
+					"createFile": "Creare file",
+					"days": "431 giorni",
+					"daysProtected": "Giorni protetti",
+					"deleteBlocked": "Rimuovere bloccato",
+					"deleteDirectory": "Rimuovere il directory",
+					"modifyFile": "Modifica file",
+					"monitored": "I cambiamenti di file e directory sono monitorati",
+					"noAlerts": "Nessun allarme attivo",
+					"normal": "Tutti i sistemi normali",
+					"productTitle": "La prova di Tamper per l'impresa",
+					"protectedDirectory": "Direttori protetti",
+					"protectedFor": "Protetto per",
+					"realTime": "in tempo reale.",
+					"renameFile": "Il nome del file",
+					"rulesEnforced": "Regole applicate",
+					"sinceEnabled": "Dal momento che la protezione è stata consentita",
+					"today": "12 Oggi",
+					"viewTypes": "Visualizza tutti i tipi",
+					"writeBlocked": "Scritto bloccato",
+					"writeFile": "scrivere file"
+				},
+				"description": "Proteggi file e directory importanti con misure antimanomissione a livello del kernel, blocco delle modifiche in tempo reale, elenchi di autorizzazione e registri di sicurezza dettagliati.",
+				"highlight": "modifica di file non autorizzati",
+				"redeem": "Riscatta e attiva",
+				"title": "Prevenzione",
+				"titleSuffix": "",
+				"voucher": "Hai un buono Pro?"
+			}
+		}
+	}
+}

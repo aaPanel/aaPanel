@@ -13,11 +13,11 @@
 			"index_15": "Prestes a limpar logs, continuar?"
 		},
 		"Website": {
-			"index_1": "URL(top100)",
+			"index_1": "URL (TOP100)",
 			"index_2": "Logs de acesso",
 			"index_3": "Recomenda-se realizar análises de segurança quando a carga do servidor estiver baixa. Desta vez, o arquivo [{0}].log será escaneado, e o tempo de espera pode ser maior. Deseja continuar?",
 			"index_4": "Logs de erro",
-			"index_5": "IP(top100)"
+			"index_5": "IP (TOP100)"
 		},
 		"Audit": {
 			"index_1": "Por favor, insira Origem/Porta/Papel/Evento"

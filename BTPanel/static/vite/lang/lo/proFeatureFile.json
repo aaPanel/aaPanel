@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "ບ່ອນເກັບຂໍ້ມູນ FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "ສ້າງ ແລະຈັດລະບຽບໂຟນເດີໃນ {storage} ໂດຍກົງ",
+				"benefitTransfer": "ຍ້າຍໄຟລ໌ ແລະໂຟນເດີໄດ້ໂດຍບໍ່ຕ້ອງດາວໂຫຼດກ່ອນ",
+				"demo": "ຕົວຢ່າງການໂອນໄຟລ໌ຜ່ານ {storage}",
+				"description": "ເບິ່ງໂຟນເດີໃນເຄື່ອງ ແລະໂຟນເດີທາງໄກຄຽງກັນ, ໂອນໄຟລ໌ໄດ້ທັງສອງທາງ ແລະຈັດການ {storage} ໄດ້ໃນ aaPanel.",
+				"fileName": "ຊື່ໄຟລ໌",
+				"highlight": "ເຄື່ອງນີ້ ແລະ {storage}",
+				"localFiles": "ໄຟລ໌ໃນເຄື່ອງ",
+				"operation": "ການດຳເນີນການ",
+				"redeem": "ແລກຄູປອງ ແລະເປີດໃຊ້ງານ",
+				"selectLocal": "ການຄົ້ນຄວ້າການຄົ້ນຄວບຄຸມການຄຸ້ມຄອງ",
+				"selectRemote": "ການຄົ້ນຄວ້າການຄົ້ນຄວບຄຸມການຄຸ້ມຄອງ",
+				"sendToLocal": "ສົ່ງມາທີ່ເຄື່ອງນີ້",
+				"title": "ຍ້າຍໄຟລ໌ລະຫວ່າງ",
+				"voucher": "ມີຄູປອງ Pro ບໍ?",
+				"sendToStorage": "ສົ່ງໄປຫາ {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "ບລັອກການດັດແກ້ໄຟລ໌ທີ່ເປັນອັນຕະລາຍ ຫຼືບໍ່ໄດ້ຮັບອະນຸຍາດ ກ່ອນການປ່ຽນແປງຈະມີຜົນ.",
+				"benefitRecords": "ກວດເບິ່ງການກະທຳທີ່ຖືກບລັອກ, ແຈ້ງເຕືອນ ແລະກິດຈະກຳການປ້ອງກັນໄດ້ໃນໜ້າດຽວ.",
+				"benefitWhitelist": "ອະນຸຍາດໂປຣເຊສ ແລະຜູ້ໃຊ້ທີ່ໄວ້ໃຈໄດ້ດ້ວຍກົດລາຍຊື່ທີ່ປັບແຕ່ງໄດ້.",
+				"demo": "ການປິ່ນປົວຂອງ tamper",
+				"demoLabels": {
+					"active": "ການປ້ອງກັນເຮັດວຽກ",
+					"alerts": "ຄວາມຄິດເຫັນ",
+					"blockedChanges": "ການປ່ຽນແປງ Blocked",
+					"changePermissions": "ປ່ຽນສິດການເຂົ້າເຖິງ",
+					"changeType": "ປະເພດຂອງການປ່ຽນແປງ",
+					"changesBlocked": "ການປ່ຽນແປງ Blocked",
+					"count": "ໂລຫະ",
+					"createDirectory": "ສ້າງໂຟນເດີ",
+					"createFile": "ສ້າງໄຟລ໌",
+					"days": "431 ປີ",
+					"daysProtected": "ການປິ່ນປົວ",
+					"deleteBlocked": "ການເດີນທາງ Blocked",
+					"deleteDirectory": "ລຶບໂຟນເດີ",
+					"modifyFile": "ແກ້ໄຂໄຟລ໌",
+					"monitored": "ຮູບພາບ ສໍາ ລັບ file and directory changes are being monitored",
+					"noAlerts": "ບໍ່ມີອຸປະກອນການ",
+					"normal": "ລະຫັດ QR",
+					"productTitle": "Tamper-proof ສໍາລັບ Enterprise",
+					"protectedDirectory": "ໂຟນເດີທີ່ມີການປ້ອງກັນ",
+					"protectedFor": "ການປົກປ້ອງສໍາລັບ",
+					"realTime": "ໃນເວລາທີ່ real.",
+					"renameFile": "ປ່ຽນຊື່ໄຟລ໌",
+					"rulesEnforced": "ລະບົບການນໍາໃຊ້",
+					"sinceEnabled": "ໃນເວລາທີ່ການປິ່ນປົວໄດ້ຖືກຕ້ອງ",
+					"today": "12 ໃນມື້ນີ້",
+					"viewTypes": "ຊື່ຫຍໍ້ຂອງ : All types",
+					"writeBlocked": "ປົກກະຕິ",
+					"writeFile": "ຂຽນໄຟລ໌"
+				},
+				"description": "ປ້ອງກັນໄຟລ໌ ແລະໂຟນເດີສຳຄັນຈາກການດັດແກ້ໃນລະດັບແກນລະບົບ, ບລັອກການປ່ຽນແປງທັນທີ, ກຳນົດລາຍຊື່ທີ່ອະນຸຍາດ ແລະເກັບບັນທຶກຄວາມປອດໄພຢ່າງລະອຽດ.",
+				"highlight": "ການປ່ຽນໄຟລ໌ໂດຍບໍ່ມີສິດ",
+				"redeem": "ແລກຄູປອງ ແລະເປີດໃຊ້ງານ",
+				"title": "ປ້ອງກັນ",
+				"titleSuffix": "",
+				"voucher": "ມີຄູປອງ Pro ບໍ?"
+			}
+		}
+	}
+}

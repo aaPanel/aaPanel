@@ -1,5 +1,63 @@
 {
 	"Layout": {
+		"UserSurvey": {
+			"title": "Help us improve aaPanel",
+			"progress": "Survey progress",
+			"other": "Other feature",
+			"noNeed": "No need at the moment",
+			"singleChoice": "Single choice · Choose your top priority",
+			"multipleChoice": "Multiple choice · Choose up to {max}",
+			"selectionLimit": "Choose up to {max} options. Uncheck one first.",
+			"answerPlaceholder": "Enter your answer",
+			"supplementLabel": "Details for {option}",
+			"supplementLimit": "Optional · Up to {max} characters",
+			"supplementPlaceholder": "Add details (optional)",
+			"otherName": "Other feature name",
+			"otherLimit": "Optional · Up to 100 characters",
+			"otherPlaceholder": "Enter the feature name",
+			"noteLimit": "Optional · Up to 500 characters",
+			"later": "Later",
+			"previous": "Previous",
+			"next": "Next →",
+			"skip": "Skip this question →",
+			"submit": "Submit feedback",
+			"success": {
+				"title": "Good ideas make change happen.",
+				"description": "Thank you for sharing!",
+				"done": "Done"
+			},
+			"free": {
+				"waf": "Website firewall WAF",
+				"tamper": "Website tamper protection",
+				"backup": "Advanced backup and recovery",
+				"scan": "Website security scanning",
+				"reports": "Website monitoring reports",
+				"login": "One-click login to WordPress / Database",
+				"hardening": "System hardening",
+				"unfamiliar": "Unfamiliar with paid features"
+			},
+			"new": {
+				"cost": "Website resource usage and cost allocation",
+				"docker": "Visual Docker orchestration",
+				"deployment": "Automated deployment / CI/CD",
+				"team": "Team collaboration & permissions",
+				"tracing": "Application performance and fault tracing",
+				"multiUser": "Enhanced multi-user features",
+				"mail": "Enhanced email system",
+				"hosting": "Managed hosting services"
+			},
+			"improve": {
+				"website": "Website / WordPress management",
+				"backup": "Backup & recovery",
+				"runtime": "Runtime environment",
+				"database": "Database management",
+				"performance": "Panel performance & response speed",
+				"security": "Security and compliance issues",
+				"multiUser": "Multi-user features",
+				"mail": "Mail server features",
+				"none": "No issues at the moment"
+			}
+		},
 		"Sider": {
 			"home_1": "Home",
 			"site_1": "Website",

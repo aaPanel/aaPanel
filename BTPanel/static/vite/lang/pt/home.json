@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "Oferta por tempo limitado",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -85,7 +85,7 @@
 		"index_66": "Status do Sis",
 		"index_67": "Visão Geral",
 		"index_68": "Site",
-		"index_69": "FTP",
+		"index_69": "Ftp",
 		"index_70": "BD",
 		"index_71": "Segurança",
 		"index_72": "Ir para a página {0}",
@@ -103,7 +103,7 @@
 		"index_84": "Tempo: ",
 		"index_85": "Leitura",
 		"index_86": "Escrita",
-		"index_87": "TPS",
+		"index_87": "Tps",
 		"index_88": "Espera de IO",
 		"index_89": "Contagem de leitura",
 		"index_90": "Contagem de escrita",
@@ -121,7 +121,7 @@
 			"index_1_1": "Recomendado usar os seguintes pacotes de um clique, escolha sob demanda ou na {soft_} escolha você mesmo, recomendado instalar LEMP.",
 			"index_1_2": "Loja de Software",
 			"index_2": "LNMP (Recomendado)",
-			"index_3": "LAMP",
+			"index_3": "LÂMPADA",
 			"index_4": "Método: ",
 			"index_5": "Instalação rápida",
 			"index_6": "i.e. rpm, instalado em um tempo muito curto (5~10 minutos), com desempenho e estabilidade um pouco menores que compilado",
@@ -167,7 +167,7 @@
 			"index_28": "Upgrade Panel",
 			"index_29": "New version found. Continue repairing panel can fix various abnormal issues encountered during use",
 			"index_30": "About to update to: ",
-			"index_31": "Update time: ",
+			"index_31": "Hora da atualização: ",
 			"index_32": "Current version is already the latest",
 			"index_33": "Change Logs",
 			"index_34": "Continue upgrade",
@@ -175,7 +175,7 @@
 			"index_36": "Fix panel",
 			"index_37": "New version available. Repairing the panel resolves various unexpected issues",
 			"index_38": "Adiar atualização",
-			"index_39": "Notice",
+			"index_39": "Aviso",
 			"index_40": "Scheduled updates run in the background. In rare cases, network failures or stuck processes may prevent the panel from opening normally after the update.",
 			"index_41": "If the panel cannot open after updating, run the update command {cmd} manually in the terminal and check again.",
 			"index_42": "If it still does not work, please email {email}",
@@ -365,6 +365,14 @@
 						"title": "Construtor de sites com IA",
 						"description": "Crie um site incrível em segundos com IA.",
 						"action": "Comece a construir"
+					},
+					"go": {
+						"description": "Implante e gerencie uma aplicação Go.",
+						"title": "Criar projeto Go"
+					},
+					"python": {
+						"description": "Implante e gerencie uma aplicação Python.",
+						"title": "Criar projeto Python"
 					}
 				}
 			},
@@ -486,7 +494,10 @@
 					"reading": "Lendo arquivos de projeto e dependências...",
 					"checking": "Verificando configuração e backups de banco de dados...",
 					"detecting": "Detectando o tipo de projeto e o tempo de execução...",
-					"complete": "Análise concluída. Preparando a revisão..."
+					"complete": "Análise concluída. Preparando a revisão...",
+					"failedTitle": "Falha na análise do projeto",
+					"failedDescription": "Não foi possível concluir a análise. Volte à configuração e tente novamente.",
+					"queryFailed": "Não foi possível obter o progresso da análise. Tentando novamente automaticamente..."
 				},
 				"review": {
 					"title": "Revise as configurações do projeto",
@@ -497,7 +508,7 @@
 					"domain": "Nome de domínio",
 					"applySsl": "Solicitar SSL",
 					"domainRequiredHint": "Obrigatório para sites PHP e estáticos.",
-					"domainOptionalHint": "Opcional. Deixe em branco se a aplicação será acessada por IP e porta.",
+					"domainOptionalHint": "Deixe em branco para acessar sua aplicação por IP e porta.",
 					"projectName": "Nome do projeto",
 					"phpVersion": "Versão PHP",
 					"nodeVersion": "Versão do Node.js",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "Site PHP",
 						"node": "Projeto Node.js",
-						"static": "Site estático"
-					}
+						"static": "Site estático",
+						"go": "Projeto Go",
+						"python": "Projeto Python"
+					},
+					"environmentValues": "Variáveis",
+					"environmentValuesHint": "Insira uma variável no formato KEY=value por linha.",
+					"environmentFile": "Arquivo de ambiente",
+					"pythonInterpreterHint": "Selecione um ambiente ou insira o caminho absoluto do interpretador. O ambiente pyenv do próprio painel não pode ser usado."
 				},
 				"database": {
 					"title": "Importação de banco de dados",
@@ -605,7 +622,12 @@
 					"databaseFileRequired": "Selecione um backup de banco de dados",
 					"databaseCredentialsRequired": "Nome do banco de dados, usuário e senha são obrigatórios",
 					"databaseFormat": "Selecione um arquivo de backup SQL, SQL.GZ ou GZ",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "Use apenas letras, números e sublinhados.",
+					"goDomainPortInvalid": "Os domínios de projetos Go não podem usar a porta 443.",
+					"pythonProjectNameInvalid": "O nome do projeto não pode conter os seguintes caracteres: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "Insira o caminho absoluto de um interpretador Python fora do ambiente pyenv do painel.",
+					"pythonEntryRequired": "Insira o caminho do arquivo de entrada da aplicação."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "Iniciar projeto Node.js",
 					"description": "Inicialize estruturas de diretório padrão, execute scripts e configure rotas de porta.",
 					"submit": "Iniciar projeto Node.js"
+				},
+				"go": {
+					"description": "Configure e inicie uma aplicação Go.",
+					"submit": "Criar projeto Go",
+					"title": "Criar projeto Go"
+				},
+				"python": {
+					"appNameInvalid": "Insira um nome de aplicação válido, por exemplo app ou application.",
+					"asgiHint": "O modo ASGI requer gunicorn e uvicorn-worker no ambiente selecionado.",
+					"description": "Configure o ambiente Python e as definições de inicialização da aplicação.",
+					"entryInvalid": "Insira um caminho de entrada Python relativo, por exemplo app.py ou myproject/wsgi.py.",
+					"entryPlaceholder": "app.py ou myproject/wsgi.py",
+					"nameInvalid": "Use de 1 a 64 letras, números, hífens ou sublinhados, começando por uma letra ou número.",
+					"pathInvalid": "Insira um caminho de projeto absoluto iniciado por /.",
+					"requirementsInvalid": "Selecione um arquivo de dependências .txt ou .in.",
+					"requirementsPlaceholder": "Selecionar requirements.txt",
+					"resetCommand": "Restaurar predefinição",
+					"submit": "Criar projeto Python",
+					"title": "Criar projeto Python",
+					"userInvalid": "Insira um nome de usuário do sistema válido."
 				}
 			},
 			"fields": {
@@ -663,7 +705,10 @@
 				"targetHostPlaceholder": "IP ou domínio de destino (ex: 127.0.0.1)",
 				"httpHostHeader": "Cabeçalho de host HTTP",
 				"proxyCache": "Cache de proxy",
-				"enableProxyCaching": "Ativar cache de proxy"
+				"enableProxyCaching": "Ativar cache de proxy",
+				"directory": "Caminho do site",
+				"projectRemark": "Observação do projeto",
+				"repositoryHelp": "Como obtê-lo?"
 			},
 			"validation": {
 				"domainRequired": "Domínio não pode estar vazio",
@@ -683,7 +728,9 @@
 				"portInvalid": "Insira uma porta válida",
 				"portFrameworkMismatch": "A porta não corresponde ao framework selecionado",
 				"protocolRequired": "Selecione um protocolo",
-				"targetHostRequired": "Host de destino não pode estar vazio"
+				"targetHostRequired": "Host de destino não pode estar vazio",
+				"databaseUserMaxLength": "A conta não pode exceder 16 caracteres",
+				"directoryRequired": "Selecione o caminho do site"
 			},
 			"progress": {
 				"processing": "Processando",
@@ -697,8 +744,11 @@
 					"wordpress": "WordPress",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "Proxy Reverso"
-				}
+					"proxy": "Proxy Reverso",
+					"go": "Go"
+				},
+				"minimizedDescription": "Implantação em andamento. Clique para restaurar.",
+				"minimizedTitle": "Implantação do site"
 			},
 			"success": {
 				"title": "Sucesso! Seu site está oficialmente no ar.",
@@ -750,15 +800,67 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "Site - Projeto PHP",
 					"proxyButton": "Site - Projeto Proxy",
-					"nodeButton": "Site - Projeto Node.js"
+					"nodeButton": "Site - Projeto Node.js",
+					"goButton": "Site - Projeto Go",
+					"goPrefix": "Dica: a configuração avançada e as definições do projeto podem ser gerenciadas em ",
+					"goSuffix": ".",
+					"pythonButton": "Site - Projeto Python",
+					"pythonPrefix": "Dica: a configuração avançada e as definições do projeto podem ser gerenciadas em ",
+					"pythonSuffix": "."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "Domínio público",
+				"goDomains": "Domínios",
+				"goExecutable": "Executável",
+				"goManage": "Gerenciar projeto Go",
+				"goPort": "Porta",
+				"goProjectName": "Nome do projeto",
+				"goRunUser": "Usuário de execução"
+			},
+			"environmentFile": {
+				"hint": "Use pares KEY=value, um por linha. O arquivo é lido no seu navegador.",
+				"readError": "Não foi possível ler este arquivo. Selecione-o novamente.",
+				"title": "Escolher um arquivo de ambiente"
+			},
+			"site_go_add_validation_environment_invalid": "As variáveis de ambiente devem usar o formato KEY=VALUE, uma por linha",
+			"site_go_add_validation_port_invalid": "Insira uma porta de projeto válida",
+			"site_python_form_variable_file": "Carregar de arquivo",
+			"site_python_form_variable_text": "Especificar variáveis"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "Uso do espaço em disco: {value}",
+			"spaceWarning": "O uso do espaço em disco está muito alto",
+			"usage": "Uso",
+			"diskUsage": "Uso do disco",
+			"basicInfo": "Informações básicas",
+			"inodeInfo": "Informações de inode",
+			"inodeUsage": "Uso de Inode",
+			"status": "Status do Sis",
+			"usageHint": "Clique em uma categoria para ver seu diretório principal e as ações disponíveis.",
+			"statsSchedule": "As estatísticas são atualizadas diariamente às 2h; reativar não as executa imediatamente",
+			"statistics": "Estatísticas",
+			"statsScope": "Controlar as estatísticas por categoria de todos os discos",
+			"statsPaused": "As estatísticas estão em pausa para todos os discos; os resultados existentes são mantidos",
+			"statsPending": "As primeiras estatísticas estarão prontas às 2h",
+			"updatedAt": "Atualizado em: {time}",
+			"projectFiles": "Arquivos de projeto/site",
+			"databases": "Bancos de dados",
+			"backups": "Backups",
+			"systemLogs": "Sistema e logs",
+			"otherFiles": "Outros arquivos",
+			"statusNormal": "Normal",
+			"statusWarning": "Aviso",
+			"statusPending": "Pendente",
+			"usageAlarm": "Alarme de capacidade",
+			"alarmThreshold": "Notificar em {threshold}",
+			"inodeUsedPercent": "{value} em uso",
+			"inodeHealthy": "A capacidade de inodes está normal.",
+			"inodeUsageLabel": "Uso de inodes: {value}",
+			"analysisFailed": "Não foi possível abrir a análise de disco. Tente novamente mais tarde."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		}
 	}
 }

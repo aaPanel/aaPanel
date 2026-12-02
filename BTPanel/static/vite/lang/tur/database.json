@@ -2,15 +2,15 @@
 	"Database": {
 		"index_1": "DB Ekle",
 		"index_2": "Root şifresi",
-		"index_3": "phpMyAdmin",
+		"index_3": "phpmyadmin",
 		"index_4": "Uzak DB",
 		"index_5": "Tümünü Senkronize Et",
 		"index_6": "Sunucudan DB Al",
 		"index_7": {
 			"index_1": "Veritabanını ekledikten sonra, veri güvenliğinizi sağlamak için {btn_} sayfasından zamanlanmış yedekleme görevleri eklediğinizden emin olun.",
-			"index_2": "Cron"
+			"index_2": "Crron"
 		},
-		"index_8": "phpMyAdmin [{0}]",
+		"index_8": "phpmyadmin [{0}]",
 		"index_9": "Lütfen phpMyAdmin'i kurun",
 		"index_10": "MYSQL Araç Kutusu [{0}]",
 		"index_11": "Veritabanı izinlerini ayarla [{0}]",
@@ -25,7 +25,7 @@
 		"index_17": "Mevcut({0})",
 		"index_18": "Mevcut değil",
 		"index_19": "Konum",
-		"index_20": "phpMyAdmin",
+		"index_20": "phpmyadmin",
 		"index_21": "İzin",
 		"index_22": "Araçlar",
 		"index_23": "Şifre",
@@ -173,7 +173,7 @@
 			"index_63": "Lütfen bir sunucu konumu seçin",
 			"index_64": "Lütfen bir uzak sunucu seçin",
 			"index_65": "Root şifresi boş olamaz",
-			"index_67": "Localhost",
+			"index_67": "Yerel ev",
 			"index_68": "Uzak veritabanı",
 			"index_69": "Uzak DB listesi",
 			"index_70": "Veritabanı şifresini değiştir",
@@ -281,9 +281,9 @@
 			"index_27": "Ayarladıktan sonra, etkili olması için veritabanını manuel olarak yeniden başlatın",
 			"index_28": "Mysql SSL kendinden imzalı sertifikayı indir",
 			"type": {
-				"import": "Import",
+				"import": "İçe Aktar",
 				"recover": "Recover",
-				"backup": "Backup"
+				"backup": "Yedekleme"
 			},
 			"logs": {
 				"index_1": "{0} database file, please wait...",

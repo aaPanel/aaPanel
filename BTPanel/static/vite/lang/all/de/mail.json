@@ -34,7 +34,7 @@
 	"16c3a3d2b49a8d4d3f2ea5b60575fd6c": "Web -Mail deinstallieren",
 	"6ef6087ff89c2b2905b0c963c8c8e769": "Nach dem Deinstallieren von Webmail wird [{0}] aus der Website -Liste gelöscht und kann nicht zugegriffen werden.",
 	"8d6b173e8ccf1eba4cc99cc11016779c": "FTP, Datenbank und Dokumentstamm wird nach der Auswahl vollständig gelöscht. Bitte seien Sie vorsichtig!",
-	"eae639a70006feff484a39363c977e24": "Domain",
+	"eae639a70006feff484a39363c977e24": "Domäne",
 	"ab64e3d5feb645333b320d80a84c8255": "PHP -Version",
 	"da4e694347a2e42e0a882a22f9e47cd4": "Bitte geben Sie die Domäne ein",
 	"3c7c0cfbc4a3aec75a369c8a9e2516a7": "Bitte wählen Sie PHP -Version",
@@ -48,7 +48,7 @@
 	"5251836d9005d48b95807a076e8a993f": "Aktivieren Sie den Service -Statusüberwachung",
 	"7d00739f10fc1d0f858232b73f7759c3": "Überprüft den Status des Postdienstes und startet ihn automatisch neu, wenn er gestoppt wird",
 	"46140fd4f90101f3beccfd3428bea873": "Servicename",
-	"2b54ad83fa1a1a5ff9b1ac9505e60884": "Service Status",
+	"2b54ad83fa1a1a5ff9b1ac9505e60884": "Dienststatus",
 	"e40d5b5ee04d881c4fcd8916b7aebde9": "{1} {0} Service",
 	"ec98d61cea5b8cd64a91718b822d0f21": "Sind Sie sicher, dass {1} {0} Service?",
 	"338b8a1d5f0ee2a673d30131ae9a3e85": "Die Konfiguration wird standardmäßig wiederhergestellt und diese Konfiguration ungültig machen: SSL. Bestätigen Sie, um fortzufahren?",
@@ -151,7 +151,7 @@
 	"2b06ecade688171c4ac5aeacc3d7e877": "Link abschreiben",
 	"c1921760d7c401810a435a53219b1f19": "Fall anzeigen",
 	"34d1abdb4c082177dd2ef5c32cbf705b": "Threads num",
-	"06b9281e396db002010bde1de57262eb": "Auto",
+	"06b9281e396db002010bde1de57262eb": "Automatisch",
 	"90589c47f06eb971d548591f23c285af": "Brauch",
 	"42c657301cc83123f05265d071b0a1b9": "Geben Sie die Anzahl der Threads ein",
 	"2a56590c28cb0889d2369b4f1ec3c580": "Limit senden",
@@ -344,7 +344,7 @@
 	"db29aa0f0f16ea8cf3d574a93d58b871": "Ich habe verarbeitet",
 	"525c60bc5b6fc463f44f887863122fa4": "Gelistet",
 	"def77c4ef846561d9013567c48b39c55": "Ihre IP existiert nicht in der von Aapanel bekannten schwarzen Liste",
-	"e867ff67599bd1e666bd8b771f02f2d2": "Überprüfen Sie {a}, das sich auf {B} gegen {c} bekannte Blacklists beschließt ...",
+	"e867ff67599bd1e666bd8b771f02f2d2": "Überprüfen Sie {a}, das sich auf {b} gegen {c} bekannte Blacklists beschließt ...",
 	"f10d5e537f61c425d7cf9c0719865714": "Schwarze Liste",
 	"4b735a01b8033501910b1fd0c9d4db19": "Überprüfen Sie die Zeit",
 	"60598f0838eb40826776ea12ff63c4be": "{0} Sekunden",
@@ -415,5 +415,6 @@
 	"7a6112cfa16880530f27063aa3ae30f1": "Bitte geben Sie Ihren Antwortinhalt ein",
 	"aacd2fa475470f932853f99046d1028f": "zeigt kein Sendungsintervall an",
 	"aa5a712d739c82a02be278fc5a8eef63": "Erstellen, bitte warten ...",
-	"4e24dcb277dc91a0635fa24143ebc516": "Senden Sie eine E-Mail, wenn das Kontingent überschritten ist"
+	"4e24dcb277dc91a0635fa24143ebc516": "Senden Sie eine E-Mail, wenn das Kontingent überschritten ist",
+	"34b6cd75171affba6957e308dcbd92be": "Dashboard-Version"
 }

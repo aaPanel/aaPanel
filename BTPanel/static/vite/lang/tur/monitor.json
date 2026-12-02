@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "İzleme Durumu",
-			"index_2": "Kaydedilecek gün sayısı: ",
+			"index_2": "Veri saklama süresi (gün): ",
 			"index_3": "Değiştir",
 			"index_4": "Logları Temizle",
 			"index_5": "Lütfen kaydedilecek gün sayısını girin",

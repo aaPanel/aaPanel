@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "Anonymous user login",
+				"button": "FTP log analysis",
+				"custom": "Custom",
+				"disable": "Disable",
+				"feature": {
+					"accessPatterns": "Access patterns",
+					"allUsers": "All users",
+					"anonymousLogin": "Anonymous login",
+					"benefitRecords": "Review affected FTP users and source IPs in each record",
+					"benefitRisks": "Identify repeated failures, anonymous access, and risky script uploads",
+					"conditions": "Scan conditions",
+					"demo": "FTP log security scan demonstration",
+					"description": "Scan access logs for unusual login behavior and risky uploads, then review affected users and source IPs in one clear result.",
+					"failureWindow": "Repeated failure window: 5 minutes",
+					"findings": "{count} findings",
+					"highlight": "FTP activity",
+					"includedChecks": "Security checks included",
+					"logRange": "LOG RANGE",
+					"loginEvents": "Login events",
+					"loginFailures": "Login failures",
+					"recommendedChecks": "All recommended checks selected",
+					"redeem": "Redeem and activate",
+					"repeatedFailures": "Repeated login failures",
+					"review": "Review",
+					"riskType": "Risk type",
+					"riskyUpload": "Risky script upload",
+					"scanActivity": "Scan FTP activity",
+					"scanDescription": "Review recent login and upload events for security risks.",
+					"scanning": "Scanning FTP logs",
+					"scanningDescription": "Checking login behavior and uploaded files…",
+					"sourceIp": "Source IP",
+					"title": "Review suspicious",
+					"titleSuffix": "in one scan",
+					"unusualLocation": "Unusual login location",
+					"unusualTime": "Unusual login time",
+					"uploadedScripts": "Uploaded scripts",
+					"user": "User",
+					"voucher": "Have a Pro voucher?"
+				},
+				"ftpUser": "FTP user",
+				"ignore": "Ignore",
+				"rescan": "Rescan",
+				"scanNow": "Scan now",
+				"sevenDays": "7 days",
+				"thirtyDays": "30 days",
+				"title": "FTP log scanning tool",
+				"whitelist": "Whitelist"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "Action Log",
+					"allOperations": "All operations",
+					"benefitChanges": "Trace uploads and deletions by IP and time",
+					"benefitLogins": "Verify login source, status, and session time",
+					"delete": "delete",
+					"demo": "FTP Log demonstration",
+					"description": "Review each FTP account’s access history, then filter by IP to see when it logged in and which files it changed.",
+					"document": "Document",
+					"highlight": "file changes",
+					"label": "FTP Log",
+					"loginIp": "Login IP",
+					"loginTab": "Login Log",
+					"loginTime": "Login time",
+					"logoutTime": "Logout time",
+					"operatingIp": "Operating IP",
+					"operation": "Operation",
+					"operationTime": "Operation time",
+					"redeem": "Redeem and activate",
+					"search": "Search IP / status / time",
+					"state": "State",
+					"success": "Success",
+					"title": "Trace FTP access and",
+					"upload": "upload",
+					"voucher": "Have a Pro voucher?"
+				}
+			},
+			"table": {
+				"log": "Log"
+			}
+		}
+	}
+}

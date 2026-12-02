@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "ຊື່ຫຍໍ້ຂອງ"
+			},
+			"pro": {
+				"auditDescription": "ຮວບຮວມ, ວິເຄາະ ແລະ ກວດສອບຂໍ້ມູນ ເຊັ່ນ: ການປະຕິບັດງານຕ່າງໆ, ເຫດການ ແລະ ສະຖານະການທີ່ຜິດປົກກະຕິ ທີ່ບັນທຶກໂດຍລະບົບ, ເຄືອຂ່າຍ ແລະ ແອັບພລິເຄຊັນ.",
+				"auditFeature": "ວິເຄາະ ແລະ ແຍກຂໍ້ມູນບັນທຶກທົ່ວໄປ",
+				"auditLoginActivity": "ດາວນ໌ໂຫລດ User Login Activity",
+				"auditTitle": "ການກວດສອບບັນທຶກ - ແນະນຳ",
+				"auditTroubleshooting": "ຊື່ຫຍໍ້ຂອງ : Server Troubleshooting",
+				"ftpDescription": "ບັນທຶກຂໍ້ມູນການເຂົ້າສູ່ລະບົບຂອງລູກຄ້າ FTP ແລະ ບັນທຶກການຈັດການໄຟລ໌",
+				"ftpFeature": "ບັນທຶກ ແລະ ເບິ່ງຂໍ້ມູນການເຂົ້າສູ່ລະບົບ FTP ແລະ ບັນທຶກການປະຕິບັດງານໃນປະຈຸບັນ",
+				"ftpLoginActivity": "ການຕິດຕໍ່ FTP Login",
+				"ftpTitle": "ບັນທຶກ FTP - ແນະນຳ",
+				"ftpUserOperations": "ການຄວບຄຸມການບໍລິການ FTP",
+				"sshDescription": "ບັນທຶກຂໍ້ມູນການເຂົ້າສູ່ລະບົບ SSH ໃນປະຈຸບັນ",
+				"sshFailedLogins": "ປະເພດຂອງການນໍາໃຊ້ login",
+				"sshFeature": "ບັນທຶກ ແລະ ເບິ່ງຂໍ້ມູນການເຂົ້າສູ່ລະບົບ SSH ໃນປະຈຸບັນ",
+				"sshLoginSources": "ການສອບເສີມ login ແລະການເຮັດວຽກ",
+				"sshTitle": "ບັນທຶກການເຂົ້າສູ່ລະບົບ SSH - ແນະນຳ"
+			},
+			"software": {
+				"ftp": "ລະຫັດ QR"
+			},
+			"tabs": {
+				"ssh": "ບັນທຶກການເຂົ້າ SSH"
+			}
+		}
+	}
+}

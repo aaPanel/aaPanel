@@ -21,7 +21,7 @@ class UpdateSiteTotal:
     try:
         download_url = f'{public.OfficialDownloadBase()}/site_total/'
     except:
-        download_url = 'https://node.aapanel.com'
+        download_url = 'https://node.aapanel.com/site_total/'
     version_url = download_url + 'version.txt'
     install_sh = download_url + 'install.sh'
     site_total_bin = os.path.join(site_total_path, 'site_total')

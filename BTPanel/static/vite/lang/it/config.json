@@ -260,7 +260,7 @@
 			"index_151": "Operazione",
 			"index_152": "Tempo",
 			"index_153": "Tronchi",
-			"index_154": "Login IP",
+			"index_154": "Il login IP",
 			"index_155": "Non accedere",
 			"index_156": "Stato",
 			"index_157": "Accesso",
@@ -298,17 +298,17 @@
 				"title": "SSL Certificate Management",
 				"desc": "Configure HTTPS secure connection",
 				"statusDesc": "HTTPS secure connection",
-				"sslLabel": "SSL Certificate",
+				"sslLabel": "Certificato SSL",
 				"statusTitle": "Certificate Status",
 				"statusTrusted": "Trusted",
-				"statusExpired": "Expired",
-				"validTitle": "Validity Period",
+				"statusExpired": "Scaduto",
+				"validTitle": "Periodo di validità",
 				"issuerTitle": "Issuer",
-				"expireTitle": "Expiration Date",
+				"expireTitle": "Data di scadenza",
 				"expiredTip": "Certificate expired",
 				"daysLeftTitle": "Days Remaining",
-				"statusEnabled": "Enabled",
-				"statusDisabled": "Disabled"
+				"statusEnabled": "Abilitato",
+				"statusDisabled": "Disabile"
 			}
 		},
 		"Alarm": {
@@ -673,9 +673,9 @@
 			"SkyBlue": "Sky Blue",
 			"CherryPink": "Cherry Pink",
 			"DarkGold": "Dark Gold",
-			"Custom": "Custom",
+			"Custom": "Costume",
 			"ColorDesc": "Select a preset system theme color scheme or custom color, affecting the overall interface tone",
-			"RestoreDefault": "Restore Default",
+			"RestoreDefault": "Ripristina il valore predefinito",
 			"GoldNotSupportedDefault": "Dark gold theme is not supported in auto/light mode, automatically switched to default color",
 			"GoldNotSupportedDark": "Dark gold theme is not supported in auto/light mode, automatically switched to dark mode"
 		}

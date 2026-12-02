@@ -1,7 +1,7 @@
 ;(() => {
 	const stylesheetSelector = "link[rel=stylesheet]"
 	const loaded = new Set(Array.from(document.querySelectorAll(stylesheetSelector)).map(link => link.href))
-	const version = "1791538283700"
+	const version = "1796111368028"
 	const findLoadedLink = href => Array.from(document.querySelectorAll(stylesheetSelector)).find(link => link.href === href)
 	const removeAfterLoad = (freshLink, staleLink) => {
 		const remove = () => staleLink.remove()
@@ -28,4 +28,4 @@
 		removeAfterLoad(freshLink, link)
 	}
 })();
-import{r as e}from"./rolldown-runtime.js?v=1791538283700";import{An as t,On as n,Yn as r,kr as i,rn as a,ti as o,wn as s,xn as c}from"./vendor-utils.js?v=1791538283700";import{c as l,l as u,s as d,t as f,u as p}from"./view-mail.js?v=1791538283700";a();var m={class:`p-40px`},h=t({__name:`index`,setup(e){return(e,t)=>(r(),s(`div`,m,[c(`div`,null,` columns_source:`+o(i(u)),1),c(`div`,null,` column_map:`+o(i(l)),1),c(`div`,null,` cell_map:`+o(i(d)),1),c(`div`,null,` comp_map:`+o(i(p)),1),n(f)]))}}),g=e({default:()=>_}),_=h;export{g as t};
+import{r as e}from"./rolldown-runtime.js?v=1796111368028";import{An as t,Br as n,Cn as r,En as i,Ln as a,Mn as o,Mr as s,Zn as c,gr as l,ii as u}from"./vendor-utils.js?v=1796111368028";import{c as d,l as f,s as p,t as m,u as h}from"./view-mail.js?v=1796111368028";a(),l(),n();var g={class:`p-40px`},_=o({__name:`index`,setup(e){return(e,n)=>(c(),i(`div`,g,[r(`div`,null,` columns_source:`+u(s(f)),1),r(`div`,null,` column_map:`+u(s(d)),1),r(`div`,null,` cell_map:`+u(s(p)),1),r(`div`,null,` comp_map:`+u(s(h)),1),t(m)]))}}),v=e({default:()=>y}),y=_;export{v as t};

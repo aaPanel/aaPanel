@@ -1,0 +1,27 @@
+{
+	"proFeatureDomains": {
+		"domains": {
+			"site": {
+				"logs": {
+					"ipArea": "IP adresini göster",
+					"ipLocationFeature": {
+						"amsterdam": "Hollanda Amsterdam",
+						"benefitDetails": "IP, zaman, URL, durum ve kullanıcı aracı da dahil olmak üzere tüm orijinal günlük detayları saklayın.",
+						"benefitSources": "Yerel yerleri, iç ağları ve localhost taleplerini aynı log görünümünde ayırt edin.",
+						"california": "Amerika Birleşik Devletleri California",
+						"demo": "IP Konum Gösterimi",
+						"description": "Giriş loglarında IP adreslerinin yanı sıra ülke ve şehir etiketlerini gösterir, böylece talep kaynakları bir bakışta tanımlanabilir.",
+						"frankfurt": "Almanya Frankfurt",
+						"highlight": "Konumu Konumu",
+						"intranet": "İntranet",
+						"singapore": "Singapur",
+						"title": "Ekle",
+						"titleSuffix": "Logs'a erişmek için",
+						"tokyo": "Japonya Tokyo",
+						"benefitDatabaseUpdates": "IP geolokasyon veritabanını otomatik olarak bir programda yenilemek, şehir düzeyinde sonuçları güncel tutmak ve kapsamı en üst düzeye çıkarmak için."
+					}
+				}
+			}
+		}
+	}
+}

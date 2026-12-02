@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "確定"
+			},
+			"field": {
+				"document_root": "根目錄",
+				"operate": "操作",
+				"username": "使用者名"
+			},
+			"proFeature": {
+				"upgrade": "升級至專業版"
+			}
+		}
+	}
+}

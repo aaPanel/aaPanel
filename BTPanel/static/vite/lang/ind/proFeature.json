@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "Tukarkan dan aktifkan",
+				"voucherNote": "Punya voucher Pro?"
+			},
+			"payGate": {
+				"upgrade": "Tingkatkan ke Pro"
+			}
+		}
+	}
+}

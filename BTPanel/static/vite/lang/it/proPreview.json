@@ -1,0 +1,16 @@
+{
+	"proPreview": {
+		"payGateAi": "Connetti il tuo account API per modelli personalizzati.",
+		"payGateSsl": "Connettere un fornitore di domini per gestire i registri DNS in aaPanel.",
+		"payGateBackup": "Importare più siti web da file di backup locali o server in una sola attività.",
+		"payGateClone": "Clonare il tuo sito in un altro dominio o directory.",
+		"payGateDataCopy": "Copiare temi, plugin e tabelle di database tra i siti.",
+		"payGateMaintenance": "Personalizzare la pagina di manutenzione e il tempo di recupero.",
+		"multiUserTitle": "Account Sub aaPanel - più utenti",
+		"multiUserDescription": "Questa funzione fornisce 100 sottosconti per Pro edizione. Ogni sottosconto può gestire indipendentemente le risorse allocate a esso.",
+		"multiUserAccounts": "Quota di risorse",
+		"multiUserResources": "Area utente separata",
+		"multiUserIsolation": "Semplice come aaPanel",
+		"dataCopyTitle": "Copia dei dati"
+	}
+}

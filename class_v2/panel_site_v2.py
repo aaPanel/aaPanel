@@ -4142,10 +4142,6 @@ listener SSL443 {{
                             http_port, https_port = '8188', '8190'
                         else:
                             http_port, https_port = '8288', '8290'
-                        # 2.6以上添加修补补丁
-                        apache_version = "/www/server/apache/bin/httpd -v|grep version|awk '{print $3}'|cut -f2 -d'/'"
-                        ver = public.ExecShell(apache_version)[0].strip()
-                        ver = ver if ver else '0'
                         ssl_enabled = (
                             re.search(r"^\s*listen\s+[^;]*\bssl\b", ng_conf, re.M)
                             or re.search(r"^\s*ssl_certificate\s+", ng_conf, re.M)
@@ -4156,16 +4152,12 @@ listener SSL443 {{
                             r"(\r?\n[ \t]*proxy_ssl_name\s+\$host;[ \t]*)?"
                             r"(\r?\n[ \t]*proxy_ssl_session_reuse\s+off;[ \t]*)?"
                         )
-                        from packaging import version
-                        if ssl_enabled and version.parse(ver) >= version.parse("2.4.62"):
+                        if ssl_enabled:
                             patch_str = (
                                 "proxy_pass https://127.0.0.1:{};\n".format(https_port) +
                                 "\t\t\t\tproxy_ssl_server_name on;\n" +
-                                "\t\t\t\tproxy_ssl_name $host;\n" +
-                                "\t\t\t\tproxy_ssl_session_reuse off;"
+                                "\t\t\t\tproxy_ssl_name $host;"
                             )
-                        elif ssl_enabled:
-                            patch_str = "proxy_pass https://127.0.0.1:{};".format(https_port)
                         else:
                             patch_str = "proxy_pass http://127.0.0.1:{};".format(http_port)
                         ng_conf = proxy_pat.sub(patch_str, ng_conf)
@@ -4460,6 +4452,23 @@ listener SSL443 {{
         return_message = public.return_msg_gettext(True, 'Setup successfully!')
         del return_message['status']
         return public.return_message(0, 0, return_message['msg'])
+
+    def _close_backend_force_https(self, site_name: str):
+        for prefix in ('', 'node_', 'python_', 'go_'):
+            file = self.setupPath + '/panel/vhost/apache/' + prefix + site_name + '.conf'
+            conf = public.readFile(file)
+            if conf:
+                rep = r"(?:\r?\n)?[ \t]*#HTTP_TO_HTTPS_START.*?#HTTP_TO_HTTPS_END"
+                new_conf = re.sub(rep, '', conf, flags=re.DOTALL)
+                if new_conf != conf:
+                    if not public.writeFile(file, new_conf):
+                        raise OSError('Failed to update {}'.format(file))
+
+        ols_dir = '{}/panel/vhost/openlitespeed/redirect/{}/'.format(self.setupPath, site_name)
+        if os.path.isdir(ols_dir):
+            for filename in os.listdir(ols_dir):
+                if filename.startswith('force_https.conf'):
+                    os.remove(os.path.join(ols_dir, filename))
 
     # 是否跳转到https
     def IsToHttps(self, siteName: str = None, file: str = None):
@@ -4930,11 +4939,44 @@ listener SSL443 {{
         if not conf:
             return False
         try:
-            really_path = re.search(r'root\s+(.*);', conf).group(1)
-            tmp = stop_path + '/' + really_path.replace(website_path + '/', '')
-            public.ExecShell('mkdir {t} && ln -s {s}/index.html {t}/index.html'.format(t=tmp, s=stop_path))
+            really_path = re.search(r'root\s+([^;]+);', conf).group(1).strip().strip('"\'')
+            site_root = str(website_path or '').rstrip('/')
+            if not site_root or not really_path.startswith(site_root + '/'):
+                return True
+            run_path = really_path[len(site_root):].strip('/')
+            if not run_path:
+                return True
+            target_dir = os.path.join(stop_path, run_path)
+            os.makedirs(target_dir, exist_ok=True)
+            stop_index = os.path.join(stop_path, 'index.html')
+            target_index = os.path.join(target_dir, 'index.html')
+            if os.path.exists(stop_index) and not os.path.lexists(target_index):
+                os.symlink(stop_index, target_index)
         except:
             pass
+
+    def _replace_nginx_root_for_stop(self, conf, site_path, stop_path):
+        """把 Nginx root 从站点目录切到停止页目录，并保留运行目录后缀。"""
+        site_root = str(site_path or '').rstrip('/')
+
+        def _replace(match):
+            prefix, raw_root, suffix = match.groups()
+            raw_root = raw_root.strip()
+            quote = ''
+            if len(raw_root) >= 2 and raw_root[0] == raw_root[-1] and raw_root[0] in ('"', "'"):
+                quote = raw_root[0]
+                root_path = raw_root[1:-1]
+            else:
+                root_path = raw_root
+
+            run_path = ''
+            if site_root and root_path.startswith(site_root + '/'):
+                run_path = root_path[len(site_root):]
+            return '{}{}{}{}{}{}'.format(
+                prefix, quote, stop_path, run_path, quote, suffix
+            )
+
+        return re.sub(r'(root\s+)([^;]+)(;)', _replace, conf)
 
     # 停止站点
     def SiteStop(self, get, multiple=None):
@@ -4966,7 +5008,7 @@ listener SSL443 {{
         file = real_path.get('nginx')
         conf = public.readFile(file)
         if conf:
-            conf = re.sub(r'(root\s+)[^;]+(;)', r'\1{}\2'.format(path), conf)
+            conf = self._replace_nginx_root_for_stop(conf, sitePath, path)
             conf = public.replace_conf_without_sub(
                 text=conf,
                 old="include",
@@ -7933,12 +7975,15 @@ location %s
             return False, public.lang('Failed to initialize cloud storage: {}', remote)
 
         from panel_backup_v2 import backup
-        save_path = backup().get_remote_save_mkdir(remote)
+        raw_save_path = str(backup().get_remote_save_mkdir(remote) or '').replace('\\', '/')
+        save_path = raw_save_path.strip('/')
 
+        file_name = os.path.basename(file_name or bak_file)
         path_prefix = 'wordpress' if data_type == 'wp' else 'site'
-        upload_path = f"{save_path}/{path_prefix}/{site_name}/{file_name}"
-        if remote == "aws_s3":
-            upload_path = f"/{save_path}/{path_prefix}/{site_name}/{file_name}"
+        path_parts = [save_path, path_prefix, str(site_name or '').strip('/'), file_name]
+        upload_path = '/'.join(part.strip('/') for part in path_parts if part and part.strip('/'))
+        if remote in ('ftp', 'FTP Storage') and raw_save_path.startswith('/'):
+            upload_path = '/' + upload_path
 
         try:
             ok = cloud_new.cloud_upload_file(file_name=bak_file, upload_path=upload_path)
@@ -8024,6 +8069,8 @@ location %s
                             remote_msg = ''
                             if bak_remote:
                                 ok, remote_msg = self._remote_upload(bak_remote, bak_file, find['name'], fileName, site_id, data_type='wp', bak_type=1, keep_local=keep_local)
+                                if not ok:
+                                    raise Exception(remote_msg or public.lang('Cloud upload failed'))
                             result_list.append({'site_id': site_id, 'site_name': find['name'], 'status': 0, 'msg': public.lang('Backup successful') + (f' ({remote_msg})' if remote_msg else '')})
                         elif bak_type == 2:
                             bak_obj = wpbackup(site_id)
@@ -8042,6 +8089,8 @@ location %s
                             if bak_remote and bak_file:
                                 fileName = os.path.basename(bak_file)
                                 ok, remote_msg = self._remote_upload(bak_remote, bak_file, find['name'], fileName, site_id, data_type='wp', bak_type=2, keep_local=keep_local)
+                                if not ok:
+                                    raise Exception(remote_msg or public.lang('Cloud upload failed'))
                             result_list.append({'site_id': site_id, 'site_name': find['name'], 'status': 0, 'msg': public.lang('Backup successful') + (f' ({remote_msg})' if remote_msg else '')})
                         else:
                             bak_obj = wpbackup(site_id)
@@ -8055,6 +8104,8 @@ location %s
                                 if bak_remote and bak_file:
                                     fileName = os.path.basename(bak_file)
                                     ok, remote_msg = self._remote_upload(bak_remote, bak_file, find['name'], fileName, site_id, data_type='wp', bak_type=3, keep_local=keep_local)
+                                    if not ok:
+                                        raise Exception(remote_msg or public.lang('Cloud upload failed'))
                                 result_list.append({'site_id': site_id, 'site_name': find['name'], 'status': 0, 'msg': public.lang('Backup successful') + (f' ({remote_msg})' if remote_msg else '')})
                             else:
                                 result_list.append({'site_id': site_id, 'site_name': find['name'], 'status': -1, 'msg': msg})
@@ -8113,6 +8164,8 @@ location %s
                         remote_msg = ''
                         if bak_remote:
                             ok, remote_msg = self._remote_upload(bak_remote, zipName, find['name'], fileName, find['id'], data_type='site', keep_local=keep_local)
+                            if not ok:
+                                raise Exception(remote_msg or public.lang('Cloud upload failed'))
                         result_list.append({'site_id': site_id, 'site_name': find['name'], 'status': 0, 'msg': public.lang('Backup successful') + (f' ({remote_msg})' if remote_msg else '')})
                     except Exception as e:
                         result_list.append({'site_id': site_id, 'site_name': find['name'], 'status': -1, 'msg': str(e)})
@@ -8289,8 +8342,10 @@ location %s
                     remote_msg = ''
                     if bak_remote:
                         ok, remote_msg = self._remote_upload(bak_remote, full_backup_path, site_name, fileName, site_id, data_type='site', bak_type=1, keep_local=keep_local)
+                        if not ok:
+                            raise Exception(remote_msg or public.lang('Cloud upload failed'))
                     result_list.append({'site_id': site_id, 'site_name': find['name'], 'status': 0,
-                                        'msg': public.lang('Backup successful'), 'file': fileName})
+                                        'msg': public.lang('Backup successful') + (f' ({remote_msg})' if remote_msg else ''), 'file': fileName})
                 except Exception as e:
                     import traceback
                     traceback.print_exc()
@@ -8512,19 +8567,74 @@ location %s
         id = get.id
         where = "id=?"
         backup_info = public.M('backup').where(where, (id,)).find()
-        filename = backup_info['filename']
-        if os.path.exists(filename): os.remove(filename)
+        if not isinstance(backup_info, dict):
+            return public.return_message(-1, 0, public.lang(
+                'Backup record not found or already deleted.'))
+
+        filename = str(backup_info.get('filename', '') or '')
+        pid = backup_info.get('pid')
+        site_name = public.M('sites').where('id=?', (pid,)).getField('name')
         name = ''
+        delete_warning = ''
         if filename == 'qiniu':
             name = backup_info['name']
             public.ExecShell(
-                public.get_python_bin() + " " + self.setupPath + '/panel/script/backup_qiniu.py delete_file ' + name)
+                shlex.quote(public.get_python_bin()) + " " + shlex.quote(self.setupPath + '/panel/script/backup_qiniu.py') +
+                ' delete_file ' + shlex.quote(str(name)))
+        elif '|' in filename:
+            parts = filename.split('|')
+            if len(parts) >= 3:
+                local_file, remote, remote_path = parts[0], parts[1], parts[2]
+            else:
+                local_file, remote, remote_path = '', parts[0], parts[1]
+            delete_error = ''
+            try:
+                remote_path = str(remote_path or '').replace('\\', '/').lstrip('/')
+                if remote_path and '/' not in remote_path and site_name:
+                    from panel_backup_v2 import backup
+                    save_path = str(backup().get_remote_save_mkdir(remote) or '').replace('\\', '/').strip('/')
+                    remote_path = '/'.join(
+                        part.strip('/') for part in (save_path, 'site', site_name, remote_path)
+                        if part and part.strip('/')
+                    )
 
-        pid = backup_info['pid']
-        site_name = public.M('sites').where('id=?', (pid,)).getField('name')
+                from cloud_stora_upload_v2 import CloudStoraUpload
+                cloud_new = CloudStoraUpload()
+                if not cloud_new.run(remote):
+                    delete_error = public.lang('Failed to initialize cloud storage: {}', remote)
+                elif not remote_path:
+                    delete_error = public.lang('Failed to delete cloud backup: {}', remote_path or filename)
+                else:
+                    if re.search(r'_split(?:-\(\d+\))?$', os.path.basename(remote_path.rstrip('/'))):
+                        deleted = cloud_new.cloud_delete_dir(remote_path)
+                    else:
+                        deleted = cloud_new.cloud_delete_file(remote_path)
+                    if not deleted:
+                        delete_error = public.lang('Failed to delete cloud backup: {}', remote_path or filename)
+                    elif local_file and os.path.exists(local_file):
+                        try:
+                            os.remove(local_file)
+                        except Exception as e:
+                            public.write_log_gettext(
+                                'Site manager', 'Failed to delete local backup file [{}]: {}',
+                                (local_file, str(e)))
+            except Exception as e:
+                delete_error = str(e)
+            if delete_error:
+                delete_warning = public.lang(
+                    'Backup record deleted. Please check cloud storage; deletion failed: {}',
+                    remote_path or filename)
+                public.write_log_gettext(
+                    'Site manager', 'Failed to delete backup [{}], removing its record: {}',
+                    (remote_path or filename, delete_error))
+        elif os.path.exists(filename):
+            os.remove(filename)
+
         public.write_log_gettext('Site manager', 'Successfully deleted backup [{}] of site [{}]!',
                                  (site_name, filename))
         public.M('backup').where(where, (id,)).delete()
+        if delete_warning:
+            return public.return_message(-1, 0, delete_warning)
         return_message = public.return_msg_gettext(True, 'Successfully deleted')
         del return_message['status']
         return public.return_message(0, 0, return_message['msg'])
@@ -11285,7 +11395,7 @@ RewriteRule \.(BTPFILE)$    /404.html   [R,NC]
         if bak_local != "local" and bak_local != "":
             return public.return_message(-1, 0, public.lang("Unsupported bak_local type: {}", bak_local))
 
-        valid_remotes = ['aws_s3', 'gdrive', 'gcloud_storage', 'ftp', '']
+        valid_remotes = ['aws_s3', 'gdrive', 'gcloud_storage', 'ftp', 'msonedrive', '']
         bak_remote = args.get("bak_remote", "").lower()
         if bak_remote not in valid_remotes:
             return public.return_message(-1, 0, public.lang("Unsupported bak_remote type: {}", bak_remote))
@@ -11304,6 +11414,63 @@ RewriteRule \.(BTPFILE)$    /404.html   [R,NC]
         public.set_module_logs(f'Site-backup', 'custom_backup_set_count')
         return public.return_message(0, 0, public.lang("Successful!"))
 
+    def _delete_wp_cloud_backup(self, bak_file: str, site_name: str) -> Tuple[bool, str, str]:
+        """删除 WP 备份的云端对象，返回 (是否成功, 目标路径, 错误信息)"""
+        if '|' not in str(bak_file):
+            return True, '', ''
+
+        parts = str(bak_file).split('|', 2)
+        if len(parts) == 3:
+            local_file, remote, remote_path = parts
+        elif len(parts) == 2:
+            local_file = ''
+            remote, remote_path = parts[0], parts[1]
+        else:
+            return False, str(bak_file), public.lang('Invalid cloud backup record: {}', bak_file)
+
+        remote = str(remote or '').strip()
+        remote_path = str(remote_path or '').replace('\\', '/').lstrip('/')
+        if not remote or not remote_path:
+            return False, remote_path or str(bak_file), public.lang(
+                'Invalid cloud backup record: {}', bak_file)
+
+        if '/' not in remote_path:
+            site_name = site_name.strip() if isinstance(site_name, str) else ''
+            if not site_name and local_file:
+                match = re.match(r'^(.+?)_\d{8}_\d{6}', os.path.basename(local_file))
+                if match:
+                    inferred_name = match.group(1).strip()
+                    if inferred_name not in ('', '.', '..') and '/' not in inferred_name and '\\' not in inferred_name:
+                        site_name = inferred_name
+            if not site_name:
+                return False, remote_path, public.lang('Unable to resolve cloud backup path: {}', remote_path)
+            try:
+                from panel_backup_v2 import backup
+                save_path = str(backup().get_remote_save_mkdir(remote) or '').replace('\\', '/').strip('/')
+                remote_path = '/'.join(
+                    part.strip('/') for part in (save_path, 'wordpress', site_name, remote_path)
+                    if part and part.strip('/')
+                )
+            except Exception as e:
+                return False, remote_path, str(e)
+
+        try:
+            from cloud_stora_upload_v2 import CloudStoraUpload
+            cloud_new = CloudStoraUpload()
+            if not cloud_new.run(remote):
+                return False, remote_path, public.lang('Failed to initialize cloud storage: {}', remote)
+
+            if re.search(r'_split(?:-\(\d+\))?$', os.path.basename(remote_path.rstrip('/'))):
+                deleted = cloud_new.cloud_delete_dir(remote_path)
+            else:
+                deleted = cloud_new.cloud_delete_file(remote_path)
+        except Exception as e:
+            return False, remote_path, str(e)
+
+        if not deleted:
+            return False, remote_path, public.lang('Failed to delete cloud backup: {}', remote_path)
+        return True, remote_path, ''
+
     # 删除WP站点备份
     def wp_remove_backup(self, args: public.dict_obj):
         # 参数校验
@@ -11314,11 +11481,30 @@ RewriteRule \.(BTPFILE)$    /404.html   [R,NC]
         from wp_toolkit import wpbackup
 
         bak_id = int(args.bak_id)
+        cloud_target = ''
+        cloud_error = ''
+        bak_info = public.M('wordpress_backups').where('id=?', (bak_id,)).field('bak_file,s_id').find()
+        if isinstance(bak_info, dict):
+            bak_file = str(bak_info.get('bak_file', '') or '')
+            if '|' in bak_file:
+                site_name = public.M('sites').where('id=?', (bak_info.get('s_id', 0),)).getField('name')
+                cloud_ok, cloud_target, cloud_error = self._delete_wp_cloud_backup(bak_file, site_name)
+                if not cloud_ok:
+                    public.write_log_gettext(
+                        'Site manager', 'Failed to delete WP cloud backup [{}]: {}',
+                        (cloud_target, cloud_error))
+
         bak_obj = wpbackup(wpbackup.retrieve_site_id_with_bak_id(bak_id))
         ok, msg = bak_obj.remove_backup(bak_id)
 
         if not ok:
             return public.fail_v2(msg)
+
+        if cloud_error:
+            delete_target = os.path.basename(str(cloud_target).rstrip('/')) or cloud_target
+            return public.fail_v2(public.lang(
+                'Backup record deleted. Please check cloud storage; deletion failed: {}',
+                delete_target))
 
         return public.success_v2(msg)
 
@@ -14075,19 +14261,33 @@ RewriteRule \.(BTPFILE)$    /404.html   [R,NC]
             if len(public.get_multi_webservice_list()) != 3:
                 raise ValueError(public.lang('Service installation failed. Please try again!'))
 
-            # 停止nginx
-            public.webservice_operation('nginx','stop')
-
-            # 关闭全部网站的强制Https，避免重定向
             try:
                 sites = public.M('sites').field('name').select()
-                for site in sites:
-                    obj = public.to_dict_obj({'siteName': site['name']})
-                    ssl_data = self.GetSSL(obj)
-                    if ssl_data['status'] == 0 and ssl_data['message']['httpTohttps'] in ['true', True]:
-                        self.CloseToHttps(obj)
             except Exception as e:
                 public.print_log(str(e))
+                return False, public.lang('Failed to get the website list: {}', str(e))
+
+            cleanup_failed_sites = []
+            for site in sites:
+                try:
+                    site_name = site['name']
+                    if not site_name:
+                        continue
+                    try:
+                        self._close_backend_force_https(site_name)
+                    except Exception as e:
+                        public.print_log('{}: {}'.format(site_name, e))
+                        cleanup_failed_sites.append(site_name)
+                except Exception as e:
+                    public.print_log(str(e))
+            if cleanup_failed_sites:
+                return False, public.lang(
+                    'Failed to disable backend forced HTTPS for: {}',
+                    ', '.join(map(str, cleanup_failed_sites))
+                )
+
+            # 停止nginx
+            public.webservice_operation('nginx','stop')
 
             # 解决自定义端口冲突
             self.cheak_port_conflict('enable')
@@ -14555,19 +14755,11 @@ RewriteRule \.(BTPFILE)$    /404.html   [R,NC]
             proxy_host = f'https://127.0.0.1:{ssl_port}'
 
         proxy_ssl_config = ''
-        if has_ssl and service_type == 'apache':
-            try:
-                apache_version = "/www/server/apache/bin/httpd -v|grep version|awk '{print $3}'|cut -f2 -d'/'"
-                ver = public.ExecShell(apache_version)[0].strip() or '0'
-                from packaging import version
-                if version.parse(ver) >= version.parse("2.4.62"):
-                    proxy_ssl_config = (
-                        "        proxy_ssl_server_name on;\n"
-                        "        proxy_ssl_name $host;\n"
-                        "        proxy_ssl_session_reuse off;\n"
-                    )
-            except:
-                pass
+        if has_ssl:
+            proxy_ssl_config = (
+                "        proxy_ssl_server_name on;\n"
+                "        proxy_ssl_name $host;\n"
+            )
 
         new_block = r"""server 
 {{
@@ -14607,6 +14799,7 @@ RewriteRule \.(BTPFILE)$    /404.html   [R,NC]
     location / {{
         proxy_pass {proxy_host};
 {proxy_ssl_config}
+        proxy_cache_key $host$uri$is_args$args;
         proxy_cache_valid 200 304 1m;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -15249,6 +15442,8 @@ if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FOR
     # 设置CDN代理状态
     def set_cdn_status(self, get):
         try:
+            from flask import current_app
+            from public.client_ip import write_cdn_config
             cdn_switch = int(get.get('cdn_switch', 0))
             header_cdn = get.get("header_cdn").strip()
             if not header_cdn and cdn_switch == 1:
@@ -15272,6 +15467,7 @@ if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FOR
                             white_ip_list.append(ip)
                         except:
                             continue
+            panel_proxy_list = white_ip_list[:]
             white_ip_list = ["0.0.0.0/0", "::/0"] if not white_ip_list else white_ip_list
 
             if re.search(r"\s+", header_cdn):
@@ -15302,10 +15498,33 @@ if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FOR
                 public.WriteFile(cdn_ip_conf_file, """
             {}real_ip_header {};{}
             """.format(real_ip_from, header_cdn, "" if recursive not in ['true', True] else "\nreal_ip_recursive on;"))
+                header_name = header_cdn.lower()
+                if header_name == 'cf-connecting-ip':
+                    write_cdn_config(
+                        cdn_proxy=True,
+                        trusted_proxies=[],
+                        cloudflare_proxies=panel_proxy_list,
+                        app=current_app
+                    )
+                elif header_name in ['x-forwarded-for', 'x-real-ip']:
+                    write_cdn_config(
+                        cdn_proxy=True,
+                        trusted_proxies=panel_proxy_list,
+                        cloudflare_proxies=[],
+                        app=current_app
+                    )
+                else:
+                    write_cdn_config(
+                        cdn_proxy=True,
+                        trusted_proxies=[],
+                        cloudflare_proxies=[],
+                        app=current_app
+                    )
                 public.webservice_operation('nginx','reload')
 
             else:
                 public.writeFile(cdn_ip_conf_file, '')
+                write_cdn_config(cdn_proxy=False, app=current_app)
                 public.webservice_operation('nginx','reload')
             return True, ''
         except Exception as e:

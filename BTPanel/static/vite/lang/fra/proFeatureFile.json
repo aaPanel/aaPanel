@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "Stockage FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Créer et organiser des dossiers directement dans {storage}",
+				"benefitTransfer": "Mettre des fichiers et dossiers sans téléchargements intermédiaires",
+				"demo": "{storage} démonstration de transfert",
+				"description": "Brouvez les dossiers locaux et à distance, transférez des éléments dans n'importe quelle direction, et gérez {storage} sans quitter aaPanel.",
+				"fileName": "Nom du fichier",
+				"highlight": "local et {storage}",
+				"localFiles": "Fichiers locaux",
+				"operation": "Opération",
+				"redeem": "Utiliser le bon et activer",
+				"selectLocal": "Sélectionnez tous les fichiers locaux",
+				"selectRemote": "Sélectionnez tous les fichiers à distance",
+				"sendToLocal": "Envoyer à la localité",
+				"title": "Mouvez les fichiers entre",
+				"voucher": "Vous avez un bon Pro ?",
+				"sendToStorage": "Envoyé à {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Bloquer les modifications de fichiers malveillantes ou non autorisées avant que les changements ne soient appliqués.",
+				"benefitRecords": "Réviser les actions bloquées, les alertes et l'activité de protection d'un seul endroit.",
+				"benefitWhitelist": "Permettre des processus et utilisateurs confiants par le biais de règles personnalisables de la liste blanche.",
+				"demo": "La démonstration de la protection des fichiers",
+				"demoLabels": {
+					"active": "Protection active",
+					"alerts": "Alertes actives",
+					"blockedChanges": "Changements bloqués",
+					"changePermissions": "Changement de permis",
+					"changeType": "Type de changement",
+					"changesBlocked": "Les changements bloqués",
+					"count": "Count",
+					"createDirectory": "Créer un Directeur",
+					"createFile": "Créer des fichiers",
+					"days": "431 jours",
+					"daysProtected": "Les jours protégés",
+					"deleteBlocked": "Supprimer bloqué",
+					"deleteDirectory": "Supprimer le Directeur",
+					"modifyFile": "Modifier le fichier",
+					"monitored": "Les changements de fichier et de directory sont surveillés",
+					"noAlerts": "Pas d’alerte active",
+					"normal": "Tous les systèmes normaux",
+					"productTitle": "La preuve de Tamper pour l'entreprise",
+					"protectedDirectory": "Directeur protégé",
+					"protectedFor": "Protégé pour",
+					"realTime": "en temps réel.",
+					"renameFile": "Rénommation de fichier",
+					"rulesEnforced": "Les règles appliquées",
+					"sinceEnabled": "Puisque la protection est autorisée",
+					"today": "12 aujourd'hui",
+					"viewTypes": "Voir tous les types",
+					"writeBlocked": "Écrire bloqué",
+					"writeFile": "Écrire le fichier"
+				},
+				"description": "Protégez les fichiers et répertoires essentiels grâce à la protection contre les modifications au niveau du noyau, au blocage en temps réel, aux listes d’autorisation et aux journaux détaillés.",
+				"highlight": "modifications de fichiers non autorisées",
+				"redeem": "Utiliser le bon et activer",
+				"title": "Prévenir",
+				"titleSuffix": "",
+				"voucher": "Vous avez un bon Pro ?"
+			}
+		}
+	}
+}

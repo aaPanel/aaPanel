@@ -2,17 +2,17 @@
 	"Home": {
 		"Header": {
 			"Account": {
-				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
-				"promoCopy": "Pro features are 25% off for a limited time.",
-				"promoBadge": "25% OFF",
-				"boundServers": "Bound servers",
-				"proServers": "Pro servers",
-				"accountSettings": "Account settings",
-				"orderCenter": "Order Center",
-				"modifyAccount": "Modify account",
-				"unbindAccount": "Unbind account",
-				"loading": "Loading account information..."
+				"bindAccount": "Привязать аккаунт",
+				"promoTitle": "Предложение с ограниченным сроком",
+				"promoCopy": "Скидка 25% на Pro-функции в течение ограниченного времени.",
+				"promoBadge": "Скидка 25%",
+				"boundServers": "Привязанные серверы",
+				"proServers": "Pro-серверы",
+				"accountSettings": "Настройки аккаунта",
+				"orderCenter": "Центр заказов",
+				"modifyAccount": "Изменить аккаунт",
+				"unbindAccount": "Отвязать аккаунт",
+				"loading": "Загрузка информации об аккаунте..."
 			}
 		},
 		"index_1": "Рекомендуемые программы",
@@ -39,7 +39,7 @@
 		"index_22": "Купить",
 		"index_23": "{0} CPU, {1} физическое ядро, {2} логическое ядро",
 		"index_24": "Имя процесса",
-		"index_25": "CPU",
+		"index_25": "ЦП",
 		"index_26": "Убить",
 		"index_98": "Убить",
 		"index_27": "Убить процесс",
@@ -103,7 +103,7 @@
 		"index_84": "Время: ",
 		"index_85": "Чтение",
 		"index_86": "Запись",
-		"index_87": "TPS",
+		"index_87": "Тпс",
 		"index_88": "IO ожидание",
 		"index_89": "Количество чтений",
 		"index_90": "Количество записей",
@@ -171,18 +171,18 @@
 			"index_36": "Восстановить панель",
 			"index_37": "Доступна новая версия. Восстановление панели устраняет различные непредвиденные ошибки",
 			"index_38": "Отложить обновление",
-			"index_39": "Notice",
-			"index_40": "Scheduled updates run in the background. In rare cases, network failures or stuck processes may prevent the panel from opening normally after the update.",
-			"index_41": "If the panel cannot open after updating, run the update command {cmd} manually in the terminal and check again.",
-			"index_42": "If it still does not work, please email {email}",
-			"index_43": "Please set the scheduled update time:",
-			"index_44": "Update time:",
-			"index_45": "Calculation result:",
-			"index_46": "Please select the scheduled update time",
-			"index_47": "Please enter the calculation result",
-			"index_48": "Incorrect calculation result",
-			"index_49": "Set delayed update",
-			"index_50": "Delayed panel update"
+			"index_39": "Уведомление",
+			"index_40": "Плановые обновления выполняются в фоне. В редких случаях сетевые сбои или зависшие процессы могут помешать нормальному открытию панели после обновления.",
+			"index_41": "Если панель не открывается после обновления, вручную выполните команду обновления {cmd} в терминале и проверьте ещё раз.",
+			"index_42": "Если это не помогло, напишите на {email}",
+			"index_43": "Задайте время планового обновления:",
+			"index_44": "Время обновления:",
+			"index_45": "Результат вычисления:",
+			"index_46": "Выберите время планового обновления",
+			"index_47": "Введите результат вычисления",
+			"index_48": "Неверный результат вычисления",
+			"index_49": "Задать отложенное обновление",
+			"index_50": "Отложенное обновление панели"
 		},
 		"Restart": {
 			"index_1": "Сервер",
@@ -365,6 +365,14 @@
 						"title": "Конструктор сайтов с искусственным интеллектом",
 						"description": "Создайте потрясающий веб-сайт за считанные секунды с помощью искусственного интеллекта.",
 						"action": "Начать строительство"
+					},
+					"go": {
+						"description": "Развертывание и управление приложением Go.",
+						"title": "Создать проект Go"
+					},
+					"python": {
+						"description": "Развертывание и управление приложением Python.",
+						"title": "Создать проект Python"
 					}
 				}
 			},
@@ -486,7 +494,10 @@
 					"reading": "Чтение файлов проекта и зависимостей...",
 					"checking": "Проверка конфигурации и резервных копий базы данных...",
 					"detecting": "Определение типа проекта и времени выполнения...",
-					"complete": "Анализ завершен. Готовлю обзор..."
+					"complete": "Анализ завершен. Готовлю обзор...",
+					"failedTitle": "Ошибка анализа проекта",
+					"failedDescription": "Не удалось завершить анализ. Вернитесь к настройкам и повторите попытку.",
+					"queryFailed": "Не удалось получить ход анализа. Повторная попытка выполняется автоматически..."
 				},
 				"review": {
 					"title": "Проверьте настройки проекта",
@@ -497,7 +508,7 @@
 					"domain": "Доменное имя",
 					"applySsl": "Подайте заявку на SSL",
 					"domainRequiredHint": "Требуется для PHP и статических веб-сайтов.",
-					"domainOptionalHint": "Необязательно. Оставьте пустым, если доступ к приложению будет осуществляться по IP и порту.",
+					"domainOptionalHint": "Оставьте поле пустым для доступа к приложению по IP и порту.",
 					"projectName": "Название проекта",
 					"phpVersion": "Версия PHP",
 					"nodeVersion": "Версия Node.js",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "Веб-сайт PHP",
 						"node": "Проект Node.js",
-						"static": "Статический сайт"
-					}
+						"static": "Статический сайт",
+						"go": "Проект Go",
+						"python": "Проект Python"
+					},
+					"environmentValues": "Переменные",
+					"environmentValuesHint": "Введите по одной переменной в формате KEY=value на строку.",
+					"environmentFile": "Файл переменных окружения",
+					"pythonInterpreterHint": "Выберите окружение или введите абсолютный путь к интерпретатору. Нельзя использовать собственное окружение pyenv панели."
 				},
 				"database": {
 					"title": "Импорт базы данных",
@@ -599,13 +616,18 @@
 					"passwordRequired": "Пароль не может быть пустым",
 					"domainRequired": "Домен не может быть пустым для этого типа проекта",
 					"projectNameRequired": "Название проекта не может быть пустым",
-					"startCommandRequired": "Start command cannot be empty",
-					"portRequired": "Application port cannot be empty",
+					"startCommandRequired": "Команда запуска не может быть пустой",
+					"portRequired": "Порт приложения не может быть пустым",
 					"portInvalid": "Введите действительный порт от 1 до 65535",
 					"databaseFileRequired": "Выберите резервную копию базы данных",
 					"databaseCredentialsRequired": "Требуется имя базы данных, пользователь и пароль",
 					"databaseFormat": "Выберите файл резервной копии SQL, SQL.GZ или GZ",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "Имя базы данных уже существует. Измените имя базы данных.",
+					"goProjectNameInvalid": "Используйте только буквы, цифры и символы подчёркивания.",
+					"goDomainPortInvalid": "Домены проектов Go не могут использовать порт 443.",
+					"pythonProjectNameInvalid": "Название проекта не должно содержать следующие символы: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "Введите абсолютный путь к интерпретатору Python вне окружения pyenv панели.",
+					"pythonEntryRequired": "Введите путь к входному файлу приложения."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "Запустить проект Node.js",
 					"description": "Инициализируйте стандартную структуру каталогов, скрипты запуска и настройте маршруты портов.",
 					"submit": "Запустить проект Node.js"
+				},
+				"go": {
+					"description": "Настройте и запустите приложение Go.",
+					"submit": "Создать проект Go",
+					"title": "Создать проект Go"
+				},
+				"python": {
+					"appNameInvalid": "Введите допустимое имя приложения, например app или application.",
+					"asgiHint": "Режим ASGI требует наличия gunicorn и uvicorn-worker в выбранном окружении.",
+					"description": "Настройте окружение Python и параметры запуска приложения.",
+					"entryInvalid": "Введите относительный путь точки входа Python, например app.py или myproject/wsgi.py.",
+					"entryPlaceholder": "app.py или myproject/wsgi.py",
+					"nameInvalid": "Используйте от 1 до 64 букв, цифр, дефисов или подчеркиваний, начиная с буквы или цифры.",
+					"pathInvalid": "Введите абсолютный путь к проекту, начинающийся с /.",
+					"requirementsInvalid": "Выберите файл зависимостей с расширением .txt или .in.",
+					"requirementsPlaceholder": "Выбрать requirements.txt",
+					"resetCommand": "Сбросить к значению по умолчанию",
+					"submit": "Создать проект Python",
+					"title": "Создать проект Python",
+					"userInvalid": "Введите допустимое имя системного пользователя."
 				}
 			},
 			"fields": {
@@ -662,7 +704,10 @@
 				"targetHostPlaceholder": "Целевой IP или домен (например, 127.0.0.1)",
 				"httpHostHeader": "HTTP Host заголовок",
 				"proxyCache": "Кеш прокси",
-				"enableProxyCaching": "Включить кеширование прокси"
+				"enableProxyCaching": "Включить кеширование прокси",
+				"directory": "Путь сайта",
+				"projectRemark": "Примечание к проекту",
+				"repositoryHelp": "Как его получить?"
 			},
 			"validation": {
 				"domainRequired": "Домен не может быть пустым",
@@ -682,7 +727,9 @@
 				"portInvalid": "Введите корректный порт",
 				"portFrameworkMismatch": "Порт не соответствует выбранному фреймворку",
 				"protocolRequired": "Выберите протокол",
-				"targetHostRequired": "Целевой хост не может быть пустым"
+				"targetHostRequired": "Целевой хост не может быть пустым",
+				"databaseUserMaxLength": "Учетная запись не может превышать 16 символов",
+				"directoryRequired": "Выберите путь сайта"
 			},
 			"progress": {
 				"processing": "Обработка",
@@ -696,8 +743,11 @@
 					"wordpress": "WordPress",
 					"php": "PHP",
 					"nodeFramework": "Node.js",
-					"proxy": "Обратный прокси"
-				}
+					"proxy": "Обратный прокси",
+					"go": "Go"
+				},
+				"minimizedDescription": "Развертывание выполняется. Нажмите, чтобы восстановить окно.",
+				"minimizedTitle": "Развертывание сайта"
 			},
 			"success": {
 				"title": "Успех! Ваш сайт официально запущен.",
@@ -749,15 +799,67 @@
 					"wordpressButton": "WP-Toolkit",
 					"phpButton": "Сайт - PHP проект",
 					"proxyButton": "Сайт - прокси проект",
-					"nodeButton": "Сайт - Node.js проект"
+					"nodeButton": "Сайт - Node.js проект",
+					"goButton": "Сайт - проект Go",
+					"goPrefix": "Подсказка: расширенная конфигурация и параметры проекта доступны в ",
+					"goSuffix": ".",
+					"pythonButton": "Сайт - проект Python",
+					"pythonPrefix": "Подсказка: расширенная конфигурация и параметры проекта доступны в ",
+					"pythonSuffix": "."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "Публичный домен",
+				"goDomains": "Домены",
+				"goExecutable": "Исполняемый файл",
+				"goManage": "Управление проектом Go",
+				"goPort": "Порт",
+				"goProjectName": "Название проекта",
+				"goRunUser": "Пользователь запуска"
+			},
+			"environmentFile": {
+				"hint": "Используйте пары KEY=value, по одной в строке. Файл читается в браузере.",
+				"readError": "Не удалось прочитать этот файл. Выберите его снова.",
+				"title": "Выбор файла окружения"
+			},
+			"site_go_add_validation_environment_invalid": "Переменные окружения должны иметь формат KEY=VALUE, по одной в строке",
+			"site_go_add_validation_port_invalid": "Введите допустимый порт проекта",
+			"site_python_form_variable_file": "Загрузить из файла",
+			"site_python_form_variable_text": "Указать переменные"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "Использование дискового пространства: {value}",
+			"spaceWarning": "Использование дискового пространства слишком велико",
+			"usage": "Использование",
+			"diskUsage": "Использование диска",
+			"basicInfo": "Общая информация",
+			"inodeInfo": "Информация об инодах",
+			"inodeUsage": "Использование инодов: ",
+			"status": "Статус системы",
+			"usageHint": "Нажмите на категорию, чтобы посмотреть её основной каталог и доступные действия.",
+			"statsSchedule": "Статистика обновляется ежедневно в 2:00; повторное включение не запускает её сразу",
+			"statistics": "Статистика",
+			"statsScope": "Управление статистикой по категориям для всех дисков",
+			"statsPaused": "Статистика приостановлена для всех дисков; существующие результаты сохраняются",
+			"statsPending": "Первая статистика будет готова в 2:00",
+			"updatedAt": "Обновлено: {time}",
+			"projectFiles": "Файлы проектов/сайтов",
+			"databases": "Базы данных",
+			"backups": "Резервные копии",
+			"systemLogs": "Система и журналы",
+			"otherFiles": "Прочие файлы",
+			"statusNormal": "Норма",
+			"statusWarning": "Предупреждение",
+			"statusPending": "Ожидание",
+			"usageAlarm": "Оповещение о ёмкости",
+			"alarmThreshold": "Уведомлять при {threshold}",
+			"inodeUsedPercent": "Использовано {value}",
+			"inodeHealthy": "Ёмкость inode в норме.",
+			"inodeUsageLabel": "Использование inode: {value}",
+			"analysisFailed": "Не удалось открыть анализ диска. Повторите попытку позже."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Установка ПО",
+			"projectCreate": "Создание проекта",
+			"newBadge": "НОВОЕ"
 		}
 	}
 }

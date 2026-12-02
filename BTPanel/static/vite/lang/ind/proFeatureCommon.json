@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "mengkonfirmasi"
+			},
+			"field": {
+				"document_root": "Root dokumen",
+				"operate": "Beroperasi",
+				"username": "Nama Pengguna"
+			},
+			"proFeature": {
+				"upgrade": "Tingkatkan ke Pro"
+			}
+		}
+	}
+}

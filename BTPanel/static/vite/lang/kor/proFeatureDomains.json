@@ -1,0 +1,27 @@
+{
+	"proFeatureDomains": {
+		"domains": {
+			"site": {
+				"logs": {
+					"ipArea": "IP 주소 표시",
+					"ipLocationFeature": {
+						"amsterdam": "네덜란드 Amsterdam",
+						"benefitDetails": "IP, 시간, URL, 상태 및 사용자 에이전트를 포함한 모든 원래 로그 세부 사항을 저장합니다.",
+						"benefitSources": "지리적 위치, 내부 네트워크 및 localhost 요청을 동일한 로그 전망으로 구별합니다.",
+						"california": "미국 캘리포니아",
+						"demo": "IP 위치 표시",
+						"description": "액세스 로그에서 IP 주소 옆에 국가 및 도시 라벨을 표시하여 요청 출처를 한눈에 쉽게 식별할 수 있습니다.",
+						"frankfurt": "독일 프랑크푸르트",
+						"highlight": "위치 컨텍스트",
+						"intranet": "인트라넷",
+						"singapore": "싱가포르",
+						"title": "추가",
+						"titleSuffix": "로그에 액세스하기",
+						"tokyo": "일본 도쿄",
+						"benefitDatabaseUpdates": "자동으로 IP 지리적 위치 데이터베이스를 일정에 업데이트하여 도시 수준의 결과를 현재 유지하고 커버를 최대화합니다."
+					}
+				}
+			}
+		}
+	}
+}

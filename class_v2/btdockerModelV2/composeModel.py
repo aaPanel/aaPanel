@@ -684,7 +684,7 @@ class main(dockerBase):
         """
         import re
         data = []
-        template_container_name = re.findall("container_name\s*:\s*[\"\']+(.*)[\'\"]", template_data)
+        template_container_name = re.findall(r'''container_name\s*:\s*["']+(.*)["']''', template_data)
         # 调用容器列表接口 选择不改统一返回的
         container_list = dc.main()._get_list(get)
 
@@ -926,9 +926,22 @@ class main(dockerBase):
                     f" {statcks_info['path']} down &> {self._log_path}"
         public.ExecShell(shell)
         dp.sql("stacks").delete(id=get.project_id)
+        self._cleanup_compose_git_binding(get.project_id)
 
         dp.write_log("Delete project [{}] success!".format(statcks_info['name']))
         return public.return_message(0, 0, public.lang("successfully delete!"))
+
+    # 2026/11/24 删除 Git 项目时一并清掉绑定、部署记录与工作区，
+    # 未关联 Git 的项目直接返回
+    def _cleanup_compose_git_binding(self, project_id):
+        try:
+            from mod.project.docker.compose_git.base import ComposeGitBase
+            base = ComposeGitBase()
+            base.purge_binding(base.get_binding(int(project_id)))
+        except Exception:
+            # 清理失败不能阻断删除本身
+            public.print_log("compose git cleanup on remove failed: {}".format(
+                public.get_error_info()))
 
     def prune(self, get):
         """
@@ -958,9 +971,15 @@ class main(dockerBase):
                     break
 
             if is_run: continue
-            shell = "/usr/bin/docker-compose -f {} down &> {}".format(i['path'], self._log_path)
+            # Git 部署登记的项目需显式带 -p，否则子目录 compose 会被推导成其它项目名
+            git_project_key = self._compose_git_project_key(i.get('id'))
+            project_arg = " -p {}".format(git_project_key) if git_project_key else ""
+            shell = "/usr/bin/docker-compose{project_arg} -f {path} down &> {log}".format(
+                project_arg=project_arg, path=i['path'], log=self._log_path)
             public.ExecShell(shell)
             dp.sql("stacks").delete(id=i['id'])
+            # 清理分支同样要收走绑定
+            self._cleanup_compose_git_binding(i['id'])
             dp.write_log("Cleanup project [{}] successful!".format(i['name']))
         return public.return_message(0, 0, public.lang("Clean up successfully!"))
 
@@ -997,12 +1016,29 @@ class main(dockerBase):
             data = self.kill(get)
 
         if data["status"]== -1:
-            return public.return_message(0, 0, data['message'])
-        else:
             return public.return_message(-1, 0, data['message'])
+        else:
+            return public.return_message(0, 0, data['message'])
+
+    # 2026/11/19 由 Git 部署功能登记的 Compose 项目，返回其 docker-compose 项目名
+    # 说明：Git 项目的 compose 文件可能位于仓库子目录，docker-compose 自动推导的
+    #      项目名与 stacks 记录不一致，启停/清理必须显式带 -p。
+    #      无绑定（老项目）时返回空串，调用方保持原有命令不变。
+    def _compose_git_project_key(self, project_id):
+        try:
+            row = dp.sql("dk_compose_git").where(
+                "project_id=?", (int(project_id),)).find()
+            if isinstance(row, dict):
+                return str(row.get("project_key") or "")
+        except Exception:
+            pass
+        return ""
+
     # 项目状态执行命令调用
     def __host_temp(self, statcks_info, status):
         file_path = "{}/data/compose/{}/docker-compose.yaml".format(public.get_panel_path(), public.md5(statcks_info['name']))
+        git_project_key = self._compose_git_project_key(statcks_info.get('id'))
+        project_arg = " -p {}".format(git_project_key) if git_project_key else ""
 
         status_info = {
             "start": "start",
@@ -1016,7 +1052,12 @@ class main(dockerBase):
         # 本地添加模版
         if not os.path.exists(file_path):
             if os.path.exists(statcks_info["path"]):
-                public.ExecShell("/usr/bin/docker-compose -f {} {} &> {}".format(statcks_info["path"], status, self._log_path))
+                public.ExecShell("/usr/bin/docker-compose{project_arg} -f {path} {status} &> {log}".format(
+                    project_arg=project_arg,
+                    path=statcks_info["path"],
+                    status=status,
+                    log=self._log_path,
+                ))
             else:
                 stdout, stderr = public.ExecShell("docker-compose ls --format json")
                 try:
@@ -1029,7 +1070,8 @@ class main(dockerBase):
                             public.ExecShell("docker-compose -p {} {} &> {}".format(i['Name'], status, self._log_path))
                             break
         else:
-            shell = "/usr/bin/docker-compose -f {compose_path} {status} &> {_log_path}".format(
+            shell = "/usr/bin/docker-compose{project_arg} -f {compose_path} {status} &> {_log_path}".format(
+                project_arg=project_arg,
                 compose_path="{}/data/compose/{}/docker-compose.yaml".format(
                     public.get_panel_path(),
                     public.md5(statcks_info['name'])),

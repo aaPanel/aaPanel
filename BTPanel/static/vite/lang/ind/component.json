@@ -84,7 +84,8 @@
 			"index_44": "Simpan hingga $ {0}",
 			"index_45": "Pembayaran lainnya",
 			"index_46": "Konversi mata uang pembayaran secara otomatis berdasarkan lokasi Anda",
-			"index_47": "Bayar sekarang"
+			"index_47": "Bayar sekarang",
+			"index_48": "Pembayaran sedang diproses. Pesan ini akan ditutup setelah jendela pembayaran ditutup."
 		},
 		"BindAccount": {
 			"index_1": "BIND Akun Aapanel",
@@ -138,7 +139,7 @@
 			"index_2": "Hanya dukungan {0} format file impor",
 			"index_3": "Nama file",
 			"index_4": "Ukuran",
-			"index_5": "Status",
+			"index_5": "Status sys",
 			"index_6": "Pilih file",
 			"index_7": "Ukuran file [{0}] tidak dapat melebihi {1} m",
 			"index_8": "Menunggu unggahan",

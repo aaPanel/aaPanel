@@ -3,7 +3,7 @@
 		"Header": {
 			"Account": {
 				"bindAccount": "Bind account",
-				"promoTitle": "Anniversary Sale",
+				"promoTitle": "Zeitlich begrenztes Angebot",
 				"promoCopy": "Pro features are 25% off for a limited time.",
 				"promoBadge": "25% OFF",
 				"boundServers": "Bound servers",
@@ -29,7 +29,7 @@
 		"index_12": "Überlastet",
 		"index_13": "Hoch",
 		"index_14": "Mäßig",
-		"index_15": "Normal",
+		"index_15": "normal",
 		"index_16": "CPU -Verwendung",
 		"index_17": "Kern | Kerne",
 		"index_18": "CPU -Informationen",
@@ -175,7 +175,7 @@
 			"index_36": "Paneel befestigen",
 			"index_37": "Durch die Reparatur des Panels werden verschiedene unerwartete Probleme behoben",
 			"index_38": "Update verschieben",
-			"index_39": "Notice",
+			"index_39": "Hinweis",
 			"index_40": "Scheduled updates run in the background. In rare cases, network failures or stuck processes may prevent the panel from opening normally after the update.",
 			"index_41": "If the panel cannot open after updating, run the update command {cmd} manually in the terminal and check again.",
 			"index_42": "If it still does not work, please email {email}",
@@ -365,6 +365,14 @@
 						"title": "KI-Website-Builder",
 						"description": "Erstellen Sie mit KI in Sekundenschnelle eine beeindruckende Website.",
 						"action": "Mit dem Bau beginnen"
+					},
+					"go": {
+						"description": "Go-Anwendung bereitstellen und verwalten.",
+						"title": "Go-Projekt erstellen"
+					},
+					"python": {
+						"description": "Python-Anwendung bereitstellen und verwalten.",
+						"title": "Python-Projekt erstellen"
 					}
 				}
 			},
@@ -486,7 +494,10 @@
 					"reading": "Projektdateien und Abhängigkeiten lesen...",
 					"checking": "Konfiguration und Datenbanksicherungen werden überprüft...",
 					"detecting": "Projekttyp und Laufzeit ermitteln...",
-					"complete": "Analyse abgeschlossen. Die Rezension wird vorbereitet..."
+					"complete": "Analyse abgeschlossen. Die Rezension wird vorbereitet...",
+					"failedTitle": "Projektanalyse fehlgeschlagen",
+					"failedDescription": "Die Analyse konnte nicht abgeschlossen werden. Kehren Sie zur Konfiguration zurück und versuchen Sie es erneut.",
+					"queryFailed": "Der Analysefortschritt konnte nicht abgerufen werden. Der Versuch wird automatisch wiederholt..."
 				},
 				"review": {
 					"title": "Projekteinstellungen überprüfen",
@@ -497,7 +508,7 @@
 					"domain": "Domainname",
 					"applySsl": "SSL beantragen",
 					"domainRequiredHint": "Erforderlich für PHP- und statische Websites.",
-					"domainOptionalHint": "Optional. Lassen Sie das Feld leer, wenn auf die Anwendung über IP und Port zugegriffen wird.",
+					"domainOptionalHint": "Lassen Sie das Feld leer, um über IP und Port auf Ihre Anwendung zuzugreifen.",
 					"projectName": "Projektname",
 					"phpVersion": "PHP-Version",
 					"nodeVersion": "Node.js-Version",
@@ -511,8 +522,14 @@
 					"types": {
 						"php": "PHP-Website",
 						"node": "Node.js-Projekt",
-						"static": "Statische Website"
-					}
+						"static": "Statische Website",
+						"go": "Go-Projekt",
+						"python": "Python-Projekt"
+					},
+					"environmentValues": "Variablen",
+					"environmentValuesHint": "Geben Sie pro Zeile eine Variable im Format KEY=value ein.",
+					"environmentFile": "Umgebungsdatei",
+					"pythonInterpreterHint": "Wählen Sie eine Umgebung oder geben Sie einen absoluten Interpreterpfad ein. Die eigene pyenv-Umgebung des Panels kann nicht verwendet werden."
 				},
 				"database": {
 					"title": "Datenbankimport",
@@ -605,7 +622,12 @@
 					"databaseFileRequired": "Bitte wählen Sie eine Datenbanksicherung aus",
 					"databaseCredentialsRequired": "Datenbankname, Benutzer und Passwort sind erforderlich",
 					"databaseFormat": "Wählen Sie eine SQL-, SQL.GZ- oder GZ-Sicherungsdatei aus",
-					"databaseNameExists": "The database name already exists. Please change the Database name."
+					"databaseNameExists": "The database name already exists. Please change the Database name.",
+					"goProjectNameInvalid": "Verwenden Sie nur Buchstaben, Zahlen und Unterstriche.",
+					"goDomainPortInvalid": "Domains von Go-Projekten dürfen Port 443 nicht verwenden.",
+					"pythonProjectNameInvalid": "Der Projektname darf folgende Zeichen nicht enthalten: \\ / : * < > | \" ' # & $ ^ ) (",
+					"pythonInterpreterInvalid": "Geben Sie einen absoluten Pfad zu einem Python-Interpreter außerhalb der pyenv-Umgebung des Panels ein.",
+					"pythonEntryRequired": "Bitte geben Sie den Pfad zur Einstiegsdatei der Anwendung ein."
 				}
 			},
 			"form": {
@@ -628,6 +650,26 @@
 					"title": "Node.js-Projekt starten",
 					"description": "Standardverzeichnisstrukturen initialisieren, Skripte ausführen und Port-Routen konfigurieren.",
 					"submit": "Node.js-Projekt starten"
+				},
+				"go": {
+					"description": "Go-Anwendung konfigurieren und starten.",
+					"submit": "Go-Projekt erstellen",
+					"title": "Go-Projekt erstellen"
+				},
+				"python": {
+					"appNameInvalid": "Geben Sie einen gültigen Anwendungsnamen ein, z. B. app oder application.",
+					"asgiHint": "Der ASGI-Modus erfordert gunicorn und uvicorn-worker in der ausgewählten Umgebung.",
+					"description": "Konfigurieren Sie die Python-Umgebung und die Starteinstellungen der Anwendung.",
+					"entryInvalid": "Geben Sie einen relativen Python-Einstiegspfad ein, z. B. app.py oder myproject/wsgi.py.",
+					"entryPlaceholder": "app.py oder myproject/wsgi.py",
+					"nameInvalid": "Verwenden Sie 1–64 Buchstaben, Zahlen, Bindestriche oder Unterstriche, beginnend mit einem Buchstaben oder einer Zahl.",
+					"pathInvalid": "Geben Sie einen absoluten Projektpfad ein, der mit / beginnt.",
+					"requirementsInvalid": "Wählen Sie eine Abhängigkeitsdatei mit der Endung .txt oder .in.",
+					"requirementsPlaceholder": "requirements.txt auswählen",
+					"resetCommand": "Auf Standard zurücksetzen",
+					"submit": "Python-Projekt erstellen",
+					"title": "Python-Projekt erstellen",
+					"userInvalid": "Geben Sie einen gültigen Systembenutzernamen ein."
 				}
 			},
 			"fields": {
@@ -662,7 +704,10 @@
 				"targetHostPlaceholder": "Ziel-IP oder Domain (z. B. 127.0.0.1)",
 				"httpHostHeader": "HTTP-Host-Header",
 				"proxyCache": "Proxy-Cache",
-				"enableProxyCaching": "Proxy-Caching aktivieren"
+				"enableProxyCaching": "Proxy-Caching aktivieren",
+				"directory": "Website-Pfad",
+				"projectRemark": "Projektnotiz",
+				"repositoryHelp": "Wie erhalte ich es?"
 			},
 			"validation": {
 				"domainRequired": "Domain darf nicht leer sein",
@@ -682,7 +727,9 @@
 				"portInvalid": "Bitte geben Sie einen gultigen Port ein",
 				"portFrameworkMismatch": "Port stimmt nicht mit dem ausgewahlten Framework überein",
 				"protocolRequired": "Bitte wahlen Sie ein Protokoll",
-				"targetHostRequired": "Zielhost darf nicht leer sein"
+				"targetHostRequired": "Zielhost darf nicht leer sein",
+				"databaseUserMaxLength": "Das Konto darf höchstens 16 Zeichen lang sein",
+				"directoryRequired": "Bitte wählen Sie den Website-Pfad"
 			},
 			"progress": {
 				"processing": "Verarbeitung",
@@ -696,8 +743,11 @@
 					"wordpress": "Erfolg! Ihre Website ist jetzt live.",
 					"php": "Erfolg! Ihre Website ist jetzt live.",
 					"nodeFramework": "Erfolg! Ihre Website ist jetzt live.",
-					"proxy": "Erfolg! Ihre Website ist jetzt live."
-				}
+					"proxy": "Erfolg! Ihre Website ist jetzt live.",
+					"go": "Go"
+				},
+				"minimizedDescription": "Bereitstellung läuft. Zum Wiederherstellen klicken.",
+				"minimizedTitle": "Website-Bereitstellung"
 			},
 			"success": {
 				"title": "Erfolg! Ihre Website ist jetzt live.",
@@ -749,15 +799,67 @@
 					"wordpressButton": "Website - PHP-Projekt",
 					"phpButton": "Website - PHP-Projekt",
 					"proxyButton": "Website - Proxy-Projekt",
-					"nodeButton": "Website - Node.js-Projekt"
+					"nodeButton": "Website - Node.js-Projekt",
+					"goButton": "Website - Go-Projekt",
+					"goPrefix": "Tipp: Erweiterte Konfiguration und Projekteinstellungen lassen sich in ",
+					"goSuffix": " verwalten.",
+					"pythonButton": "Website - Python-Projekt",
+					"pythonPrefix": "Tipp: Erweiterte Konfiguration und Projekteinstellungen lassen sich in ",
+					"pythonSuffix": " verwalten."
 				},
-				"publicDomain": "Public domain"
-			}
+				"publicDomain": "Offentliche Domain",
+				"goDomains": "Domänen",
+				"goExecutable": "Ausführbare Datei",
+				"goManage": "Go-Projekt verwalten",
+				"goPort": "Hafen",
+				"goProjectName": "Projektname",
+				"goRunUser": "Ausführungsbenutzer"
+			},
+			"environmentFile": {
+				"hint": "Verwenden Sie KEY=value-Paare, eine pro Zeile. Die Datei wird im Browser gelesen.",
+				"readError": "Diese Datei kann nicht gelesen werden. Bitte wählen Sie sie erneut aus.",
+				"title": "Umgebungsdatei auswählen"
+			},
+			"site_go_add_validation_environment_invalid": "Umgebungsvariablen müssen dem Format KEY=VALUE folgen, eine pro Zeile",
+			"site_go_add_validation_port_invalid": "Bitte geben Sie einen gültigen Projekt-Port ein",
+			"site_python_form_variable_file": "Aus Datei laden",
+			"site_python_form_variable_text": "Variablen angeben"
+		},
+		"StateDisk": {
+			"spaceUsageLabel": "Speicherplatznutzung: {value}",
+			"spaceWarning": "Die Speicherplatznutzung ist zu hoch",
+			"usage": "Nutzung",
+			"diskUsage": "Speicherplatznutzung",
+			"basicInfo": "Grundinformationen",
+			"inodeInfo": "Inode -Informationen",
+			"inodeUsage": "Nutzungsinode",
+			"status": "SYS -Status",
+			"usageHint": "Klicken Sie auf eine Kategorie, um ihr Hauptverzeichnis und die verfügbaren Aktionen anzuzeigen.",
+			"statsSchedule": "Die Statistik wird täglich um 2 Uhr aktualisiert; ein erneutes Aktivieren führt sie nicht sofort aus",
+			"statistics": "Statistik",
+			"statsScope": "Kategoriestatistik für alle Datenträger steuern",
+			"statsPaused": "Die Statistik ist für alle Datenträger pausiert; vorhandene Ergebnisse bleiben erhalten",
+			"statsPending": "Die erste Statistik ist um 2 Uhr verfügbar",
+			"updatedAt": "Aktualisiert: {time}",
+			"projectFiles": "Projekt-/Websitedateien",
+			"databases": "Datenbanken",
+			"backups": "Backups",
+			"systemLogs": "System & Protokolle",
+			"otherFiles": "Andere Dateien",
+			"statusNormal": "normal",
+			"statusWarning": "Warnung",
+			"statusPending": "Ausstehend",
+			"usageAlarm": "Kapazitätsalarm",
+			"alarmThreshold": "Benachrichtigung bei {threshold}",
+			"inodeUsedPercent": "{value} verwendet",
+			"inodeHealthy": "Die Inode-Kapazität ist normal.",
+			"inodeUsageLabel": "Inode-Nutzung: {value}",
+			"analysisFailed": "Die Festplattenanalyse kann nicht geöffnet werden. Bitte versuchen Sie es später erneut."
 		},
 		"SetupTabs": {
-			"softwareInstall": "Software install",
-			"projectCreate": "Project creation",
-			"newBadge": "New!!!"
+			"softwareInstall": "Install software",
+			"projectCreate": "Create a project",
+			"newBadge": "NEW"
 		}
 	}
 }

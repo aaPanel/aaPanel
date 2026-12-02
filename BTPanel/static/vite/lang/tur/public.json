@@ -1,6 +1,6 @@
 {
 	"Public": {
-		"Name": "aaPanel",
+		"Name": "Aapanel",
 		"All": "Tümü",
 		"SelectAll": "Tümünü Seç",
 		"Punctuation": {
@@ -76,7 +76,7 @@
 			"Select": "Seç",
 			"Rebuild": "Yeniden Oluştur",
 			"Upload": "Yükle",
-			"Play": "Play",
+			"Play": "Oynamak",
 			"Link": "Link"
 		},
 		"Batch": {

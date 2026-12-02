@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "Status de Monitoramento",
-			"index_2": "Número de dias para salvar: ",
+			"index_2": "Retenção de dados (dias): ",
 			"index_3": "Modificar",
 			"index_4": "Limpar Logs",
 			"index_5": "Por favor, insira o número de dias para salvar",

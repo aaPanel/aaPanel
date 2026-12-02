@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "通過智能 Web 安全防護，保護網站免受惡意流量、CC 攻擊、漏洞掃描和可疑請求的侵擾。",
+				"features": {
+					"cc": "CC 攻擊防護",
+					"hacker": "阻止常見 Web 威脅",
+					"keyword": "關鍵詞攔截",
+					"nginx": "僅支持 Nginx",
+					"scan": "惡意掃描檢測"
+				},
+				"install": "立即安裝",
+				"title": "Nginx WAF功能簡介"
+			},
+			"tabs": {
+				"area": "地區限制",
+				"block": "防護事件",
+				"custom": "自定義規則",
+				"flow": "流量限制",
+				"map": "攻擊地圖",
+				"overview": "概覽",
+				"report": "攻擊報表",
+				"rules": "黑白名單",
+				"setting": "全局設置",
+				"site": "網站防護"
+			}
+		}
+	}
+}

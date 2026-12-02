@@ -38,7 +38,7 @@
 			"index_13": "Bildirim yapılmayacak zamanı seçin"
 		},
 		"Pay": {
-			"index_1": "PRO",
+			"index_1": "Profesyonel",
 			"index_2": "Önerilen",
 			"index_3": "Pro Özelliği",
 			"index_4": "Eklenti açıklaması",
@@ -84,7 +84,8 @@
 			"index_44": "${0}'a varan tasarruf edin",
 			"index_45": "Diğer Ödeme Yöntemleri",
 			"index_46": "Konumunuza göre ödeme para birimini otomatik olarak dönüştürür",
-			"index_47": "Şimdi Öde"
+			"index_47": "Şimdi Öde",
+			"index_48": "Ödeme işleniyor. Bu ileti, ödeme penceresini kapattığınızda kapanacaktır."
 		},
 		"BindAccount": {
 			"index_1": "aaPanel hesabını bağla",

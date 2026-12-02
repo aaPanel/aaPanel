@@ -48,6 +48,8 @@ except:
 NODE_MONITOR_REQUEST_TIMEOUT = 15   # 单节点http请求超时
 NODE_MONITOR_MAX_THREADS = 10      # 最大并发线程数
 NODE_MONITOR_CLEANUP_INTERVAL = 86400
+NODE_MONITOR_OFFLINE_FAILURE_THRESHOLD = 5
+NODE_MONITOR_OFFLINE_RETRY_INTERVAL = 300       # 连续失败达到5次
 
 def _get_os_info() -> Tuple[str, str]:
     os_data = public.readFile("/etc/os-release")
@@ -1231,6 +1233,42 @@ def _record_node_monitor_success(node) -> None:
     if update_error and public.is_debug():
         public.print_log("Node monitor state reset failed: {}".format(update_error))
 
+
+def _node_monitor_is_due(node_data: dict, now: int = None) -> bool:
+    """在线节点每分钟检查；离线节点连续失败5次后改为每5分钟重试。"""
+    try:
+        status = int(node_data.get("status") or 0)
+    except (TypeError, ValueError):
+        status = 1
+    if status != 0:
+        return True
+
+    error = node_data.get("error") or {}
+    if isinstance(error, str):
+        try:
+            error = json.loads(error or "{}")
+        except (TypeError, ValueError):
+            error = {}
+    if not isinstance(error, dict):
+        error = {}
+    try:
+        last_attempt = int(error.get("time") or 0)
+    except (TypeError, ValueError):
+        last_attempt = 0
+
+    if now is None:
+        now = int(time.time())
+    if last_attempt <= 0 or last_attempt > now:
+        return True
+
+    try:
+        error_num = int(node_data.get("error_num") or 0)
+    except (TypeError, ValueError):
+        error_num = 0
+    if error_num < NODE_MONITOR_OFFLINE_FAILURE_THRESHOLD:
+        return True
+    return now - last_attempt >= NODE_MONITOR_OFFLINE_RETRY_INTERVAL
+
 def monitor_all_node_status():
     all_nodes = public.S('node', public.get_panel_path() + "/data/db/node.db").select()
     if not isinstance(all_nodes, list) or not all_nodes:
@@ -1238,18 +1276,21 @@ def monitor_all_node_status():
 
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
-    worker_count = min(NODE_MONITOR_MAX_THREADS, len(all_nodes))
-    with ThreadPoolExecutor(max_workers=worker_count, thread_name_prefix="NodeMonitor") as executor:
-        futures = [
-            executor.submit(monitor_node_once, dict(node_data), NODE_MONITOR_REQUEST_TIMEOUT)
-            for node_data in all_nodes
-        ]
-        for future in as_completed(futures):
-            try:
-                future.result()
-            except Exception:
-                if public.is_debug():
-                    public.print_error()
+    now = int(time.time())
+    due_nodes = [node_data for node_data in all_nodes if _node_monitor_is_due(node_data, now)]
+    if due_nodes:
+        worker_count = min(NODE_MONITOR_MAX_THREADS, len(due_nodes))
+        with ThreadPoolExecutor(max_workers=worker_count, thread_name_prefix="NodeMonitor") as executor:
+            futures = [
+                executor.submit(monitor_node_once, dict(node_data), NODE_MONITOR_REQUEST_TIMEOUT)
+                for node_data in due_nodes
+            ]
+            for future in as_completed(futures):
+                try:
+                    future.result()
+                except Exception:
+                    if public.is_debug():
+                        public.print_error()
     # 等待所有线程完成（可选）
     cleanup_marker = '/tmp/node_monitor_snapshot_cleanup.pl'
     if not os.path.exists(cleanup_marker) or os.path.getmtime(cleanup_marker) < time.time() - NODE_MONITOR_CLEANUP_INTERVAL:

@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "Melindungi proses server kritis dari perilaku intrusion biasa dengan kontrol tingkat akun yang berterusan.",
+					"feature1": "Menghindari program dari menggantung",
+					"feature2": "Menghalang crypto-mining malware",
+					"feature3": "Mencegah Privilege Escalation",
+					"title": "Perlindungan terhadap intrusi"
+				},
+				"tabs": {
+					"index_5": "Penjelasan",
+					"index_6": "Proses daftar putih",
+					"index_7": "Log Operasi"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "Instal sekarang",
+					"description": "Memantau pemindaian berbahaya di sekitar jam dan mendeteksi dan menyekat lalu lintas yang mencurigakan sebelum mengancam server Anda.",
+					"feature1": "Mengidentifikasi IP scan jahat 24/7",
+					"feature2": "Mengidentifikasi dan menghalangi lalu lintas yang tidak normal",
+					"feature3": "Memantau aktivitas pemindaian dalam waktu nyata",
+					"title": "Scan Deteksi - Fitur"
+				},
+				"tabs": {
+					"blocked": "Rekor yang Terblokir",
+					"operationLog": "Log Operasi",
+					"overview": "Penjelasan",
+					"realtimeLog": "waktu nyata log"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "Manajemen akun sistem SSH",
+					"feature_log_commands": "Memantau dan mengatur perintah pengguna",
+					"feature_manage_accounts": "Sistem Pengelolaan Akun dan Akses",
+					"feature_restrict_commands": "Perintah Risk Tinggi Terbatas",
+					"install_plugin": "Instal plugin",
+					"overview": "Penjelasan",
+					"professional_desc": "Mencipta, menghapus, dan mengkonfigurasi akun pengguna untuk mengelola akses server dan memastikan bahwa hanya pengguna yang diberi izin dapat terhubung melalui SSH."
+				},
+				"logs": {
+					"featureDescription": "Periksa aktivitas login SSH dan rekaman akses untuk mengidentifikasi sign-in yang mencurigakan dan menjaga akses server di bawah kendali.",
+					"feature_detect_failures": "Menemukan percobaan login yang gagal",
+					"feature_monitor_activity": "Aktivitas login SSH",
+					"feature_track_logins": "Langkah login IP dan timestamp",
+					"free_1": "Log Login SSH"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "Melindungi file dan proses sistem kritis dengan kontrol keamanan yang membantu mencegah perubahan berbahaya.",
+					"feature1": "Menghindari sistem dari implan dengan trojan",
+					"feature2": "Meningkatkan konfigurasi keamanan sistem",
+					"feature3": "Mengidentifikasi dan menghentikan proses abnormal",
+					"title": "Fitur Pencegahan Sistem Hardening"
+				},
+				"tabs": {
+					"index_10": "Log Operasi",
+					"index_8": "Perlindungan",
+					"index_9": "Blokir IP"
+				}
+			}
+		}
+	}
+}

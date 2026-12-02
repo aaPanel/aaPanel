@@ -170,7 +170,7 @@
 	"cc071e0a017a53461630e82d8188cc24": "Abilita una password forte per il pannello, regole: ",
 	"6658eb7fa2b77b99e2ff2bf9b87a7db8": "Lunghezza 8, lettere, numeri e caratteri maiuscole e minuscole esistono",
 	"1e95c0409f45ab73d692fd5b5a5a470a": "{0} password forte",
-	"ce9a3c6c3ba54d136f199c36d2a055ec": "Dopo che la password forte è abilitata, la complessità della password verrà giudicata. Regola: {Tips_}",
+	"ce9a3c6c3ba54d136f199c36d2a055ec": "Dopo che la password forte è abilitata, la complessità della password verrà giudicata. Regola: {tips_}",
 	"409e1fb9e0186c352da7fab1ffa90baa": "Quando viene disattivata una password forte, l'accesso alla password non verificherà più la complessità della password",
 	"eae639a70006feff484a39363c977e24": "Dominio",
 	"6d211b447f96df892ad27fa87f656d5f": "Imposta un nome di dominio per il pannello, ",
@@ -236,7 +236,7 @@
 	"2a78ed76450c3cb42320882b3e055b31": "Operazione",
 	"a76d4ef5f3f6a672bbfab2865563e530": "Tempo",
 	"b2d37ae1cedf42ff874289b721860af2": "Tronchi",
-	"5c77a945bb9dded43c7b0f2d32477577": "Login IP",
+	"5c77a945bb9dded43c7b0f2d32477577": "Il login IP",
 	"be268cc6a63403732ad83a2353b22948": "Non accedere",
 	"ec53a8c4f07baed5d8825072c89799be": "Stato",
 	"8c5e39fcbdc7303f11a578a76e32f7f5": "Accesso",
@@ -560,5 +560,9 @@
 	"f87f234298aeb5129faf884ee71e5663": "Sfondo principale",
 	"240d99a5c9d622b2ba78b0a0aae42f62": "Sfondo principale (scuro)",
 	"a14a3ca7c4dff4768e256487ccfa2a0e": "Logo di accesso",
-	"e1786c971956612f9302af21d04d40f9": "Opacità di fondo principale"
+	"e1786c971956612f9302af21d04d40f9": "Opacità di fondo principale",
+	"880b12b8ee07cd6c51238882ab1337f3": "Certificato SSL",
+	"1a674f6057ff788b0a6c6d9493ee462c": "Periodo di validità",
+	"4d29676394d688341ec389a3de8ff14f": "Data di scadenza",
+	"289929755b6959902adf3af5ff6a6c35": "Ripristina il valore predefinito"
 }

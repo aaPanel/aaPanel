@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "Xác nhận"
+			},
+			"field": {
+				"document_root": "Tài liệu gốc",
+				"operate": "Vận hành",
+				"username": "Tên người dùng"
+			},
+			"proFeature": {
+				"upgrade": "Nâng cấp lên Pro"
+			}
+		}
+	}
+}

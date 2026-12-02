@@ -81,5 +81,16 @@
 	"079692346c78feef82d8a9bf935440ae": "Fermer le projet de nœud [{0}], continuer le fonctionnement?",
 	"c7dea2e82a3d73a2ec514438b7f8a879": "Désactiver la cartographie !, Voulez-vous continuer?",
 	"1e0987441b69ab74d07cb865b2828245": "Activer la cartographie !, Voulez-vous continuer?",
-	"63d7b382680de0dacf15b200233990b1": "Le format du nom de domaine lié est incorrect"
+	"63d7b382680de0dacf15b200233990b1": "Le format du nom de domaine lié est incorrect",
+	"a0d4cc0f54602c3f247c72f15a7d2dbf": "Conseils",
+	"1ca1c9240421c61d67c7c5d1f50db29b": "Nom de l’application PM2",
+	"163f5c58d139e1ba3df7fdb46c4fb76c": "Identifié à partir du processus PM2 en cours",
+	"cd09be67eb9f5f485217b6772022a644": "Mode d’exécution",
+	"c934d13bae6e02e5f33e2ea0cf77d914": "Cluster · {0} instances",
+	"36c81967df3424f919e89b09ed34c90d": "Fork",
+	"c209265965f3eb2808bd698a6b405376": "Configuration d’exécution PM2 actuelle",
+	"3edec46a6567c71e7137bcd7500980eb": "Importation par analyse PM2",
+	"1dfb147ec1db6461c2a23f6c32e38eb6": "Projet PM2 hors Node",
+	"33ba5035d23315c68e0ccac23a217839": "Projet PM2 arrêté",
+	"a507d6140a64f360a17a1353d39476d2": "Projet PM2 déjà importé"
 }

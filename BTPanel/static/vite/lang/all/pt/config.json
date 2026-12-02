@@ -157,7 +157,7 @@
 	"cc071e0a017a53461630e82d8188cc24": "Ativar senha forte para o painel, regras:",
 	"6658eb7fa2b77b99e2ff2bf9b87a7db8": "Comprimento 8, letras, números e caracteres superiores e inferiores",
 	"1e95c0409f45ab73d692fd5b5a5a470a": "{0} senha forte",
-	"ce9a3c6c3ba54d136f199c36d2a055ec": "Depois que a senha forte for ativada, a complexidade da senha será julgada. Regra: {dicas_}",
+	"ce9a3c6c3ba54d136f199c36d2a055ec": "Após a senha forte ser ativada, a complexidade da senha será julgada. regra: {tips_}",
 	"409e1fb9e0186c352da7fab1ffa90baa": "Quando a senha forte é desativada, o login de senha não verificará mais a complexidade da senha",
 	"eae639a70006feff484a39363c977e24": "Domínio",
 	"6d211b447f96df892ad27fa87f656d5f": "Defina um nome de domínio para o painel, ",
@@ -222,7 +222,7 @@
 	"0d11b5e15c1835cff3b5fc89df3abfb2": "As informações de conexão autorizadas são exibidas aqui apenas uma vez. Se você esquecer antes de usar, por favor regenere -o",
 	"2a78ed76450c3cb42320882b3e055b31": "Operação",
 	"a76d4ef5f3f6a672bbfab2865563e530": "Tempo",
-	"b2d37ae1cedf42ff874289b721860af2": "Logs",
+	"b2d37ae1cedf42ff874289b721860af2": "Registros",
 	"5c77a945bb9dded43c7b0f2d32477577": "Login IP",
 	"be268cc6a63403732ad83a2353b22948": "Não login",
 	"ec53a8c4f07baed5d8825072c89799be": "Status",
@@ -418,7 +418,7 @@
 	"4c4fc341017c16cccd531882c194927d": "Tempo de backup",
 	"c9e099333953967ab40e7c8c6d11ed5d": "Tempo de criação",
 	"9a9852432e1a7055c64fef6ff8f6dd65": "Backup agora",
-	"801ab24683a4a8c433c6eb40c48bcd9d": "Download",
+	"801ab24683a4a8c433c6eb40c48bcd9d": "Baixar",
 	"2bd339d85ee3b33e513359ce781b60cc": "Restaurar",
 	"3ec365dd533ddb7ef3d1c111186ce872": "Detalhes",
 	"f2a6c498fb90ee345d997f888fce3b18": "Excluir",
@@ -605,5 +605,6 @@
 	"56b8de19627fe176e32252c6f176c945": "Configurações de pesquisa",
 	"add9a77373bda8bd9868c8acae2decbe": "Nenhum resultado de pesquisa encontrado",
 	"719129eeaa481d8e0e480b8e7e9caece": "Vincular conta aaPanel",
-	"4f6c8706445418c4ce3b1f808817824b": "Por favor insira o domínio, ele pode estar vazio"
+	"4f6c8706445418c4ce3b1f808817824b": "Por favor insira o domínio, ele pode estar vazio",
+	"289929755b6959902adf3af5ff6a6c35": "Restaurar Padrão"
 }

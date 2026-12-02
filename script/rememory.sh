@@ -74,6 +74,10 @@ if [ -f "/etc/init.d/php-fpm-85" ];then
 	/etc/init.d/php-fpm-85 reload
 fi
 
+if [ -f "/etc/init.d/php-fpm-86" ];then
+	/etc/init.d/php-fpm-86 reload
+fi
+
 if [ -f "/etc/init.d/mysqld" ];then
 	/etc/init.d/mysqld reload
 fi

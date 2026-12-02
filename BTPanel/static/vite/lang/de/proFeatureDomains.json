@@ -1,0 +1,27 @@
+{
+	"proFeatureDomains": {
+		"domains": {
+			"site": {
+				"logs": {
+					"ipArea": "IP-Zuordnung anzeigen",
+					"ipLocationFeature": {
+						"amsterdam": "Niederlande Amsterdam",
+						"benefitDetails": "Bewahren Sie alle ursprünglichen Log-Daten, einschließlich IP, Zeit, URL, Status und Benutzeragent.",
+						"benefitSources": "Geben Sie geografische Standorte, interne Netzwerke und lokalen Host-Anfragen in der gleichen Logansicht auf.",
+						"california": "Vereinigte Staaten von California",
+						"demo": "IP-Location Display Demonstration",
+						"description": "Zeigen Sie Land- und Stadtzeichen neben IP-Adressen in Zugriffslogs, so dass die Anfragequellen im Blick identifizierbarer sind.",
+						"frankfurt": "Deutschland Frankfurt",
+						"highlight": "Standort Kontext",
+						"intranet": "Intranet",
+						"singapore": "Singapur",
+						"title": "Hinzufügen",
+						"titleSuffix": "Zugang zu Logs",
+						"tokyo": "Japan Tokio",
+						"benefitDatabaseUpdates": "Automatisch aktualisieren Sie die IP-Geolocation-Datenbank auf einem Zeitplan, um die Ergebnisse auf Stadtebene aktuell zu halten und den Umfang zu maximieren."
+					}
+				}
+			}
+		}
+	}
+}

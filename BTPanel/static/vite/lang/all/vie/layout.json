@@ -171,5 +171,11 @@
 	"9df4f21b596436ff15371b9a629a0b28": "Docker Soạn",
 	"8d64cbb52e5ca5284056924cbaf84f7f": "Quy tắc độc quyền",
 	"ee28a5b6404360788b9c77201914884a": "Danh sách đen/trắng",
-	"a7a7ee519e587f2b67e314a2fcc4f0f6": "Quy tắc tùy chỉnh"
+	"a7a7ee519e587f2b67e314a2fcc4f0f6": "Quy tắc tùy chỉnh",
+	"803d35cde60e9cfb39e327332be69399": "Chọn nhiều · Tối đa {max}",
+	"ca8fdfbdb278126fb38fabb56e9b317d": "Chọn tối đa {max} tùy chọn. Hãy bỏ chọn một tùy chọn trước.",
+	"a6c31b2d7f5d296a8102e8d84438b34e": "Nhập câu trả lời của bạn",
+	"5eef474793fcbab141688c0e5e86bbe2": "Chi tiết cho {option}",
+	"285b8425c33b62c3d2e3394c3fa9c981": "Tùy chọn · Tối đa {max} ký tự",
+	"3cb267d3a3c163ba1d07099e7c4916df": "Thêm chi tiết (tùy chọn)"
 }

@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "تأكيد"
+			},
+			"field": {
+				"document_root": "المسار الرئيسي للمستندات",
+				"operate": "إجراء",
+				"username": "اسم المستخدم"
+			},
+			"proFeature": {
+				"upgrade": "الترقية إلى Pro"
+			}
+		}
+	}
+}

@@ -2,7 +2,7 @@
 	"Database": {
 		"index_1": "Adicionar BD",
 		"index_2": "Senha Root",
-		"index_3": "phpMyAdmin",
+		"index_3": "phpmyadmin",
 		"index_4": "BD Remoto",
 		"index_5": "Sincronizar tudo",
 		"index_6": "Obter BD do servidor",
@@ -10,7 +10,7 @@
 			"index_1": "Após adicionar o banco de dados, certifique-se de que a página {btn_} adiciona tarefas de backup agendadas para garantir a segurança dos seus dados.",
 			"index_2": "Cron"
 		},
-		"index_8": "phpMyAdmin [{0}]",
+		"index_8": "phpmyadmin [{0}]",
 		"index_9": "Por favor, instale o phpMyAdmin",
 		"index_10": "Ferramentas MYSQL [{0}]",
 		"index_11": "Definir permissões do banco de dados [{0}]",
@@ -21,11 +21,11 @@
 			"index_1": "Falha ao obter senha, clique em {error}!",
 			"index_2": "redefinir"
 		},
-		"index_16": "Backup",
+		"index_16": "Cópia de segurança",
 		"index_17": "Existe({0})",
 		"index_18": "Não existe",
 		"index_19": "Localização",
-		"index_20": "phpMyAdmin",
+		"index_20": "phpmyadmin",
 		"index_21": "Permissão",
 		"index_22": "Ferramentas",
 		"index_23": "Senha",
@@ -173,7 +173,7 @@
 			"index_63": "Por favor, selecione uma localização de servidor",
 			"index_64": "Por favor, selecione um servidor remoto",
 			"index_65": "A senha de root não pode estar vazia",
-			"index_67": "Localhost",
+			"index_67": "LocalHost",
 			"index_68": "Banco de dados remoto",
 			"index_69": "Lista de BD Remoto",
 			"index_70": "Alterar senha do banco de dados",
@@ -283,7 +283,7 @@
 			"type": {
 				"import": "Importar",
 				"recover": "Recuperar",
-				"backup": "Backup"
+				"backup": "Cópia de segurança"
 			},
 			"logs": {
 				"index_1": "{0} arquivo de banco de dados, aguarde...",

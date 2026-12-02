@@ -81,7 +81,7 @@
 			"index_12": "Tempo de operação",
 			"index_13": "Tipo de Operação",
 			"index_14": "Senha",
-			"index_15": "Log",
+			"index_15": "Registro",
 			"index_16": "Habilitado",
 			"index_17": "Desabilitado",
 			"index_18": "Usuário FTP",
@@ -107,7 +107,7 @@
 			"index_8": "Pesquisa FTP",
 			"index_9": "Estado",
 			"index_10": "Tempo de logout",
-			"index_11": "Download",
+			"index_11": "Baixar",
 			"index_12": "Renomear",
 			"index_13": "Porta padrão",
 			"index_14": "Tempo de login"

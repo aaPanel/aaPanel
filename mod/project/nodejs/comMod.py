@@ -258,6 +258,52 @@ class main(NodeJs):
         from mod.project.nodejs import pm2Mod
         return pm2Mod.main().get_pm2_monit(get)
 
+    # PM2 迭代：多实例 / 导入 / 开机自启
+    def get_pm2_instance_list(self, get):
+        '''
+            @name 获取 PM2 实例列表（含健康状态），实例选择器 API
+        '''
+        from mod.project.nodejs import pm2Mod
+        return pm2Mod.main().get_pm2_instances(get)
+
+    def import_pm2_project(self, get):
+        '''
+            @name 将 PM2 项目导入 Node.js 项目管理
+        '''
+        from mod.project.nodejs import pm2Mod
+        return pm2Mod.main().import_pm2_project(get)
+
+    def get_pm2_startup_status(self, get):
+        '''
+            @name 获取实例开机自启状态
+        '''
+        from mod.project.nodejs import pm2Mod
+        instance = pm2Mod.main()._resolve_instance(get.get("instance_id", ""), None)
+        if not instance:
+            return public.return_message(-1, 0, 'PM2 instance not found.')
+        return public.return_message(0, 0, pm2Mod.main().get_pm2_startup_status(instance))
+
+    def set_pm2_startup(self, get):
+        '''
+            @name 开启实例开机自启
+        '''
+        from mod.project.nodejs import pm2Mod
+        return pm2Mod.main().set_pm2_startup(get)
+
+    def disable_pm2_startup(self, get):
+        '''
+            @name 关闭实例开机自启
+        '''
+        from mod.project.nodejs import pm2Mod
+        return pm2Mod.main().disable_pm2_startup(get)
+
+    def save_pm2_process_list(self, get):
+        '''
+            @name 保存当前 PM2 项目列表（pm2 save）
+        '''
+        from mod.project.nodejs import pm2Mod
+        return pm2Mod.main().save_pm2_process_list(get)
+
     # 2024/7/11 下午5:43 获取指定pm2项目的日志
     def get_pm2_logs(self, get):
         '''
@@ -285,7 +331,7 @@ class main(NodeJs):
         if not get.log_type in ("all", "out", "err"):
             return public.return_message(-1, 0, public.lang( 'Invalid "log_type" parameter'))
         self.set_project_model("pm2")
-        return self.projectModel.get_logs(get.mode, get.id, get.name, get.log_type)
+        return self.projectModel.get_logs(get.mode, get.id, get.name, get.log_type, get.get("instance_id", ""))
 
     # 2024/7/11 下午8:06 设置指定pm2项目的状态
     def set_pm2_status(self, get):
@@ -317,7 +363,7 @@ class main(NodeJs):
             return public.return_message(-1, 0, public.lang( 'Invalid "action" parameter, only restart/stop/start are supported'))
 
         self.set_project_model("pm2")
-        return getattr(self.projectModel, get.status)(get.mode, get.id, get.name, get.get("project_name/s", ""), get.get("run_user", "root"))
+        return getattr(self.projectModel, get.status)(get.mode, get.id, get.name, get.get("project_name", ""), get.get("run_user", "root"), get.get("instance_id", ""))
 
     # 2024/7/11 下午8:07 删除指定pm2项目
     def del_pm2_project(self, get):
@@ -632,7 +678,11 @@ class main(NodeJs):
                 project_find['project_config']['nodejs_version'] = get.nodejs_version
 
         get.pkg_manager = get.get("pkg_manager", "")
+        _is_pm2_imported = (project_find['project_config'].get('start_type') == 'pm2'
+                            or project_find['project_config'].get('import_source') == 'pm2')
         if get.pkg_manager in ("npm", "pnpm", "yarn") and project_find['project_config']['project_type'] in ("nodejs", "pm2"):
+            project_find['project_config']['pkg_manager'] = get.pkg_manager
+        elif _is_pm2_imported and get.pkg_manager == "pm2":
             project_find['project_config']['pkg_manager'] = get.pkg_manager
         elif project_find['project_config']['project_type'] == "general": pass
         else:
@@ -655,44 +705,45 @@ class main(NodeJs):
             get.config_file = get.get("config_file", "")
             get.config_body = get.get("config_body", "")
             get.watch = get.get("watch", 'false')
-            get.is_power_on = get.watch
             get.cluster = get.get("cluster/d", 1)
-            self.set_pm2_cmd(get.nodejs_version)
-            if get.config_file != "" or get.config_body != "":
-                if get.config_file != "":
-                    if not os.path.exists(get.config_file):
-                        return public.return_message(-1, 0, public.lang( '{} The specified project configuration file does not exist',get.config_file))
-                    if not os.path.isfile(get.config_file):
-                        return public.return_message(-1, 0, public.lang( '{} The specified project configuration file is not a file', get.config_file))
-                if get.config_body == "":
+            if not _is_pm2_imported:
+                self.set_pm2_cmd(get.nodejs_version)
+                if get.config_file != "" or get.config_body != "":
                     if get.config_file != "":
-                        get.config_body = public.readFile(get.config_file)
+                        if not os.path.exists(get.config_file):
+                            return public.return_message(-1, 0, public.lang( '{} The specified project configuration file does not exist',get.config_file))
+                        if not os.path.isfile(get.config_file):
+                            return public.return_message(-1, 0, public.lang( '{} The specified project configuration file is not a file', get.config_file))
                     if get.config_body == "":
-                        return public.return_message(-1, 0, public.lang( '{} Configuration file format error, please check', get.config_file))
-                    if not "module.exports" in get.config_body and not "apps:" in get.config_body:
-                        return public.return_message(-1, 0, public.lang( '{} Configuration file format error, please check', get.config_file))
-            else:
-                get.max_memory_restart = "{}M".format(get.max_memory_limit)
-                main().structure_ecosystem(get)
-                main().structure_start_script(get)
+                        if get.config_file != "":
+                            get.config_body = public.readFile(get.config_file)
+                        if get.config_body == "":
+                            return public.return_message(-1, 0, public.lang( '{} Configuration file format error, please check', get.config_file))
+                        if not "module.exports" in get.config_body and not "apps:" in get.config_body:
+                            return public.return_message(-1, 0, public.lang( '{} Configuration file format error, please check', get.config_file))
+                else:
+                    get.max_memory_restart = "{}M".format(get.max_memory_limit)
+                    main().structure_ecosystem(get)
+                    main().structure_start_script(get)
 
-            res = main().delete_for_ecosystem(get.nodejs_version, project_find['project_config']['config_file'], project_find['project_config']['run_user'])
-            if res["status"] != 0:
-                return public.return_message(-1, 0, public.lang( "Failed to stop the original project: {}, please delete and re-add it and try again",res["message"]['result']))
+                res = main().delete_for_ecosystem(get.nodejs_version, project_find['project_config']['config_file'], project_find['project_config']['run_user'])
+                if res["status"] != 0:
+                    return public.return_message(-1, 0, public.lang( "Failed to stop the original project: {}, please delete and re-add it and try again",res["message"]['result']))
 
-            # 更换执行用户重新生成脚本或切换版本
-            if project_find['project_config']['run_user'] != get.run_user or rebuild:
-                project_find['project_config']['project_script'] = main().start_script(get)
+                # 更换执行用户重新生成脚本或切换版本
+                if project_find['project_config']['run_user'] != get.run_user or rebuild:
+                    project_find['project_config']['project_script'] = main().start_script(get)
 
-            project_script = project_find['project_config'].get('project_script','')
-            res = main().start_for_ecosystem(get.nodejs_version, get.config_file, project_script)
-            if res["status"] != 0:
-                return public.return_message(-1, 0, public.lang( "Failed to start the edited project: {}, please delete and re-add it and try again", res["message"]))
+                project_script = project_find['project_config'].get('project_script','')
+                res = main().start_for_ecosystem(get.nodejs_version, get.config_file, project_script)
+                if res["status"] != 0:
+                    return public.return_message(-1, 0, public.lang( "Failed to start the edited project: {}, please delete and re-add it and try again", res["message"]))
+                project_find['project_config']['config_file'] = get.config_file
+                project_find['project_config']['config_body'] = get.config_body
+
             project_find['project_config']['run_user'] = get.run_user
-            project_find['project_config']['config_file'] = get.config_file
-            project_find['project_config']['config_body'] = get.config_body
             project_find['project_config']['watch'] = get.watch
-            project_find['project_config']['is_power_on'] = get.watch
+            project_find['project_config']['is_power_on'] = get.is_power_on
             project_find['project_config']['cluster'] = get.cluster
             project_find['project_config']['project_file'] = get.project_file
             project_find['project_config']['project_cwd'] = get.project_cwd

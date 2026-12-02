@@ -10,7 +10,7 @@
 # ------------------------------
 # 网站恢复
 # ------------------------------
-import public,os,files,sys, json, shlex, shutil, time, ftplib
+import public,os,files,sys, json, shlex, shutil, tempfile, time, ftplib
 from time import sleep
 from public.validate import Param
 class panel_restore:
@@ -30,10 +30,30 @@ class panel_restore:
         local_backdir = public.M('config').field('backup_path').find()['backup_path']
         return local_backdir
 
+    def _get_download_path(self, file_name):
+        """创建仅面板进程可写的唯一临时文件，避免可预测文件名和符号链接攻击。"""
+        safe_name = os.path.basename(str(file_name or '').replace('\\', '/')).strip()
+        safe_name = ''.join(char for char in safe_name if char.isprintable())[-120:]
+        if not safe_name:
+            safe_name = 'backup'
+        fd, path = tempfile.mkstemp(prefix='aapanel_restore_', suffix='_' + safe_name, dir='/tmp')
+        os.close(fd)
+        return path
+
+    def _discard_download_path(self):
+        path = getattr(self, '_local_file', '')
+        if path and os.path.isfile(path):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
     def _build_aws_backup_path(self,btype,file_name,domain):
         config_file = "/www/server/panel/plugin/aws_s3/config.conf"
         conf = public.readFile(config_file)
-        backup_path = conf.split('|')[-2].strip()+'/'+btype+'/'+ domain + '/' + file_name
+        parts = conf.split('|') if conf else []
+        root = parts[3].strip() if len(parts) > 3 else ''
+        backup_path = root.strip('/')+'/'+btype+'/'+ domain + '/' + file_name
         return backup_path
 
     def _build_google_backup_path(self,btype,file_name,domain):
@@ -48,6 +68,25 @@ class panel_restore:
         else:
             method = 'local'
         return method
+
+    def _get_remote_backup_path(self, filename, btype='site', site_id=None):
+        """优先读取备份记录中上传时的真实远端对象路径。"""
+        try:
+            if site_id:
+                value = public.M('backup').where("name=? and pid=?", (filename, site_id)).getField('filename')
+            else:
+                value = public.M('backup').where("name=?", (filename,)).getField('filename')
+            if not isinstance(value, str) or '|' not in value:
+                return ''
+            parts = value.split('|')
+            if len(parts) >= 3:
+                remote_path = parts[-1].replace('\\', '/').lstrip('/')
+                # 旧记录第三段可能只有文件名，交给对应云存储的路径构造逻辑补全。
+                if '/' in remote_path:
+                    return remote_path
+        except Exception:
+            pass
+        return ''
 
     def _remove_old_website_file_to_trush(self,args):
         # 将原来目录移至回收站
@@ -102,16 +141,26 @@ class panel_restore:
         import aws_s3_main
         aws3 = aws_s3_main.aws_s3_main()
         self._progress_rewrite('Building S3 download path...')
-        download_file = self._build_aws_backup_path(btype,args.file_name,args.obj_name)
+        download_file = str(getattr(args, 'remote_file', '') or self._get_remote_backup_path(
+            args.file_name, btype, getattr(args, 'site_id', None)))
+        if not download_file:
+            download_file = self._build_aws_backup_path(btype,args.file_name,args.obj_name)
         self._progress_rewrite('The download path is:{}'.format(download_file))
-        self._local_file = self._local_file.format(args.file_name)
+        self._local_file = self._get_download_path(args.file_name)
         self._progress_rewrite('Backup file will be downloaded to:{}'.format(self._local_file))
         self._progress_rewrite('Starting to download file:{}'.format(self._local_file))
         if download_file[0] != '/':
             download_file = '/' + download_file
         args.object_name = download_file
         args.local_file = self._local_file
-        aws3.download_file(args)
+        try:
+            aws3.download_file(args)
+        except Exception:
+            self._discard_download_path()
+            return False
+        if not os.path.isfile(self._local_file) or os.path.getsize(self._local_file) <= 0:
+            self._discard_download_path()
+            return False
         self._progress_rewrite('Download completed:{}'.format(self._local_file))
         return self._local_file
 
@@ -120,14 +169,27 @@ class panel_restore:
         import gcloud_storage_main
         gs = gcloud_storage_main.gcloud_storage_main()
         self._progress_rewrite('Building Google Store download path...')
-        download_file = self._build_google_backup_path(btype,args.file_name,args.obj_name)
+        download_file = str(getattr(args, 'remote_file', '') or self._get_remote_backup_path(
+            args.file_name, btype, getattr(args, 'site_id', None)))
+        if not download_file:
+            download_file = self._build_google_backup_path(btype,args.file_name,args.obj_name)
         self._progress_rewrite('The download path is:{}'.format(download_file))
-        self._local_file = self._local_file.format(args.file_name)
+        self._local_file = self._get_download_path(args.file_name)
         self._progress_rewrite('Backup file will be downloaded to:{}'.format(self._local_file))
         self._progress_rewrite('Starting to download file:{}'.format(self._local_file))
         args.source_blob_name = download_file
         args.destination_file_name = self._local_file
-        gs.download_blob(args)
+        try:
+            result = gs.download_blob(args)
+        except Exception:
+            self._discard_download_path()
+            return False
+        if isinstance(result, dict) and result.get('status') is False:
+            self._discard_download_path()
+            return False
+        if not os.path.isfile(self._local_file) or os.path.getsize(self._local_file) <= 0:
+            self._discard_download_path()
+            return False
         self._progress_rewrite('Download completed:{}'.format(self._local_file))
         return self._local_file
 
@@ -135,10 +197,68 @@ class panel_restore:
         sys.path.append('/www/server/panel/plugin/gdrive')
         import gdrive_main
         gd = gdrive_main.gdrive_main()
-        self._local_file = self._local_file.format(args.file_name)
+        remote_path = str(getattr(args, 'remote_file', '') or self._get_remote_backup_path(
+            args.file_name, 'site', getattr(args, 'site_id', None)))
+        self._local_file = self._get_download_path(args.file_name)
         self._progress_rewrite('Backup file will be downloaded to:{}'.format(self._local_file))
         self._progress_rewrite('Starting to download file:{}'.format(self._local_file))
-        gd.download_file(args.file_name)
+        try:
+            if hasattr(gd, 'download_drive_file'):
+                result = gd.download_drive_file(public.to_dict_obj({
+                    'filename': remote_path or args.file_name,
+                    'destination_file_name': self._local_file,
+                }))
+            else:
+                result = gd.download_file(args.file_name)
+        except Exception:
+            self._discard_download_path()
+            return False
+        if isinstance(result, dict) and result.get('status') is False:
+            self._discard_download_path()
+            return False
+        if not os.path.isfile(self._local_file) or os.path.getsize(self._local_file) <= 0:
+            self._discard_download_path()
+            return False
+        self._progress_rewrite('Download completed:{}'.format(self._local_file))
+        return self._local_file
+
+    def _download_onedrive_file(self,args,btype='site'):
+        sys.path.append('/www/server/panel/plugin/msonedrive')
+        import msonedrive_main
+        import requests
+        try:
+            od = msonedrive_main.OneDriveClient()
+            remote_path = str(getattr(args, 'remote_file', '') or self._get_remote_backup_path(
+                args.file_name, btype, getattr(args, 'site_id', None))).replace('\\', '/').lstrip('/')
+            if not remote_path:
+                remote_path = od.build_object_name(btype, args.file_name)
+        except Exception:
+            return False
+        if not remote_path:
+            return False
+        self._progress_rewrite('The download path is:{}'.format(remote_path))
+        self._local_file = self._get_download_path(args.file_name)
+        self._progress_rewrite('Backup file will be downloaded to:{}'.format(self._local_file))
+        self._progress_rewrite('Starting to download file:{}'.format(self._local_file))
+        try:
+            download_url = od.generate_download_url(remote_path)
+            if not download_url:
+                self._discard_download_path()
+                return False
+            with requests.get(download_url, stream=True, timeout=(10, 300)) as response:
+                if response.status_code != 200:
+                    self._discard_download_path()
+                    return False
+                with open(self._local_file, 'wb') as file_obj:
+                    for chunk in response.iter_content(chunk_size=256 * 1024):
+                        if chunk:
+                            file_obj.write(chunk)
+        except Exception:
+            self._discard_download_path()
+            return False
+        if not os.path.isfile(self._local_file) or os.path.getsize(self._local_file) <= 0:
+            self._discard_download_path()
+            return False
         self._progress_rewrite('Download completed:{}'.format(self._local_file))
         return self._local_file
 
@@ -150,22 +270,22 @@ class panel_restore:
 
         # 从备份表获取上传时存储的真实对象路径
         file_path = ''
-        if btype == 'site':
-            file_path = public.M('backup').where("name=?",(args.file_name,)).getField('filename')
+        if btype == 'site' and getattr(args, 'site_id', None):
+            file_path = public.M('backup').where(
+                "name=? and pid=?", (args.file_name, args.site_id)).getField('filename')
         else:
             file_path = public.M('backup').where("name=?",(args.file_name,)).getField('filename')
 
         if not file_path:
-            return public.return_message(-1,0,public.lang('No file found!'))
+            return False
 
         file_list = file_path.split('|')
         object_name = file_list[-1]
 
         self._progress_rewrite('The download path is:{}'.format(object_name))
-        self._local_file = self._local_file.format(args.file_name)
+        self._local_file = self._get_download_path(args.file_name)
         self._progress_rewrite('Backup file will be downloaded to:{}'.format(self._local_file))
         self._progress_rewrite('Starting to download file:{}'.format(self._local_file))
-
         config = ftp.client.get_config()
         host_port = config.get('ftp_host', '')
         if ':' in host_port:
@@ -187,13 +307,18 @@ class panel_restore:
             with open(self._local_file, 'wb') as f:
                 ftp_conn.retrbinary('RETR ' + remote_file, f.write)
         except:
-            return public.return_message(-1,0,public.lang('There was an error during the download of the backup package. Please check if the backup exists!'))
+            self._discard_download_path()
+            return False
 
         finally:
             try:
                 ftp_conn.quit()
             except Exception:
                 pass
+
+        if not os.path.isfile(self._local_file) or os.path.getsize(self._local_file) <= 0:
+            self._discard_download_path()
+            return False
 
         self._progress_rewrite('Download completed:{}'.format(self._local_file))
         return self._local_file
@@ -218,6 +343,10 @@ class panel_restore:
             public.print_log("error info: {}".format(ex))
             return public.return_message(-1, 0, str(ex))
 
+        args.file_name = os.path.basename(str(getattr(args, 'file_name', '') or '').replace('\\', '/'))
+        if not args.file_name:
+            return public.return_message(-1, 0, public.lang('Invalid backup file name'))
+
         self._progress_rewrite('','w')
         site_info = self._get_website_info(args.site_id)
         self._progress_rewrite('Get site information:{}'.format(str(site_info)))
@@ -237,20 +366,33 @@ class panel_restore:
             if result:
                 self._progress_rewrite('Recovery failed: {}'.format(str(site_info['site_path'])))
                 return result
-        elif backup_method == 'aws_s3':
-            self._download_aws_file(args)
-            result = self._restore_backup(self._local_file, site_info, args)
-        elif backup_method == 'Google Cloud' or backup_method == 'gcloud_storage':
-            self._download_google_cloud_file(args)
-            result = self._restore_backup(self._local_file, site_info, args)
-        elif backup_method == 'Google Drive' or backup_method == 'gdrive':
-            self._download_google_drive_file(args)
-            result = self._restore_backup(self._local_file, site_info, args)
-        elif backup_method == 'ftp':
-            self._download_ftp_file(args)
-            result = self._restore_backup(self._local_file, site_info, args)
+        elif backup_method in ('aws_s3', 'S3 Storage', 'AWS S3'):
+            download_path = self._download_aws_file(args)
+            if not download_path:
+                return public.return_message(-1, 0, public.lang('Backup download failed'))
+            result = self._restore_backup(download_path, site_info, args)
+        elif backup_method in ('Google Cloud', 'Google Cloud Storage', 'gcloud_storage'):
+            download_path = self._download_google_cloud_file(args)
+            if not download_path:
+                return public.return_message(-1, 0, public.lang('Backup download failed'))
+            result = self._restore_backup(download_path, site_info, args)
+        elif backup_method in ('Google Drive', 'gdrive'):
+            download_path = self._download_google_drive_file(args)
+            if not download_path:
+                return public.return_message(-1, 0, public.lang('Backup download failed'))
+            result = self._restore_backup(download_path, site_info, args)
+        elif backup_method in ('msonedrive', 'Microsoft OneDrive'):
+            download_path = self._download_onedrive_file(args)
+            if not download_path:
+                return public.return_message(-1, 0, public.lang('Backup download failed'))
+            result = self._restore_backup(download_path, site_info, args)
+        elif backup_method in ('ftp', 'FTP Storage'):
+            download_path = self._download_ftp_file(args)
+            if not download_path:
+                return public.return_message(-1, 0, public.lang('Backup download failed'))
+            result = self._restore_backup(download_path, site_info, args)
         else:
-            return public.return_msg_gettext(False,'Currently only supports restoring local, Google storage, S3 Storage and FTP backups')
+            return public.return_msg_gettext(False,'Currently only supports restoring local, Google storage, S3 Storage, FTP and OneDrive backups')
         if os.path.exists(self._local_file):
             os.remove(self._local_file)
         if result:
@@ -281,28 +423,57 @@ class panel_restore:
         """
         if "|" not in args.file:
             return public.returnMsg(True,'success')
+        download_path = None
         try:
             backup_info = args.file.split('|')
-            args.file_name = backup_info[-1]
+            if len(backup_info) >= 3:
+                backup_method = backup_info[1]
+            else:
+                backup_method = backup_info[0]
+            remote_file = backup_info[-1].replace('\\', '/').lstrip('/')
+            args.remote_file = remote_file if '/' in remote_file.strip('/') else ''
+            args.file_name = os.path.basename(remote_file)
             args.obj_name = args.name
-            backup_method = backup_info[1]
             self._progress_rewrite('','w')
             self._progress_rewrite('Restoring database...')
             self._progress_rewrite('Get the backup method: {}'.format(str(backup_method)))
-            if backup_method == 'aws_s3':
-                self._download_aws_file(args,'database')
-            elif backup_method == 'Google Cloud':
-                self._download_google_cloud_file(args,'database')
-            elif backup_method == 'Google Drive':
-                self._download_google_drive_file(args)
-            elif backup_method == 'ftp':
-                self._download_ftp_file(args,'database')
+            if backup_method in ('aws_s3', 'S3 Storage', 'AWS S3'):
+                download_path = self._download_aws_file(args,'database')
+            elif backup_method in ('Google Cloud', 'Google Cloud Storage', 'gcloud_storage'):
+                download_path = self._download_google_cloud_file(args,'database')
+            elif backup_method in ('Google Drive', 'gdrive'):
+                download_path = self._download_google_drive_file(args)
+            elif backup_method in ('msonedrive', 'Microsoft OneDrive'):
+                download_path = self._download_onedrive_file(args,'database')
+            elif backup_method in ('ftp', 'FTP Storage'):
+                download_path = self._download_ftp_file(args,'database')
             else:
-                return public.returnMsg(False,'Currently only supports restoring local, Google storage, S3 Storage and FTP backups')
-            public.ExecShell('mv {} {}/database'.format(self._local_file, self._get_local_backup_path()))
+                return public.returnMsg(False,'Currently only supports restoring local, Google storage, S3 Storage, FTP and OneDrive backups')
+            if not download_path or not os.path.isfile(download_path):
+                return public.returnMsg(False, 'Backup download failed')
+            database_dir = os.path.join(self._get_local_backup_path(), 'database')
+            os.makedirs(database_dir, exist_ok=True)
+            original_name = os.path.basename(str(getattr(args, 'file_name', '') or '').replace('\\', '/'))
+            if not original_name:
+                self._discard_download_path()
+                return public.returnMsg(False, 'Invalid backup file name')
+            destination = os.path.join(database_dir, original_name)
+            if os.path.islink(destination) or (os.path.lexists(destination) and not os.path.isfile(destination)):
+                self._discard_download_path()
+                return public.returnMsg(False, 'Invalid backup destination')
+            try:
+                shutil.move(download_path, destination)
+            except Exception:
+                self._discard_download_path()
+                raise
+            if not os.path.isfile(destination):
+                self._discard_download_path()
+                return public.returnMsg(False, 'Failed to move downloaded backup')
+            args.local_file = destination
             return public.returnMsg(True,'success')
-        except:
-            return public.returnMsg(False,"Download error!")
+        except Exception as e:
+            self._discard_download_path()
+            return public.returnMsg(False,"Download error: {}".format(str(e)))
 
     # ====================== PHP站点全量还原 ====================== #
     def _restore_full_backup(self, local_backup_file_path: str, site_info: dict,
@@ -629,7 +800,7 @@ class panel_restore:
         # 解压 .sql.gz → .sql
         sql_file = db_file.replace('.sql.gz', '.sql')
 
-        public.ExecShell(f'gunzip -f {db_file}')
+        public.ExecShell('gunzip -f {}'.format(shlex.quote(db_file)))
         if not os.path.exists(sql_file):
             raise FileNotFoundError(public.lang('Decompressed SQL file not found: {}').format(sql_file))
 

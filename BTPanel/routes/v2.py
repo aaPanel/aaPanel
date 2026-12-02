@@ -7,6 +7,7 @@
 # | Author: hwliang <hwl@bt.cn>
 # +-------------------------------------------------------------------
 from BTPanel.app import *
+from public.websocket_csrf import check_csrf_websocket
 
 @app.route('/new', methods=method_get)
 @app.route('/new/<path:sub_path>', methods=method_get)

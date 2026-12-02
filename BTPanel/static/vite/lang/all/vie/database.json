@@ -212,7 +212,7 @@
 	"9e362f7bde93fb1a52dea86534d5be9c": "Tên cơ sở dữ liệu",
 	"f6039d44b29456b20f8f373155ae4973": "Tên người dùng",
 	"dc647eb65e6711e155375218212b3964": "Mật khẩu",
-	"955d260bdc1fadd901f46c1bff3ff298": "Nhận Passwd không thành công, nhấp vào {lỗi}!",
+	"955d260bdc1fadd901f46c1bff3ff298": "Nhận Passwd không thành công, nhấp vào {error}!",
 	"86266ee937d97f812a8e57d22b62ee29": "cài lại",
 	"3500ba09d0538297440ca620c9dd46bf": "Hỗ trợ",
 	"062871ae28901a1c98ce4bd8225222cb": "Tồn tại ({0})",

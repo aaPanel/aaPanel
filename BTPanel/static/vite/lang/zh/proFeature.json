@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "兑换并激活",
+				"voucherNote": "已有专业版抵扣券？"
+			},
+			"payGate": {
+				"upgrade": "升级到专业版"
+			}
+		}
+	}
+}

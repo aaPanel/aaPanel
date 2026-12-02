@@ -1,5 +1,63 @@
 {
 	"Layout": {
+		"UserSurvey": {
+			"title": "Ayúdenos a mejorar aaPanel",
+			"progress": "Progreso de la encuesta",
+			"other": "Otra función",
+			"noNeed": "Sin necesidad por ahora",
+			"singleChoice": "Opción única · Elija su prioridad principal",
+			"multipleChoice": "Opción múltiple · Hasta {max} opciones",
+			"selectionLimit": "Elija como máximo {max} opciones. Desmarque una primero.",
+			"answerPlaceholder": "Introduzca su respuesta",
+			"supplementLabel": "Detalles de {option}",
+			"supplementLimit": "Opcional · Hasta {max} caracteres",
+			"supplementPlaceholder": "Añada detalles (opcional)",
+			"otherName": "Nombre de la otra función",
+			"otherLimit": "Opcional · Hasta 100 caracteres",
+			"otherPlaceholder": "Introduzca el nombre de la función",
+			"noteLimit": "Opcional · Hasta 500 caracteres",
+			"later": "Más tarde",
+			"previous": "Anterior",
+			"next": "Siguiente →",
+			"skip": "Omitir esta pregunta →",
+			"submit": "Enviar comentarios",
+			"success": {
+				"title": "Las buenas ideas generan cambios.",
+				"description": "¡Gracias por compartir!",
+				"done": "Hecho"
+			},
+			"free": {
+				"waf": "Firewall del sitio WAF",
+				"tamper": "Protección contra alteración del sitio",
+				"backup": "Copia de seguridad y restauración avanzadas",
+				"scan": "Escaneo de seguridad del sitio",
+				"reports": "Informes de monitorización del sitio",
+				"login": "Inicio de sesión en un clic en WordPress / Base de datos",
+				"hardening": "Endurecimiento del sistema",
+				"unfamiliar": "No conozco las funciones de pago"
+			},
+			"new": {
+				"cost": "Uso de recursos del sitio y reparto de costes",
+				"docker": "Orquestación visual de Docker",
+				"deployment": "Despliegue automatizado / CI/CD",
+				"team": "Colaboración en equipo y permisos",
+				"tracing": "Rendimiento de la aplicación y trazado de fallos",
+				"multiUser": "Funciones multiusuario mejoradas",
+				"mail": "Sistema de correo mejorado",
+				"hosting": "Servicios de hosting gestionado"
+			},
+			"improve": {
+				"website": "Gestión de sitios web / WordPress",
+				"backup": "Copia de seguridad y restauración",
+				"runtime": "Entorno de ejecución",
+				"database": "Gestión de bases de datos",
+				"performance": "Rendimiento y velocidad de respuesta del panel",
+				"security": "Problemas de seguridad y cumplimiento",
+				"multiUser": "Funciones multiusuario",
+				"mail": "Funciones del servidor de correo",
+				"none": "Sin problemas por ahora"
+			}
+		},
 		"Sider": {
 			"home_1": "Hogar",
 			"site_1": "Sitio web",
@@ -49,7 +107,7 @@
 			"wap_7": "Reglas personalizadas",
 			"wap_8": "Atacar el mapa",
 			"wap_9": "Informe",
-			"wap_10": "Global",
+			"wap_10": "Globalidad",
 			"wap_11": "Límite de tráfico",
 			"wap_12": "Reglas exclusivas",
 			"mail_1": "Servidor de correo",
@@ -80,7 +138,7 @@
 			"soft_3": "Aplicación oficial",
 			"soft_4": "Complementos de terceros",
 			"config_1": "Ajustes",
-			"config_2": "Global",
+			"config_2": "Globalidad",
 			"config_3": "Configuración del panel",
 			"config_4": "Seguridad",
 			"config_5": "Alarma",

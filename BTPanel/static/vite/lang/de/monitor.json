@@ -2,7 +2,7 @@
 	"Monitor": {
 		"System": {
 			"index_1": "Überwachungsstatus",
-			"index_2": "Anzahl der Tage, um zu sparen: ",
+			"index_2": "Aufbewahrungsdauer (Tage): ",
 			"index_3": "Ändern",
 			"index_4": "Saubere Protokolle",
 			"index_5": "Bitte geben Sie die Anzahl der Tage ein, um zu sparen",

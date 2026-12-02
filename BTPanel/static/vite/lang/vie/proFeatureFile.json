@@ -1,0 +1,68 @@
+{
+	"proFeatureFile": {
+		"file": {
+			"cloudStorage": {
+				"ftp": "Kho lưu trữ FTP"
+			},
+			"ftpStorageFeature": {
+				"benefitFolders": "Tạo và tổ chức thư mục trực tiếp trong {storage}",
+				"benefitTransfer": "Di chuyển các tập tin và thư mục mà không có tải xuống trung gian",
+				"demo": "{storage} Chuyển phát biểu",
+				"description": "Tải về các thư mục địa phương và từ xa bên cạnh, chuyển các mục theo từng hướng, và quản lý {storage} mà không rời khỏi aaPanel.",
+				"fileName": "File tên",
+				"highlight": "thành phố và {storage}",
+				"localFiles": "Tệp cục bộ",
+				"operation": "hoạt động",
+				"redeem": "Đổi phiếu và kích hoạt",
+				"selectLocal": "Chọn tất cả các tập tin địa phương",
+				"selectRemote": "Chọn tất cả các tập tin từ xa",
+				"sendToLocal": "Gửi đến địa phương",
+				"title": "Di chuyển các tập tin giữa",
+				"voucher": "Bạn có phiếu ưu đãi Pro không?",
+				"sendToStorage": "Gửi đến {storage}"
+			},
+			"protectionFeature": {
+				"benefitChanges": "Khám phá các sửa đổi tệp độc hại hoặc không được phép trước khi thay đổi được áp dụng.",
+				"benefitRecords": "Kiểm tra các hành động bị chặn, cảnh báo và hoạt động bảo vệ từ một nơi.",
+				"benefitWhitelist": "Cho phép các quy trình và người dùng đáng tin cậy thông qua các quy tắc danh sách trắng tùy chỉnh.",
+				"demo": "File tamper bảo vệ biểu hiện",
+				"demoLabels": {
+					"active": "Bảo vệ đang hoạt động",
+					"alerts": "cảnh báo tích cực",
+					"blockedChanges": "Blocked thay đổi",
+					"changePermissions": "Thay đổi giấy phép",
+					"changeType": "Loại thay đổi",
+					"changesBlocked": "Thay đổi bị chặn",
+					"count": "Vị trưởng",
+					"createDirectory": "Tạo Directory",
+					"createFile": "Tạo file",
+					"days": "431 ngày",
+					"daysProtected": "Ngày bảo vệ",
+					"deleteBlocked": "xóa block",
+					"deleteDirectory": "xóa sổ",
+					"modifyFile": "Thay đổi file",
+					"monitored": "File và directory thay đổi đang được theo dõi",
+					"noAlerts": "Không có cảnh báo tích cực",
+					"normal": "Tất cả hệ thống bình thường",
+					"productTitle": "Đánh giá Tamper cho Enterprise",
+					"protectedDirectory": "Directory bảo vệ",
+					"protectedFor": "Bảo vệ cho",
+					"realTime": "trong thời gian thực.",
+					"renameFile": "Tên file",
+					"rulesEnforced": "Quy tắc áp dụng",
+					"sinceEnabled": "Khi bảo vệ được phép",
+					"today": "12 Hôm nay",
+					"viewTypes": "Xem tất cả các loại",
+					"writeBlocked": "viết chặn",
+					"writeFile": "viết file"
+				},
+				"description": "Bảo vệ tệp và thư mục quan trọng bằng cơ chế chống sửa đổi ở cấp nhân, chặn thay đổi theo thời gian thực, danh sách cho phép và nhật ký bảo mật chi tiết.",
+				"highlight": "Thay đổi file không được phép",
+				"redeem": "Đổi phiếu và kích hoạt",
+				"title": "ngăn chặn",
+				"titleSuffix": "",
+				"voucher": "Bạn có phiếu ưu đãi Pro không?"
+			}
+		}
+	}
+}

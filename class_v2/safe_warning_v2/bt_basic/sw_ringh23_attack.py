@@ -19,6 +19,8 @@ import glob
 _title = 'Detecting if the server is infected with the RingH23 attack suite'
 _version = 1.0
 _ps = 'Detect the RingH23 attack characteristics such as the /var/adm/ directory, ld.so.preload, and udev rules.'
+_level = 3
+_date = '2026-03-04'
 _ignore = os.path.exists('/www/server/panel/data/warning/ignore/sw_ringh23_attack.pl')
 _tips = [
     'Use export RING04H={uuid} to disable Rootkit hiding features',
@@ -34,6 +36,21 @@ _help = ''
 _remind = 'RingH23 attack suite may result in malicious code being implanted into the website'
 
 
+_RINGH23_ID_RE = re.compile(
+    r'^(?:[a-f0-9]{32}|'
+    r'[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-'
+    r'[a-f0-9]{4}-[a-f0-9]{12})$',
+    re.I,
+)
+
+_RINGH23_UDEV_RULE_RE = re.compile(
+    r'^99-(?:[a-f0-9]{32}|'
+    r'[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-'
+    r'[a-f0-9]{4}-[a-f0-9]{12})\.rules$',
+    re.I,
+)
+
+
 def check_run():
     '''
         @name RingH23攻击套件检测
@@ -45,9 +62,8 @@ def check_run():
     if os.path.exists('/var/adm/'):
         try:
             for item in os.listdir('/var/adm/'):
-                # 匹配UUID格式: 32位16进制 或 带横线的标准UUID
-                if re.match(r'^[a-f0-9]{32}$', item) or \
-                   re.match(r'^[a-f0-9-]{36}$', item):
+                # 36 位标准 UUID，或 RingH23 使用的 32 位十六进制标识。
+                if _RINGH23_ID_RE.match(item):
                     risk_items.append('/var/adm/{}'.format(item))
         except:
             pass
@@ -68,7 +84,8 @@ def check_run():
     if os.path.exists(udev_path):
         try:
             for f in glob.glob('{}/99-*.rules'.format(udev_path)):
-                risk_items.append('Abnormal udev rule: {}'.format(f))
+                if _RINGH23_UDEV_RULE_RE.match(os.path.basename(f)):
+                    risk_items.append('Abnormal udev rule: {}'.format(f))
         except:
             pass
 

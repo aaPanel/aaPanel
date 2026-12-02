@@ -255,20 +255,20 @@
 		},
 		"cloudStorageTransfer": {
 			"overwriteRiskConfirm": "傳送 [{0}] 文件，如果文件存在將會被覆蓋，是否繼續？",
-			"allFilesSkipped": "All files are skipped",
-			"createFolder": "Create folder",
-			"deleteConfirm": "Are you sure to delete {0} [{1}]?",
+			"allFilesSkipped": "跳過所有檔案",
+			"createFolder": "創建資料夾",
+			"deleteConfirm": "您確定要删除{0}〔{1}〕嗎？",
 			"deleteFile": "Delete file",
 			"downloadConfirm": "Are you sure to send [{0}] to the left?",
-			"file": "File",
+			"file": "文件",
 			"folderName": "Folder name",
-			"folderNamePlaceholder": "Enter folder name",
+			"folderNamePlaceholder": "輸入資料夾名稱",
 			"folder": "Folder",
 			"localFiles": "Local files",
-			"rootDirectoryCannotUpload": "Root directory cannot upload files",
+			"rootDirectoryCannotUpload": "根目錄無法上傳文件",
 			"searchPlaceholder": "Enter file name",
-			"sendToLeft": "Send to left",
-			"sendToRight": "Send to right",
+			"sendToLeft": "發送到左側",
+			"sendToRight": "發送到右側",
 			"taskPreparing": "Preparing task...",
 			"taskStep": "Step {0}",
 			"transferComplete": "Transfer complete",
@@ -277,7 +277,7 @@
 			"transferProgress": "Transfer progress",
 			"uploadCanceled": "Upload canceled: {0}",
 			"uploadFailed": "Upload failed",
-			"uploadFilesTo": "Upload files to [{0}]",
+			"uploadFilesTo": "將文件上載到[{0}]",
 			"uploadFolder": "Upload folder",
 			"uploadFolderConfirm": "Folder [{0}] will be compressed into an archive before upload. Continue?",
 			"fileUploadFailed": "{0} upload failed"
@@ -635,7 +635,7 @@
 		"videoPlayerModal": {
 			"title": "視頻播放"
 		},
-		"fileProtection": "File Protection",
+		"fileProtection": "文件保護",
 		"permission": "Permission"
 	},
 	"fileEditor": {
@@ -823,7 +823,7 @@
 		"Create": "創建",
 		"ModifyTime": "修改時間",
 		"PermissionOwner": "權限/所有者",
-		"RootDir": "Root dir",
+		"RootDir": "根目錄",
 		"PathPlaceholder": "請輸入路徑"
 	}
 }

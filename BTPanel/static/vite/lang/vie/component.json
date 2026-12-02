@@ -84,7 +84,8 @@
 			"index_44": "Tiết kiệm tối đa $ {0}",
 			"index_45": "Thanh toán khác",
 			"index_46": "Tự động chuyển đổi tiền thanh toán dựa trên vị trí của bạn",
-			"index_47": "Thanh toán ngay bây giờ"
+			"index_47": "Thanh toán ngay bây giờ",
+			"index_48": "Đang thanh toán. Thông báo này sẽ tự đóng khi bạn đóng cửa sổ thanh toán."
 		},
 		"BindAccount": {
 			"index_1": "Liên kết tài khoản Aapanel",

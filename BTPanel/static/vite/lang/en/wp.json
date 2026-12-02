@@ -184,6 +184,21 @@
 			"index_45": "Recommend uploading HTML files for templates, and use data URLs for static files of templates.",
 			"index_46": "If you want your template to use the template configuration function of aapanel, you can start maintenance mode once and modify the /wp-content/mintensionce/mintensione-template.html file, keeping the {'{'}{'{'}{'}'}{'}'} placeholder."
 		},
+		"protection": "Protection",
+		"securityTools": {
+			"securityChecks": "Security Checks",
+			"fileDescription": "Restrict changes to protected files to reduce the risk of tampering.",
+			"wafDescription": "Block attacks and malicious requests using security rules.",
+			"hotlinkDescription": "Prevent other websites from directly linking to your images and resources.",
+			"scanDescription": "Check plugins and themes for known vulnerabilities on a schedule.",
+			"integrityDescription": "Compare core files with the official WordPress release to detect unexpected changes.",
+			"settings": "Settings",
+			"scheduledScan": "Scheduled vulnerability scan",
+			"checkFiles": "Check Files",
+			"notChecked": "Not checked yet",
+			"verificationPassed": "Last verification: Passed",
+			"verificationFailed": "Last verification: Failed"
+		},
 		"Label": {
 			"index_1": "Reset password",
 			"index_2": "Email address",

@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "중요한 서버 프로세스를 지속적이고 계정 수준의 통제로 일반적인 침입 행동으로부터 보호합니다.",
+					"feature1": "묶음에서 프로그램을 방지하는 방법",
+					"feature2": "암호화 광산 악성 코드를 차단",
+					"feature3": "우선 순위는 확장을 방지한다",
+					"title": "침입 방지"
+				},
+				"tabs": {
+					"index_5": "개요",
+					"index_6": "프로세스 허용 목록",
+					"index_7": "작업 로그"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "지금 설치",
+					"description": "시계 주위에 악성 스캔을 모니터링하고 서버를 위협하기 전에 의심스러운 트래픽을 감지하고 차단합니다.",
+					"feature1": "악성 스캔 IP를 24/7 식별",
+					"feature2": "비정상 트래픽을 신속하게 탐지 및 차단",
+					"feature3": "실시간 스캔 활동 모니터링",
+					"title": "스캔 감지 - 기능"
+				},
+				"tabs": {
+					"blocked": "차단된 기록",
+					"operationLog": "작업 로그",
+					"overview": "개요",
+					"realtimeLog": "실시간 로그"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "SSH 시스템 계정 관리",
+					"feature_log_commands": "모니터링 및 로그 사용자 명령",
+					"feature_manage_accounts": "시스템 계좌 관리 및 액세스",
+					"feature_restrict_commands": "높은 위험 명령 제한",
+					"install_plugin": "플러그인 설치",
+					"overview": "개요",
+					"professional_desc": "SSH 시스템 계정을 쉽게 관리하십시오.SSH를 통해 사용자 계정을 만들고, 삭제하고, 구성하여 서버 액세스를 제어하고, 권한을 부여받은 사용자만이 연결할 수 있도록 합니다."
+				},
+				"logs": {
+					"featureDescription": "SSH 로그인 활동 및 액세스 레코드를 검토하여 의심스러운 로그인을 확인하고 서버 액세스를 통제하도록 합니다.",
+					"feature_detect_failures": "실패한 로그인 시도를 발견",
+					"feature_monitor_activity": "SSH 로그인 활동 모니터",
+					"feature_track_logins": "로그인 트랙 IP 및 타임 스탬프",
+					"free_1": "SSH 로그인 로그"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "중요한 시스템 파일 및 프로세스를 보안 컨트롤으로 보호하여 악성 변화를 방지하는 데 도움이됩니다.",
+					"feature1": "시스템이 트로이와 함께 이식되는 것을 방지합니다.",
+					"feature2": "시스템 보안 구성에 대한 하드웨어",
+					"feature3": "비정상적인 과정을 감지하고 멈추는 방법",
+					"title": "시스템 Hardening 예방 기능"
+				},
+				"tabs": {
+					"index_10": "작업 로그",
+					"index_8": "보호",
+					"index_9": "IP 차단"
+				}
+			}
+		}
+	}
+}

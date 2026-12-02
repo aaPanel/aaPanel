@@ -1,0 +1,17 @@
+{
+	"proFeatureCommon": {
+		"common": {
+			"action": {
+				"confirm": "Підтвердити"
+			},
+			"field": {
+				"document_root": "Документальний корінь",
+				"operate": "Операція",
+				"username": "Ім'я користувача"
+			},
+			"proFeature": {
+				"upgrade": "Перейти на Pro"
+			}
+		}
+	}
+}

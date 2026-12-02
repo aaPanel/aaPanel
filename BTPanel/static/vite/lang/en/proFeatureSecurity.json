@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "Protect critical server processes from common intrusion behaviors with continuous, account-level controls.",
+					"feature1": "Prevents programs from hanging",
+					"feature2": "Blocks crypto-mining malware",
+					"feature3": "Prevents privilege escalation",
+					"title": "Anti Intrusion protection"
+				},
+				"tabs": {
+					"index_5": "Overview",
+					"index_6": "Process whitelist",
+					"index_7": "Operation logs"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "Install Now",
+					"description": "Monitor malicious scanning around the clock and detect and block suspicious traffic before it threatens your server.",
+					"feature1": "Identify malicious scan IPs 24/7",
+					"feature2": "Quickly detect and block abnormal traffic",
+					"feature3": "Monitor scan activity in real time",
+					"title": "Scan Detection - Features"
+				},
+				"tabs": {
+					"blocked": "Blocked Records",
+					"operationLog": "Operation Log",
+					"overview": "Overview",
+					"realtimeLog": "Real-time Log"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "SSH system account management",
+					"feature_log_commands": "Monitor and log user commands",
+					"feature_manage_accounts": "Manage system accounts and access",
+					"feature_restrict_commands": "Restrict high-risk commands",
+					"install_plugin": "Install plugin",
+					"overview": "Overview",
+					"professional_desc": "Manage SSH system accounts with ease. Create, delete, and configure user accounts to control server access and ensure that only authorized users can connect through SSH."
+				},
+				"logs": {
+					"featureDescription": "Review SSH login activity and access records to identify suspicious sign-ins and keep server access under control.",
+					"feature_detect_failures": "Detects failed login attempts",
+					"feature_monitor_activity": "Monitors SSH login activity",
+					"feature_track_logins": "Tracks login IPs and timestamps",
+					"free_1": "SSH login logs"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "Protect critical system files and processes with security controls that help prevent malicious changes.",
+					"feature1": "Prevents the system from being implanted with a Trojan",
+					"feature2": "Harden the system security configuration",
+					"feature3": "Detects and Stops Abnormal Processes",
+					"title": "System Hardening prevention features"
+				},
+				"tabs": {
+					"index_10": "Operation logs",
+					"index_8": "Protection",
+					"index_9": "Block IP"
+				}
+			}
+		}
+	}
+}

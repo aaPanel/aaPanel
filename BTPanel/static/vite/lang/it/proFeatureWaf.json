@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "Proteggere i siti web dal traffico dannoso, attaCChi CC, scansioni di vulnerabilità e richieste sospette con la sicurezza del sito.",
+				"features": {
+					"cc": "CC Protezione AttaCCo",
+					"hacker": "Bloccare le minacce web comuni",
+					"keyword": "Blocco basato sulla parola chiave",
+					"nginx": "Supporta solo Nginx",
+					"scan": "Scansione dannosa rilevazione"
+				},
+				"install": "Installa ora",
+				"title": "Nginx WAF Funzione Introduzione"
+			},
+			"tabs": {
+				"area": "Regione",
+				"block": "Blocco",
+				"custom": "Regole personalizzate",
+				"flow": "Limite di traffico",
+				"map": "Mappa degli attacchi",
+				"overview": "Panoramica",
+				"report": "Rapporto",
+				"rules": "Elenco nero/nero",
+				"setting": "Globale",
+				"site": "Sito web"
+			}
+		}
+	}
+}

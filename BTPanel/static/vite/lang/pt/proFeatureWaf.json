@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "Proteja os sites contra tráfego malicioso, ataques de CC, scans de vulnerabilidade e solicitações suspeitas com segurança web inteligente.",
+				"features": {
+					"cc": "CC Proteção de Ataque",
+					"hacker": "Bloquear ameaças comuns da Web",
+					"keyword": "Bloqueio baseado em palavras-chave",
+					"nginx": "Suporta apenas Nginx",
+					"scan": "Detecção de escaneamento"
+				},
+				"install": "Instalar agora",
+				"title": "Introdução da função WAF Nginx"
+			},
+			"tabs": {
+				"area": "Região",
+				"block": "Bloqueio",
+				"custom": "Regras Personalizadas",
+				"flow": "Limite de Tráfego",
+				"map": "Mapa de Ataque",
+				"overview": "Visão geral",
+				"report": "Relatório",
+				"rules": "Lista Negra/Branca",
+				"setting": "Globalidade",
+				"site": "Site"
+			}
+		}
+	}
+}

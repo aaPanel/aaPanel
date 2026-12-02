@@ -14,7 +14,7 @@
 			"index_6": "Vitalício"
 		},
 		"Feedback": {
-			"index_7": "Feedback",
+			"index_7": "Opinião",
 			"index_1": "Coleta de feedback de demanda do aaPanel",
 			"index_2": "Se você encontrar problemas ou funções imperfeitas durante o uso, descreva",
 			"index_3": "seus problemas ou necessidades em detalhes, faremos o melhor para resolver ou melhorar para",
@@ -24,7 +24,7 @@
 		},
 		"Coupon": {
 			"index_1": "Obter cupons por tempo limitado",
-			"index_2": "OFF",
+			"index_2": "DESLIGADO",
 			"index_3": "Válido para ",
 			"index_4": "Cupom",
 			"index_5": "Pegar agora",
@@ -38,7 +38,7 @@
 			"index_13": "Escolher tempo sem aviso"
 		},
 		"Pay": {
-			"index_1": "PRO",
+			"index_1": "PRÓ",
 			"index_2": "Recomendado",
 			"index_3": "Recurso Pro",
 			"index_4": "Descrição do plugin",
@@ -58,7 +58,7 @@
 			"index_18": "Cupom({0})",
 			"index_19": "${0} de desconto no pagamento {1}",
 			"index_20": "Nenhum cupom preferencial",
-			"index_21": "Voucher",
+			"index_21": "VIOCHER",
 			"index_22": "Licença",
 			"index_23": "Conta: ",
 			"index_24": "Alterar",
@@ -74,7 +74,7 @@
 			"index_34": "Informações da licença",
 			"index_35": "Sem licença",
 			"index_36": "Licença",
-			"index_37": "Vouchers",
+			"index_37": "VIOS",
 			"index_38": "Sem vouchers",
 			"index_39": "Usar",
 			"index_40": "Expira após",
@@ -84,7 +84,8 @@
 			"index_44": "Economize até ${0}",
 			"index_45": "Outro Pagamento",
 			"index_46": "Converter automaticamente a moeda de pagamento com base na sua localização",
-			"index_47": "Pagar Agora"
+			"index_47": "Pagar Agora",
+			"index_48": "Pagamento em andamento. Esta mensagem será fechada quando você fechar a janela de pagamento."
 		},
 		"BindAccount": {
 			"index_1": "Vincular conta aaPanel",

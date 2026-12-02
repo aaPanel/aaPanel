@@ -328,22 +328,55 @@ class App(composeMod):
     def update_ico(self):
         '''
             @name 更新图标
+            @desc 在 root 私有的临时目录下载并解压，仅接受 dkapp_ico/ 前缀下的普通文件和目录
+                  （拒绝软链接与路径逃逸），组装完成后原子替换图标目录；
+                  不再使用 /tmp 下的固定名目录（该目录可被站点用户抢先创建并植入恶意压缩包，
+                  原 unzip + mv 流程会把攻击者的软链接和文件以 root 身份写入 /etc/cron.d）
         '''
-        zip_ico_path = "{}/BTPanel/static/img/soft_ico/".format(public.get_panel_path())
-        ico_path = os.path.join(public.get_panel_path(), "BTPanel/static/img/soft_ico/dkapp")
-        if os.path.exists(ico_path):
-            public.ExecShell("rm -rf {}".format(ico_path))
-        tmp_path = os.path.join("/tmp", "dkapp_ico")
-        if not os.path.exists(tmp_path):
-            public.ExecShell("mkdir -p {}".format(tmp_path))
-
-        public.downloadFile(public.get_url() + '/src/dk_app/aapanel/apps/dkapp_ico.zip', os.path.join(tmp_path, "dkapp_ico.zip"))
-        public.ExecShell("unzip -o {}/dkapp_ico.zip -d {}".format(tmp_path, zip_ico_path))
-        public.ExecShell("cd {} && mv dkapp_ico dkapp".format(zip_ico_path))
-
-        public.ExecShell("chmod -R 755 {}".format(ico_path))
-        public.ExecShell("chown -R root:root {}".format(ico_path))
-        public.ExecShell("rm -rf {}".format(tmp_path))
+        import shutil
+        import stat
+        import tempfile
+        import zipfile
+        zip_ico_path = os.path.join(public.get_panel_path(), "BTPanel/static/img/soft_ico")
+        ico_path = os.path.join(zip_ico_path, "dkapp")
+        # mkdtemp 创建 0700 属 root 的随机名目录，站点用户无法预创建或窥视
+        tmp_path = tempfile.mkdtemp(prefix="dkapp_ico.")
+        try:
+            zip_file = os.path.join(tmp_path, "dkapp_ico.zip")
+            # 下载失败直接放弃，绝不使用残留/第三方压缩包
+            if not public.downloadFile(public.get_url() + '/src/dk_app/aapanel/apps/dkapp_ico.zip', zip_file):
+                return
+            if not os.path.isfile(zip_file) or os.path.islink(zip_file):
+                return
+            new_path = os.path.join(tmp_path, "dkapp")
+            os.mkdir(new_path, 0o755)
+            with zipfile.ZipFile(zip_file) as zf:
+                for info in zf.infolist():
+                    # 仅接受 dkapp_ico/ 前缀，且不含路径逃逸段
+                    parts = info.filename.split('/')
+                    if parts[0] != 'dkapp_ico' or len(parts) < 2 or '..' in parts or '' in parts[1:-1]:
+                        continue
+                    mode = info.external_attr >> 16
+                    # 拒绝软链接/设备等特殊条目，仅普通文件与目录
+                    if mode and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)):
+                        continue
+                    target = os.path.join(new_path, *[p for p in parts[1:] if p])
+                    if info.is_dir():
+                        os.makedirs(target, 0o755, exist_ok=True)
+                        continue
+                    os.makedirs(os.path.dirname(target), 0o755, exist_ok=True)
+                    with zf.open(info) as src, open(target, 'wb') as dst:
+                        shutil.copyfileobj(src, dst)
+                    os.chmod(target, 0o644)
+            os.chmod(new_path, 0o755)
+            # 替换旧图标目录（若其被植入成软链接则一并移除）
+            if os.path.islink(ico_path) or os.path.isfile(ico_path):
+                os.remove(ico_path)
+            elif os.path.isdir(ico_path):
+                shutil.rmtree(ico_path)
+            shutil.move(new_path, ico_path)
+        finally:
+            shutil.rmtree(tmp_path, ignore_errors=True)
 
     # 2024/8/15 下午5:54 检查baota_net docker网络是否存在
     def check_baota_net(self):

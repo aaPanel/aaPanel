@@ -244,5 +244,9 @@
 	"a7c3c998c562b3c1a03b55a45885d89f": "Arquivo selecionado: {0}",
 	"9162fca50a90dd9ede7b004903e8d5f5": "Carregar plug-in",
 	"f6e4b551382f9dbe4413c43de5f80873": "Carregar tema",
-	"4e4b1e639a36d24d7cc6865089a975b6": "Para adicionar um plugin ou tema personalizado a esta coleção, clique no botão Upload e, em seguida, carregue o arquivo do seu computador local"
+	"4e4b1e639a36d24d7cc6865089a975b6": "Para adicionar um plugin ou tema personalizado a esta coleção, clique no botão Upload e, em seguida, carregue o arquivo do seu computador local",
+	"2b456e8e4127051e591e630c17843128": "Aponte primeiro o registro A deste domínio para o endereço IP do servidor",
+	"ab64e3d5feb645333b320d80a84c8255": "Versão do PHP",
+	"1e9ca04c43dd5d901f2eec3a0075dc02": "Confirmar exclusão",
+	"eae639a70006feff484a39363c977e24": "Domínio"
 }

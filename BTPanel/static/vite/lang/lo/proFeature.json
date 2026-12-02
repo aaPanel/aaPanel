@@ -1,0 +1,13 @@
+{
+	"proFeature": {
+		"business": {
+			"payFeature": {
+				"redeem": "ແລກຄູປອງ ແລະເປີດໃຊ້ງານ",
+				"voucherNote": "ມີຄູປອງ Pro ບໍ?"
+			},
+			"payGate": {
+				"upgrade": "ອັບເກຣດເປັນ Pro"
+			}
+		}
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"proFeatureWaf": {
+		"waf": {
+			"install": {
+				"description": "악성 트래픽, CC 공격, 취약성 스캔 및 똑똑한 웹 보안으로 의심스러운 요청으로 사이트를 보호합니다.",
+				"features": {
+					"cc": "CC 공격 보호",
+					"hacker": "일반 웹 위협을 차단",
+					"keyword": "키워드 기반 블록",
+					"nginx": "Nginx만 지원",
+					"scan": "악성 스캔 탐지"
+				},
+				"install": "지금 설치",
+				"title": "Nginx WAF 기능 소개"
+			},
+			"tabs": {
+				"area": "지역",
+				"block": "차단",
+				"custom": "사용자 지정 규칙",
+				"flow": "트래픽 제한",
+				"map": "공격 지도",
+				"overview": "개요",
+				"report": "보고서",
+				"rules": "차단/허용 목록",
+				"setting": "전역",
+				"site": "웹사이트"
+			}
+		}
+	}
+}

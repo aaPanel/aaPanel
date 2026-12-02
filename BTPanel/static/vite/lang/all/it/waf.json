@@ -859,5 +859,10 @@
 	"c20474ffc1b2cbd4a6bfa88d36926deb": "TOP 50 referrer",
 	"b6f05e5ddde1ec63d992d61144452dfa": "Referrer",
 	"88183b946cc5f0e8c96b2e66e1c74a7e": "Sconosciuto",
-	"e0aebee1064dd8704f2e5c93f016bd2e": "TOP 10"
+	"e0aebee1064dd8704f2e5c93f016bd2e": "TOP 10",
+	"eae639a70006feff484a39363c977e24": "Dominio",
+	"75ba8d70e3692ba200f0e0df37b4d2ae": "Indirizzo IP",
+	"fa56851239948098bf91b1314fa7effe": "Tipo di attacco",
+	"51987a812b29070605f7fde28bb248ab": "Ultimi eventi di blocco",
+	"b5a812dff3c33b63cf77f0ce007da42e": "Tipo di blocco"
 }

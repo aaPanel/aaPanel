@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "Accesso dell'utente anonimo",
+				"button": "Analisi del registro FTP",
+				"custom": "personalizzato",
+				"disable": "Disabilitare",
+				"feature": {
+					"accessPatterns": "Modelli di accesso",
+					"allUsers": "Tutti gli utenti",
+					"anonymousLogin": "Il login anonimo",
+					"benefitRecords": "Recensione degli utenti FTP e delle IP di sorgente in ciascun record",
+					"benefitRisks": "Identificare errori ripetuti, accesso anonimo e script rischiosi",
+					"conditions": "Condizioni di scansione",
+					"demo": "FTP log scansione di sicurezza",
+					"description": "Scanare i log di accesso per comportamenti insoliti di login e le upload rischiose, quindi esaminare gli utenti interessati e le IP sorgente in un risultato chiaro.",
+					"failureWindow": "Fondo di fallimento ripetuto: 5 minuti",
+					"findings": "{count} risultati",
+					"highlight": "attività FTP",
+					"includedChecks": "I controlli di sicurezza inclusi",
+					"logRange": "Rango di Log",
+					"loginEvents": "Eventi di Login",
+					"loginFailures": "Il log è fallito",
+					"recommendedChecks": "Tutti i controlli consigliati selezionati",
+					"redeem": "Riscatta e attiva",
+					"repeatedFailures": "Ripetuti errori di login",
+					"review": "Recensione",
+					"riskType": "Tipo di rischio",
+					"riskyUpload": "Scritto di rischi upload",
+					"scanActivity": "Scansione di attività FTP",
+					"scanDescription": "Scopri gli eventi recenti di accesso e upload per i rischi di sicurezza.",
+					"scanning": "Scansione dei log FTP",
+					"scanningDescription": "Verificare il comportamento di login e i file caricati...",
+					"sourceIp": "IP di origine",
+					"title": "Recensione del sospetto",
+					"titleSuffix": "in una sola scansione",
+					"unusualLocation": "Luogo di login insolito",
+					"unusualTime": "Tempo di login insolito",
+					"uploadedScripts": "Scritti caricati",
+					"user": "Utente",
+					"voucher": "Hai un buono Pro?"
+				},
+				"ftpUser": "Utente FTP",
+				"ignore": "Ignorare",
+				"rescan": "Riscatto",
+				"scanNow": "Scansionare ora",
+				"sevenDays": "7 giorni",
+				"thirtyDays": "30 giorni",
+				"title": "Strumento di scansione del registro FTP",
+				"whitelist": "Elenco di elementi consentiti"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "Registro delle azioni",
+					"allOperations": "Tutte le operazioni",
+					"benefitChanges": "Raccogliere le caricature e i cancellamenti per IP e tempo",
+					"benefitLogins": "Verificare la fonte di login, lo stato e l'ora della sessione",
+					"delete": "Rimuovere",
+					"demo": "FTP Log di dimostrazione",
+					"description": "Verifica la storia di accesso di ciascun account FTP, quindi filtrare per IP per vedere quando è stato registrato e quali file è cambiato.",
+					"document": "Documento",
+					"highlight": "modifica del file",
+					"label": "FTP di Log",
+					"loginIp": "Il login IP",
+					"loginTab": "Registro di accesso",
+					"loginTime": "Tempo di accesso",
+					"logoutTime": "Tempo di logout",
+					"operatingIp": "IP operativo",
+					"operation": "Operazione",
+					"operationTime": "Tempo di operazione",
+					"redeem": "Riscatta e attiva",
+					"search": "IP / status / tempo di ricerca",
+					"state": "Stato",
+					"success": "Il successo",
+					"title": "Trace FTP access e",
+					"upload": "upload di",
+					"voucher": "Hai un buono Pro?"
+				}
+			},
+			"table": {
+				"log": "Il Log"
+			}
+		}
+	}
+}

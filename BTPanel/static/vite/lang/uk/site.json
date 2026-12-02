@@ -1,5 +1,93 @@
 {
 	"Site": {
+		"All": {
+			"result": "Результат",
+			"purge_cache": "Очистити кеш",
+			"quick_actions": "Швидкі дії",
+			"cache": "Кеш",
+			"maintenance": "Обслуговування",
+			"batch": {
+				"start": "Запустити сайти",
+				"stop": "Зупинити сайти",
+				"backup": "Пакетне резервне копіювання",
+				"backup_result": "Надіслано завдань резервного копіювання: {submitted}, не вдалося: {failed}, пропущено: {skipped}.",
+				"start_confirm": "Запустити вибрані сайти? Зворотні проксі не підтримують запуск/зупинку й будуть пропущені.",
+				"stop_confirm": "Зупинити вибрані сайти? Зупинені сайти стануть недоступними. Зворотні проксі буде пропущено.",
+				"backup_skipped": "Цей тип проєкту не підтримує пакетне резервне копіювання, завдання пропущено",
+				"missing_result": "Для цього сайту не отримано результат. Оновіть список, щоб перевірити його стан."
+			},
+			"toolbar": {
+				"add_project": "Додати проєкт",
+				"scan_import": "Сканувати та імпортувати",
+				"runtime": "Середовище виконання",
+				"runtime_environments": "Середовища виконання",
+				"pm2_monitor": "Моніторинг PM2",
+				"supervisor_manager": "Керування Supervisor"
+			},
+			"scan_import": {
+				"description": "Виберіть тип проєкту для сканування",
+				"scan_projects": "Сканувати проєкти {type}"
+			},
+			"unavailable": "Ще недоступно",
+			"login": "Увійти",
+			"type_filter": "Тип проєкту",
+			"search": "Назва проєкту, псевдонім або примітки",
+			"site_not_found": "Цей сайт більше недоступний. Оновіть список проєктів і спробуйте ще раз.",
+			"cpu": "CPU {value}",
+			"memory": "Пам'ять {value}",
+			"expiry": "Термін дії",
+			"ssl": "SSL",
+			"permanent": "Безстроково",
+			"ssl_unset": "Не налаштовано",
+			"ssl_expired": "Термін минув",
+			"ssl_days": "Залишилося днів: {days}",
+			"blocks": "Заблоковані запити: {value}",
+			"status": {
+				"all": "Усі статуси",
+				"running": "Працює",
+				"stopped": "Зупинено",
+				"enabled": "Увімкнено"
+			},
+			"quick": {
+				"files": "Файловий менеджер",
+				"terminal": "Термінал",
+				"domains": "Домени / Доступ",
+				"ssl": "SSL / Безпека",
+				"version": "Версія середовища"
+			},
+			"columns": {
+				"name": "Назва проєкту",
+				"resources": "Статус / Ресурси",
+				"backups": "Резервна копія / Відновлення",
+				"expiry_ssl": "SSL / Термін дії",
+				"requests": "Запити",
+				"waf": "WAF"
+			},
+			"statistics": {
+				"total": "Усього проєктів",
+				"php_wordpress": "Сайти PHP / WordPress",
+				"runtime": "Node.js / Go / Python",
+				"reverse_proxy": "Проксі",
+				"stopped": "Зупинені"
+			},
+			"title": "Усі проєкти",
+			"advanced_settings": "Додаткові налаштування",
+			"statistics_label": "Статистика",
+			"config": "Конфігурація",
+			"logs": "Журнали",
+			"more": "Ще",
+			"category": "Категорія",
+			"modules": "Модулі",
+			"delete": "Видалити",
+			"security_scan": "Перевірка безпеки",
+			"requests_activate": "Активувати",
+			"batch_success": "Успішно",
+			"batch_failed": "Помилка",
+			"batch_skipped": "Пропущено",
+			"batch_ready": "Готово",
+			"delete_confirm": "Видалити проєкт {name}?",
+			"delete_files_confirm": "Ця операція видалить проєкт і всі його файли. Продовжити?"
+		},
 		"PHP": {
 			"index_1": "Веб-сервер не встановлено, ",
 			"index_2": "Встановити Nginx",
@@ -164,7 +252,11 @@
 			"index_162": "Створюйте звіт про аналіз продуктивності сайту на основі Google PageSpeed Insights",
 			"index_163": "Підтримує лише домени, доступні із зовнішньої мережі",
 			"index_164": "Перевірка продуктивності",
-			"index_165": "Звіт успішно сформовано, перенаправлення на посилання"
+			"index_165": "Звіт успішно сформовано, перенаправлення на посилання",
+			"index_166": "Website name: ",
+			"index_167": "Copy site name",
+			"index_168": "Rename",
+			"index_169": "Click the editing content, press Enter or lose the focus and automatically save"
 		},
 		"Proxy": {
 			"index_1": "Ціль",
@@ -330,7 +422,7 @@
 			"index_62": "Додати",
 			"index_63": "Поточний, інший сертифікат",
 			"index_64": "Бізнес-сертифікат",
-			"index_65": "Let's Encrypt",
+			"index_65": "Давайте шифруємо",
 			"index_66": "Власник сертифікату",
 			"index_67": "Назва застосунку або повна команда композитора",
 			"index_68": "Дата"
@@ -861,8 +953,8 @@
 			"repositoryTokenPlaceholder": "Залиште поле порожнім, щоб зберегти поточний маркер",
 			"repositoryTestConnection": "Тестове підключення",
 			"repositoryConnectionHelper": "Перевірити доступ після зміни URL-адреси або автентифікації.",
-			"repositoryConnectionChecking": "Перевірка доступу до сховища та доступних гілок...",
-			"repositoryConnectionSuccess": "Підключення успішне · {0} доступні філії",
+			"repositoryConnectionChecking": "Перевірка доступу до репозиторію та доступних гілок...",
+			"repositoryConnectionSuccess": "Підключення успішне · Доступно гілок: {0}",
 			"repositoryConnectionFailed": "Помилка підключення",
 			"repositoryDeploymentRecordsHelp": "Версії збережені для відкату.",
 			"repositoryIgnoredPaths": "Проігноровані зміни шляху",
@@ -1056,17 +1148,17 @@
 		"Advanced": {
 			"GlobalRules": {
 				"tabLabel": "Global Rules",
-				"statusLabel": "Status",
+				"statusLabel": "Статус",
 				"statusHint": "Enable shared Nginx rules for websites on this server.",
 				"scopeLabel": "Website scope",
 				"scopeHint": "Choose which websites inherit Global Rules. New websites follow this scope automatically.",
-				"scopeAll": "All websites",
+				"scopeAll": "Всі сайти",
 				"scopeSelected": "Selected websites only",
 				"scopeExcept": "All websites except selected",
 				"websitesAffected": "website affected|websites affected",
 				"customConfigTitle": "Custom config",
 				"selectTemplate": "Select template",
-				"unsavedChanges": "Unsaved changes",
+				"unsavedChanges": "Незбережені зміни",
 				"clearRules": "Clear rules",
 				"testConfiguration": "Test config",
 				"testRunning": "Running nginx -t...",
@@ -1095,7 +1187,7 @@
 				"customTemplateDesc": "Custom template",
 				"createCustomTitle": "Create custom template",
 				"createCustomDesc": "Save a reusable Nginx rule with a name you can recognize later.",
-				"templateNameLabel": "Template name",
+				"templateNameLabel": "Ім'я шаблону",
 				"templateNamePlaceholder": "e.g. Block internal scanners",
 				"templateCodeLabel": "Nginx config",
 				"templateRequired": "Template name and config are required.",

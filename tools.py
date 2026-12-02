@@ -32,23 +32,38 @@ pwd=$1
 /etc/init.d/mysqld stop
 mysqld_safe --skip-grant-tables&
 echo 'Changing password...';
-sleep 6
+# Wait for MySQL to start
+for i in $(seq 1 60); do
+    mysql -uroot -e "select 1" >/dev/null 2>&1 && break
+    sleep 1
+done
+
 m_version=$(cat /www/server/mysql/version.pl)
 if echo "$m_version" | grep -E "(5\.1\.|5\.5\.|5\.6\.|10\.0\.|10\.1\.)" >/dev/null; then
     mysql -uroot -e "UPDATE mysql.user SET password=PASSWORD('${pwd}') WHERE user='root';"
-elif echo "$m_version" | grep -E "(10\.4\.|10\.5\.|10\.6\.|10\.7\.|10\.11\.|11\.3\.|11\.4\.|11\.8\.)" >/dev/null; then
-    mysql -uroot -e "
+elif echo "$m_version" | grep -E "(10\.[4-9]\.|10\.1[01]\.|1[1-9]\.)" >/dev/null; then
+    mysql --force -uroot -e "
     FLUSH PRIVILEGES;
     ALTER USER 'root'@'localhost' IDENTIFIED BY '${pwd}';
+    CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY '${pwd}';
+    CREATE USER IF NOT EXISTS 'root'@'::1' IDENTIFIED BY '${pwd}';
     ALTER USER 'root'@'127.0.0.1' IDENTIFIED BY '${pwd}';
+    ALTER USER 'root'@'::1' IDENTIFIED BY '${pwd}';
+    GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION;
+    GRANT ALL PRIVILEGES ON *.* TO 'root'@'::1' WITH GRANT OPTION;
     FLUSH PRIVILEGES;
     "
-elif echo "$m_version" | grep -E "(5\.7\.|8\.[0-9]+\..*|9\.[0-9]+\..*)" >/dev/null; then 
-    mysql -uroot -e "
+elif echo "$m_version" | grep -E "(5\.7\.|8\.[0-9]+\..*|9\.[0-9]+\..*)" >/dev/null; then
+    mysql --force -uroot -e "
     FLUSH PRIVILEGES;
     update mysql.user set authentication_string='' where user='root' and (host='127.0.0.1' or host='localhost');
     ALTER USER 'root'@'localhost' IDENTIFIED BY '${pwd}';
+    CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY '${pwd}';
+    CREATE USER IF NOT EXISTS 'root'@'::1' IDENTIFIED BY '${pwd}';
     ALTER USER 'root'@'127.0.0.1' IDENTIFIED BY '${pwd}';
+    ALTER USER 'root'@'::1' IDENTIFIED BY '${pwd}';
+    GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION;
+    GRANT ALL PRIVILEGES ON *.* TO 'root'@'::1' WITH GRANT OPTION;
     FLUSH PRIVILEGES;
     "
 else
@@ -56,21 +71,31 @@ else
 fi
 
 mysql -uroot -e "FLUSH PRIVILEGES";
-pkill -9 mysqld_safe
-pkill -9 mysqld
+for _pid in $(pgrep -f "/www/server/mysql/bin/(mysqld|mariadbd)" 2>/dev/null); do
+    kill -15 "${_pid}" 2>/dev/null
+done
+echo "Waiting for MySQL to exit..."
+sleep 10
+for _pid in $(pgrep -f "/www/server/mysql/bin/(mysqld|mariadbd)" 2>/dev/null); do
+    kill -9 "${_pid}" 2>/dev/null
+done
 
 sleep 2
 /etc/init.d/mysqld start
 
 echo '==========================================='
-echo "The root password set ${pwd}  successuful"'''
+echo "The MySQL root password was updated successfully."'''
 
     public.writeFile('mysql_root.sh',root_mysql)
-    os.system("/bin/bash mysql_root.sh " + password)
+    ret = os.system("/bin/bash mysql_root.sh " + password)
     os.system("rm -f mysql_root.sh")
+    if ret != 0:
+        print("|-Error: failed to reset the MySQL root password; panel configuration was not updated")
+        return False
 
     result = public.M('config').where('id=?', (1,)).setField('mysql_root', password)
     print(result)
+    return True
 
 #设置面板密码
 def set_panel_pwd(password,ncli = False):

@@ -84,7 +84,8 @@
 			"index_44": "Save up to ${0}",
 			"index_45": "Other Payment",
 			"index_46": "Automatically convert payment currency based on your location",
-			"index_47": "Pay Now"
+			"index_47": "Pay Now",
+			"index_48": "Processing payment. Close the payment popup to dismiss this message."
 		},
 		"BindAccount": {
 			"index_1": "Bind aaPanel account",

@@ -58,6 +58,10 @@ class main(AppManage, OllamaMod):
 
 
                 stacks_info = dp.sql("stacks").select()
+                # 每轮循环只查一次绑定表：既能给列表项标注 git_linked，
+                # 也避免在前面的循环里再查两次（这个接口每 2 秒跑一轮）。
+                git_rows = self._git_bindings()
+                git_ids = self._git_linked_ids(git_rows)
 
                 compose_project = []
 
@@ -76,16 +80,18 @@ class main(AppManage, OllamaMod):
                         else:
                             j_name = j_name.replace("bt_compose_", "")
 
+                    raw_path = j['ConfigFiles']
                     tmp = {
                         "id": None,
                         "name": j_name,
                         "status": "1",
-                        "path": j['ConfigFiles'],
+                        "path": raw_path,
                         "template_id": None,
                         "time": None,
                         "remark": "",
                         "run_status": j['Status'].split("(")[0].lower(),
                         "container_count": container_count,
+                        "git_linked": False,
                     }
                     for i in stacks_info:
                         if public.md5(i['name']) in j['Name']:
@@ -96,6 +102,9 @@ class main(AppManage, OllamaMod):
                             tmp["time"] = i['time']
                             tmp["remark"] = i["remark"]
                             tmp["id"] = i['id']
+                            # 同一个 project name 用过多个 -f 时 ConfigFiles 是逗号拼接，
+                            # 优先返回面板登记过的 stacks.path，前端拿到的才是单个文件
+                            tmp["path"] = self._resolve_path_value(raw_path, i.get('path'))
                             break
 
                         if i['name'] == j['Name']:
@@ -104,16 +113,32 @@ class main(AppManage, OllamaMod):
                             tmp["time"] = i['time']
                             tmp["remark"] = i["remark"]
                             tmp["id"] = i['id']
+                            tmp["path"] = self._resolve_path_value(raw_path, i.get('path'))
                             break
 
                     if tmp["time"] is None:
-                        if os.path.exists(j['ConfigFiles']):
-                            get.path = j['ConfigFiles']
+                        if os.path.exists(tmp["path"]):
+                            get.path = tmp["path"]
                             compose_ps = self.ps(get)
                             if len(compose_ps) > 0 and "CreatedAt" in compose_ps[0]:
                                 tmp["time"] = dp.convert_timezone_str_to_timestamp(compose_ps[0]['CreatedAt'])
 
+                    # 已关联 Git 的项目：不带 -p 常推导出另一个 project name，
+                    # 上面的 name 匹配可能落空，这里按「容器前缀」再兜底一次。
+                    if not tmp["git_linked"] and tmp["id"] is None:
+                        owner_id = self._git_project_by_container_prefix(
+                            j['Name'], git_ids, git_rows)
+                        if owner_id:
+                            tmp["id"] = owner_id
+                    if tmp["id"] in git_ids:
+                        tmp["git_linked"] = True
+
                     compose_project.append(tmp)
+
+                compose_project = self._normalize_git_run_status(
+                    compose_project, git_ids)
+                compose_project = self._append_git_pending_projects(
+                    compose_project, stacks_info, git_rows)
 
                 if hasattr(get, '_ws'):
                     setattr(get._ws, 'btws_get_project_list', True)
@@ -126,6 +151,260 @@ class main(AppManage, OllamaMod):
         except Exception as e:
             return public.return_message(-1, 0, str(e))
 
+    # 2026/11/23 列表项增加 git_linked 标记。前端需要区分「真的没关联仓库」
+    # 和「关联了但列表里查不到」两种状态，前者显示「关联 Git」入口，后者显示 Git 徽标。
+    def _git_bindings(self):
+        """一次取出全部绑定行，供列表循环复用；表未建时返回空列表。"""
+        try:
+            rows = dp.sql("dk_compose_git").select()
+        except Exception:
+            return []
+        return [row for row in (rows or []) if isinstance(row, dict)]
+
+    @staticmethod
+    def _git_linked_ids(git_rows=None):
+        """从绑定行里取 project_id 集合。"""
+        ids = set()
+        for row in git_rows or []:
+            try:
+                ids.add(int(row.get("project_id") or 0))
+            except (TypeError, ValueError):
+                continue
+        ids.discard(0)
+        return ids
+
+    def _git_project_by_container_prefix(self, compose_name, git_ids, git_rows=None):
+        """
+            Git 项目的容器名是 `<project_key>-<service>-1`，而 project_key 就是
+            md5(xsssec(项目名))；`docker-compose ls` 的 Name 可能因 -f 不同而变成
+            别的名字，这里按前缀反查项目。
+        """
+        if not compose_name or not git_ids:
+            return None
+        name = str(compose_name)
+        for row in git_rows or []:
+            try:
+                project_id = int(row.get("project_id") or 0)
+            except (TypeError, ValueError):
+                continue
+            if project_id not in git_ids:
+                continue
+            key = str(row.get("project_key") or "")
+            if key and (name == key or name.startswith(key + "-")
+                        or name.startswith(key + "_")):
+                return project_id
+        return None
+
+    # 2026/11/20 前端列表的状态徽标只认 running / exited，其余一律显示 Abnormal。
+    # `docker-compose ls` 对 Git 项目可能返回 created / restarting / paused 等
+    # （例如 depends_on 依赖还没健康、容器建好但未启动），这类中间态并不是异常，
+    # 这里归一到 exited（Stopped），并把原始值放到 run_status_raw 便于排查。
+    # 只处理已绑定 Git 的项目，本地 Compose 项目的行为完全不变。
+    GIT_RUN_STATUS_ALIASES = ("created", "restarting", "starting", "paused", "removing")
+
+    def _normalize_git_run_status(self, compose_project, git_ids=None):
+        try:
+            if not any(item.get("run_status") in self.GIT_RUN_STATUS_ALIASES
+                       for item in compose_project):
+                return compose_project
+            if git_ids is None:
+                git_ids = self._git_linked_ids(self._git_bindings())
+            for item in compose_project:
+                raw = str(item.get("run_status") or "")
+                if raw not in self.GIT_RUN_STATUS_ALIASES:
+                    continue
+                if item.get("id") not in git_ids:
+                    continue
+                item["run_status_raw"] = raw
+                item["run_status"] = "exited"
+                item["git_linked"] = True
+        except Exception:
+            public.print_log(
+                "compose git normalize run status failed: {}".format(
+                    public.get_error_info()))
+        return compose_project
+
+    # 2026/11/20 Git 部署的项目在首次部署成功前还没有容器，
+    # `docker-compose ls` 里查不到它，上面按 ls 遍历的逻辑会把它漏掉。
+    # 这里把「已绑定 Git 但还没出现在列表里」的项目补上，避免用户创建完看不到项目。
+    def _append_git_pending_projects(self, compose_project, stacks_info, git_rows=None):
+        try:
+            listed_names = {str(item.get("name") or "") for item in compose_project}
+            listed_ids = {item.get("id") for item in compose_project if item.get("id")}
+            if git_rows is None:
+                git_rows = self._git_bindings()
+            if not git_rows:
+                return compose_project
+            by_id = {row.get("id"): row for row in stacks_info or []}
+            for git_row in git_rows:
+                project_id = git_row.get("project_id")
+                if project_id in listed_ids:
+                    continue
+                stack = by_id.get(project_id)
+                if not stack:
+                    continue
+                name = str(stack.get("name") or "")
+                if name in listed_names:
+                    continue
+                compose_project.append({
+                    "id": project_id,
+                    "name": name,
+                    "status": "1",
+                    "path": str(stack.get("path") or ""),
+                    "template_id": None,
+                    "time": stack.get("time"),
+                    "remark": stack.get("remark") or "",
+                    "run_status": "exited",
+                    "container_count": 0,
+                    # 前端可据此显示「Git · 部署中/未部署」标记
+                    "git_linked": True,
+                })
+                listed_names.add(name)
+                listed_ids.add(project_id)
+        except Exception:
+            public.print_log(
+                "compose git append pending projects failed: {}".format(
+                    public.get_error_info()))
+        return compose_project
+
+    # 2026/11/20 Git 项目首次部署前 stacks.path 为空，现有启停按钮会传空 path，
+    # 触发 check_file 的「[] file does not exist」。这里按项目名反推工作区里的 compose 文件。
+    def _git_compose_path(self, get):
+        name = str(get.get("name", "") or get.get("project_name", "") or "").strip()
+        if not name:
+            return ""
+        try:
+            # 列表返回的 name 是 stacks 里已转义的值；手工调用时可能是原始名，
+            # 两种都试一遍，避免 & < > 被重复转义后查不到。
+            stack = dp.sql("stacks").where("name=?", (name,)).find()
+            if not isinstance(stack, dict) and name != public.xsssec(name):
+                stack = dp.sql("stacks").where(
+                    "name=?", (public.xsssec(name),)).find()
+            if not isinstance(stack, dict):
+                return ""
+            stored = str(stack.get("path") or "").strip()
+            if stored:
+                return stored
+            from mod.project.docker.compose_git.base import ComposeGitBase
+            base = ComposeGitBase()
+            binding = base.get_binding(int(stack.get("id") or 0))
+            if not binding:
+                return ""
+            repo = base.repo_dir(str(binding.get("project_key") or ""))
+            relative = str(binding.get("compose_path") or "").strip()
+            candidates = [os.path.join(repo, relative)] if relative else [
+                os.path.join(repo, item) for item in
+                ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")]
+            for candidate in candidates:
+                if os.path.isfile(candidate):
+                    return candidate
+        except Exception:
+            public.print_log(public.get_error_info())
+        return ""
+
+    # 2026/11/23 `docker-compose ls` 的 ConfigFiles 在同一个 project name 用过多个
+    # -f 时是逗号拼接（例如 Git 项目绑定后，旧的目录 compose 与工作区 compose
+    # 被同一个 project name 复用），直接拿去做 os.path.exists 必然失败。
+    # 这里优先取面板登记过的 stacks.path，其次取第一个真实存在的文件。
+    def _resolve_path_value(self, raw, preferred=""):
+        text = str(raw or "").strip()
+        if not text:
+            return ""
+        parts = [item.strip() for item in text.split(",") if item.strip()]
+        preferred = str(preferred or "").strip()
+        if len(parts) == 1:
+            # 单文件时保持原值；只有它已不存在而面板登记过另一份时才切换
+            if os.path.isfile(parts[0]):
+                return text
+            if preferred and preferred != parts[0] and os.path.isfile(preferred):
+                return preferred
+            return text
+        if preferred and preferred in parts:
+            return preferred
+        for item in parts:
+            if os.path.isfile(item):
+                return item
+        # 都不存在时保留第一段，交给原有逻辑给出可读报错
+        return parts[0]
+
+    def _normalize_path(self, get):
+        """把 get.path 归一成单个可用的 compose 文件路径，返回是否非空。"""
+        raw = str(get.get("path", "") or "").strip()
+        preferred = ""
+        try:
+            name = str(get.get("name", "") or get.get("project_name", "") or "").strip()
+            if name:
+                stack = dp.sql("stacks").where("name=?", (name,)).find()
+                if not isinstance(stack, dict) and name != public.xsssec(name):
+                    stack = dp.sql("stacks").where(
+                        "name=?", (public.xsssec(name),)).find()
+                if isinstance(stack, dict):
+                    preferred = str(stack.get("path") or "").strip()
+        except Exception:
+            preferred = ""
+        resolved = self._resolve_path_value(raw, preferred)
+        if resolved and resolved != raw:
+            get.path = resolved
+        return bool(resolved)
+
+    def _prefill_git_path(self, get):
+        """path 为空时尝试用 Git 绑定推导 compose 文件；仍为空则提示先部署。"""
+        if self._normalize_path(get):
+            return True
+        resolved = self._git_compose_path(get)
+        if resolved:
+            get.path = resolved
+            return True
+        name = str(get.get("name", "") or get.get("project_name", "") or "").strip()
+        if hasattr(get, "_ws"):
+            message = public.lang(
+                "This Git project has not been deployed yet, so there are no containers to control. "
+                "Please deploy it first") if name else public.lang(
+                "The path parameter cannot be empty")
+            get._ws.send(json.dumps(self.wsResult(False, message, data=-1, code=2)))
+        return False
+
+    # 这几个入口在 composeMod 里直接读 get.path，本类只做 path 归一，
+    # 其它行为全部交回原有实现。
+    # ps 会被 get_project_list 每 2 秒对每个项目调用一次，这里只按「第一个存在的文件」
+    # 归一，不再额外查库，避免给列表轮询加开销。
+    def ps(self, get):
+        raw = str(get.get("path", "") or "").strip()
+        resolved = self._resolve_path_value(raw)
+        if resolved and resolved != raw:
+            get.path = resolved
+        return super(main, self).ps(get)
+
+    def get_config(self, get):
+        self._normalize_path(get)
+        return super(main, self).get_config(get)
+
+    def get_logs(self, get):
+        self._normalize_path(get)
+        return super(main, self).get_logs(get)
+
+    # Git 项目首次部署前 stacks.path 为空，现有启停走 check_file 会报
+    # 「[] file does not exist」。这几个入口先补全 path，再交给原有实现。
+    def start(self, get):
+        if not self._prefill_git_path(get):
+            return
+        return super(main, self).start(get)
+
+    def stop(self, get):
+        if not self._prefill_git_path(get):
+            return
+        return super(main, self).stop(get)
+
+    def restart(self, get):
+        if not self._prefill_git_path(get):
+            return
+        return super(main, self).restart(get)
+
+    def down(self, get):
+        if not self._prefill_git_path(get):
+            return
+        return super(main, self).down(get)
+
     # 2026/2/26 下午8:55 获取指定compose.yml的docker-compose ps  增加异常处理和类型检查，防止WebSocket推送过程中出现错误导致循环崩溃
     def get_project_ps(self, get):
         '''
@@ -137,6 +416,10 @@ class main(AppManage, OllamaMod):
         try:
             if self.def_name is None:
                 self.set_def_name(get.def_name)
+
+            # ConfigFiles 可能是逗号拼接的多文件路径，先归一成实际存在的那个
+            if hasattr(get, 'path') and get.path:
+                self._normalize_path(get)
 
             # 确保 path 存在
             if not hasattr(get, 'path') or not get.path:

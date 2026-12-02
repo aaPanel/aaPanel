@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "تسجيل دخول مستخدم مجهول",
+				"button": "تحليل سجلات FTP",
+				"custom": "مخصص",
+				"disable": "تعطيل",
+				"feature": {
+					"accessPatterns": "نموذج الوصول",
+					"allUsers": "جميع المستخدمين",
+					"anonymousLogin": "login المجهول",
+					"benefitRecords": "مراجعة المستخدمين FTP و IP المصدر في كل سجل",
+					"benefitRisks": "تحديد الفشل المتكرر والوصول المجهول وتحميلات السيناريو المخاطرة",
+					"conditions": "شروط الفحص",
+					"demo": "FTP Log Security Scan عرض",
+					"description": "فحص سجلات الوصول لسلوك تسجيل الدخول غير المألوف والتحميلات المخاطرة، ثم مراجعة المستخدمين المتضررين و IP المصدر في نتيجة واضحة.",
+					"failureWindow": "نافذة الفشل المتكررة: 5 دقائق",
+					"findings": "{count} نتائج",
+					"highlight": "نشاط FTP",
+					"includedChecks": "مراقبة الأمن مدرجة",
+					"logRange": "لونغ رينغ",
+					"loginEvents": "Login الأحداث",
+					"loginFailures": "إلغاء Login",
+					"recommendedChecks": "جميع الفحوصات الموصى بها",
+					"redeem": "استرداد القسيمة والتفعيل",
+					"repeatedFailures": "فشل تسجيل الدخول المتكرر",
+					"review": "مراجعة",
+					"riskType": "نوع المخاطر",
+					"riskyUpload": "تحميل المخاطر",
+					"scanActivity": "فحص FTP النشاط",
+					"scanDescription": "تحقق من تسجيل الدخول الأخير وتحميل الأحداث للمخاطر الأمنية.",
+					"scanning": "فحص سجلات FTP",
+					"scanningDescription": "التحقق من سلوك تسجيل الدخول والملفات التي تم تحميلها ...",
+					"sourceIp": "IP المصدر",
+					"title": "مراجعة مشبوهة",
+					"titleSuffix": "في فحص واحد",
+					"unusualLocation": "موقع لا يصدق",
+					"unusualTime": "وقت تسجيل الدخول غير عادي",
+					"uploadedScripts": "كتابات المرفوعة",
+					"user": "المستخدم",
+					"voucher": "هل لديك قسيمة Pro؟"
+				},
+				"ftpUser": "FTP المستخدم",
+				"ignore": "تجاهل",
+				"rescan": "إعادة الفحص",
+				"scanNow": "افحص الآن",
+				"sevenDays": "7 أيام",
+				"thirtyDays": "30 يوماً",
+				"title": "أداة فحص سجلات FTP",
+				"whitelist": "قائمة السماح"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "سجل الإجراءات",
+					"allOperations": "جميع العمليات",
+					"benefitChanges": "تسجيل التحميلات وحذفها بواسطة IP وTime",
+					"benefitLogins": "تحقق من مصدر تسجيل الدخول وحالة وقت الجلسة",
+					"delete": "حذف",
+					"demo": "عرض FTP Log",
+					"description": "تحقق من تاريخ الوصول لكل حساب FTP ، ثم تصفية IP لمعرفة متى تم تسجيل الدخول وما هي الملفات التي تغيرت.",
+					"document": "مستند",
+					"highlight": "تغيير الملف",
+					"label": "FTP سجل",
+					"loginIp": "IP تسجيل الدخول",
+					"loginTab": "سجل تسجيل الدخول",
+					"loginTime": "وقت تسجيل الدخول",
+					"logoutTime": "وقت تسجيل الخروج",
+					"operatingIp": "IP العملية",
+					"operation": "العمليات",
+					"operationTime": "وقت العملية",
+					"redeem": "استرداد القسيمة والتفعيل",
+					"search": "البحث IP / حالة / الوقت",
+					"state": "الحالة",
+					"success": "نجاح",
+					"title": "تابع الوصول إلى FTP و",
+					"upload": "تحميل",
+					"voucher": "هل لديك قسيمة Pro؟"
+				}
+			},
+			"table": {
+				"log": "اللوج"
+			}
+		}
+	}
+}

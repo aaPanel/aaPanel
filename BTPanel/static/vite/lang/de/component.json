@@ -84,7 +84,8 @@
 			"index_44": "Sparen Sie bis zu $ ​​{0}",
 			"index_45": "Andere Zahlung",
 			"index_46": "Konvertieren Sie die Zahlungswährung automatisch anhand Ihres Standorts",
-			"index_47": "Jetzt bezahlen"
+			"index_47": "Jetzt bezahlen",
+			"index_48": "Zahlung wird verarbeitet. Diese Meldung wird geschlossen, sobald Sie das Zahlungsfenster schließen."
 		},
 		"BindAccount": {
 			"index_1": "Binden Sie einen Aapanel -Konto",

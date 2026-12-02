@@ -1,0 +1,16 @@
+{
+	"proPreview": {
+		"payGateAi": "Verbinden Sie Ihr eigenes API-Konto für benutzerdefinierte Modelle.",
+		"payGateSsl": "Verbinden Sie einen Domain Provider, um DNS-Dokumente in aaPanel zu verwalten.",
+		"payGateBackup": "Importieren Sie mehrere Websites aus lokalen oder Server-Backupdateien in einer Aufgabe.",
+		"payGateClone": "Klonen Sie Ihre Website in eine andere Domain oder Katalog.",
+		"payGateDataCopy": "Kopieren von Themen, Plugins und Datenbanktabellen zwischen Websites.",
+		"payGateMaintenance": "Anpassen Sie die Wartungsseite und Wiederherstellungszeit.",
+		"multiUserTitle": "aaPanel -Subkonto - Mehrere Benutzer",
+		"multiUserDescription": "Diese Funktion bietet 100 Unterkonten für die Pro-Edition. Jeder Unterkonto kann die darauf zugeordneten Ressourcen unabhängig verwalten.",
+		"multiUserAccounts": "Ressourcenquote",
+		"multiUserResources": "Separatem Benutzerkandel",
+		"multiUserIsolation": "So einfach wie aaPanel",
+		"dataCopyTitle": "Datenkopie"
+	}
+}

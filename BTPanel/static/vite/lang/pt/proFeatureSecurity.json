@@ -1,0 +1,68 @@
+{
+	"proFeatureSecurity": {
+		"security": {
+			"antiIntrusion": {
+				"conversion": {
+					"description": "Proteja os processos críticos do servidor contra comportamentos de intrusão com controle contínuo e contínuo.",
+					"feature1": "Evite programas de pendurar",
+					"feature2": "Bloqueio de mineração de malware",
+					"feature3": "Prevenção da escalada privilegiada",
+					"title": "Proteção contra intrusão"
+				},
+				"tabs": {
+					"index_5": "Visão geral",
+					"index_6": "Lista branca de processos",
+					"index_7": "Logs de operação"
+				}
+			},
+			"networkScan": {
+				"conversion": {
+					"buttonSetup": "Instalar Agora",
+					"description": "Monitorar o escaneamento malicioso em torno do relógio e detectar e bloquear tráfego suspeito antes de ameaçar seu servidor.",
+					"feature1": "Identificar IPs de scan maliciosos 24/7",
+					"feature2": "Detecção e bloqueio de tráfego anormal",
+					"feature3": "Monitorar a atividade de escaneamento em tempo real",
+					"title": "Detecção de Escaneamento - Funções"
+				},
+				"tabs": {
+					"blocked": "Recorde bloqueado",
+					"operationLog": "Operação Log",
+					"overview": "Visão geral",
+					"realtimeLog": "Log em tempo real"
+				}
+			},
+			"ssh": {
+				"account": {
+					"conversion_title": "Gestão de contas de sistema SSH",
+					"feature_log_commands": "Monitorar e registrar comandos do usuário",
+					"feature_manage_accounts": "Gestão de contas e acesso ao sistema",
+					"feature_restrict_commands": "Comando de alto risco restrito",
+					"install_plugin": "Instalar plugin",
+					"overview": "Visão geral",
+					"professional_desc": "Crie, apague e configure contas de usuário para controlar o acesso ao servidor e garantir que apenas usuários autorizados possam se conectar através do SSH."
+				},
+				"logs": {
+					"featureDescription": "Revise a atividade de login SSH e os registros de acesso para identificar suspeitas entradas e manter o acesso ao servidor sob controle.",
+					"feature_detect_failures": "Detectar tentativas de login falhadas",
+					"feature_monitor_activity": "Monitorização da atividade de login SSH",
+					"feature_track_logins": "Tracks login IPs e timestamps",
+					"free_1": "Logs de login SSH"
+				}
+			},
+			"systemHardening": {
+				"conversion": {
+					"description": "Proteja arquivos e processos críticos do sistema com controlos de segurança que ajudam a evitar mudanças maliciosas.",
+					"feature1": "Evite que o sistema seja implantado com um trojan",
+					"feature2": "Configuração de segurança do sistema",
+					"feature3": "Detecta e interrompe processos anormais",
+					"title": "Funções de prevenção do sistema Hardening"
+				},
+				"tabs": {
+					"index_10": "Logs de operação",
+					"index_8": "Proteção",
+					"index_9": "Bloquear IP"
+				}
+			}
+		}
+	}
+}

@@ -40,9 +40,12 @@ class ajax:
             process_cpu = {}
             worker = int(public.ExecShell("ps aux|grep nginx|grep 'worker process'|wc -l")[0])-1
             workermen = int(public.ExecShell("ps aux|grep nginx|grep 'worker process'|awk '{memsum+=$6};END {print memsum}'")[0]) / 1024
-            for proc in psutil.process_iter():
-                if proc.name() == "nginx":
-                    self.GetProcessCpuPercent(proc.pid,process_cpu)
+            for pid in psutil.pids():
+                try:
+                    if psutil.Process(pid).name() == "nginx":
+                        self.GetProcessCpuPercent(pid,process_cpu)
+                except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess, FileNotFoundError):
+                    continue
             time.sleep(0.1)
             #取Nginx负载状态
             self.CheckStatusConf()
@@ -74,7 +77,7 @@ class ajax:
                 data['Waiting'] = tmp[15]
             data['active'] = tmp[2]
             data['worker'] = worker
-            data['workercpu'] = round(float(process_cpu["nginx"]), 2)
+            data['workercpu'] = round(float(process_cpu.get("nginx", 0)), 2)
             data['workermen'] = "%s%s" % (int(workermen), "MB")
             return public.return_message(0, 0, data)
         except Exception as ex:
@@ -2692,7 +2695,8 @@ echo "=====================================" """
             return -1, {'show': False, 'reason': "error info: {}".format(ex)}
 
     def getPanelAnnounce(self, get):
-        status, info = self.__get_panel_announce_info(filter_type=('security', 'update'))
+        # 首页通知(增加pro活动展示)
+        status, info = self.__get_panel_announce_info(filter_type=('security', 'update', 'pro'))
         return public.return_message(status, 0, info)
 
     def __get_user_statics_kanban(self, token=''):

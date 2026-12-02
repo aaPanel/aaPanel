@@ -1,0 +1,32 @@
+{
+	"proFeatureLogs": {
+		"logs": {
+			"audit": {
+				"list": "Lista dei Logs"
+			},
+			"pro": {
+				"auditDescription": "Raccogliere, analizzare e controllare informazioni come varie operazioni, eventi e situazioni anormali registrate dai programmi di sistema, rete e applicazioni.",
+				"auditFeature": "Analizzare e analizzare i registri comuni",
+				"auditLoginActivity": "Attività di login dell'utente",
+				"auditTitle": "Audit dei registri - Introduzione",
+				"auditTroubleshooting": "Simplificare il problema del server",
+				"ftpDescription": "Registra le informazioni del registro del registro del registro del client utente FTP e del registro delle operazioni del file",
+				"ftpFeature": "Registra e visualizza il registro di accesso FTP corrente e il registro delle operazioni",
+				"ftpLoginActivity": "Attività di FTP Login",
+				"ftpTitle": "Log FTP - Introduzione",
+				"ftpUserOperations": "Audit delle operazioni degli utenti FTP",
+				"sshDescription": "Registra le informazioni sui registri di accesso SSH corrente",
+				"sshFailedLogins": "Identificare tentativi di login falliti",
+				"sshFeature": "Registra e visualizza i registri di accesso SSH corrente",
+				"sshLoginSources": "Segui le fonti di login e l'attività",
+				"sshTitle": "Log di accesso SSH - Introduzione"
+			},
+			"software": {
+				"ftp": "FTP di registrazione"
+			},
+			"tabs": {
+				"ssh": "Registri di accesso SSH"
+			}
+		}
+	}
+}

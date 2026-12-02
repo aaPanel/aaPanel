@@ -35,6 +35,7 @@ from flask_compress import Compress
 
 cache = SimpleCache(5000)
 import public
+from public.websocket_csrf import remember_panel_origin
 
 # class RestrictedImportHook:
 #     def __init__(self, allowed_modules):
@@ -123,6 +124,17 @@ else:
     app.config['SESSION_COOKIE_SAMESITE'] = None
 
 Session(app)
+app.after_request(remember_panel_origin)
+
+
+from public.client_ip import (
+    INVALID_PROXY_IP,
+    apply_client_ip,
+    get_proxy_client_ip,
+    init_cdn_config,
+)
+
+init_cdn_config(app)
 
 import common
 

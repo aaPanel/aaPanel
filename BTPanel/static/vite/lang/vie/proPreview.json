@@ -1,0 +1,16 @@
+{
+	"proPreview": {
+		"payGateAi": "Kết nối tài khoản API của riêng bạn cho các mô hình tùy chỉnh.",
+		"payGateSsl": "Kết nối một nhà cung cấp tên miền để quản lý hồ sơ DNS trong aaPanel.",
+		"payGateBackup": "nhập nhiều trang web từ các tệp sao lưu địa phương hoặc máy chủ trong một nhiệm vụ.",
+		"payGateClone": "Clone trang web của bạn vào một tên miền hoặc thư mục khác.",
+		"payGateDataCopy": "Sao chép các chủ đề, plugin và bảng cơ sở dữ liệu giữa các trang.",
+		"payGateMaintenance": "Tùy chỉnh trang bảo trì và thời gian phục hồi.",
+		"multiUserTitle": "Tài khoản phụ aaPanel - Nhiều người dùng",
+		"multiUserDescription": "Tính năng này cung cấp 100 tài khoản phụ cho phiên bản Pro. Mỗi tài khoản phụ có thể độc lập quản lý các nguồn lực được phân bổ cho nó.",
+		"multiUserAccounts": "Hạn ngạch tài nguyên",
+		"multiUserResources": "Khu vực người dùng riêng biệt",
+		"multiUserIsolation": "Đơn giản như aaPanel",
+		"dataCopyTitle": "Sao chép dữ liệu"
+	}
+}

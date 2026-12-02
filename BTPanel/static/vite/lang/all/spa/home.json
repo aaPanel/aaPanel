@@ -127,7 +127,7 @@
 	"dd9d28bfefd68e9dd263dcac9a515831": "Actualización ahora",
 	"e08ef39f88adae7a6d32ade4e1ee2e09": "Instrucciones para los probadores beta",
 	"f9c8e264681070b0a0f25a0ccc8b122f": "Registro de actualización beta de Linux",
-	"7fe236332ed052aa60fc46c06b877b8f": "Ya he revisado {title} {espera}",
+	"7fe236332ed052aa60fc46c06b877b8f": "Ya he revisado {title} {wait}",
 	"cbec16e9170a091c98d24de86452a8f4": "\"Instrucciones para Beta Testers\"",
 	"a973d32e0bfec3702633b1f09c8d9533": "{0} segundo (s) esperar a hacer clic",
 	"f37f00ee6579faf1a329096ec5b10dae": "Actualización de la versión beta de Linux",
@@ -153,7 +153,7 @@
 	"3b8f7696879f77dfc8c74aa8df8db24b": "Capacidad",
 	"1e663e23d0f74ec0e11fc4ceae83a80f": "Leer bytes",
 	"d00554f9699997e3775495d8768fdbb3": "Escribir bytes",
-	"d8d297b161ff3762f0e14079895d5426": "Recomendado para usar los siguientes paquetes de un solo clic, elija On Demand o en {Soft_} Elija usted mismo, recomendado para instalar LEMP.",
+	"d8d297b161ff3762f0e14079895d5426": "Recomendado para usar los siguientes paquetes de un solo clic, elija On Demand o en {soft_} Elija usted mismo, recomendado para instalar LEMP.",
 	"dcacfd79e3c6d079ff3df06457bbeab5": "Operación suave",
 	"d2035d59176a582084356e926ba2c600": "Estado de sys",
 	"dfe845ffedfc73dfdb1a7db0fa4b6d75": "Instalación rápida",
@@ -267,7 +267,7 @@
 	"ea211fd1ca41812bd3e73d8b1bb57504": "Inodo disponible",
 	"9dd90affd6244a7fc2f09dc8fb7a0551": "Uso de inodo",
 	"018ccdfebb8ff4dc11a799ebe74b0356": "Recordatorio de reinicio del sistema",
-	"bef91412ee3c10079e58be2bdd757f3a": "Su servidor se reinició a las {hora}.",
+	"bef91412ee3c10079e58be2bdd757f3a": "Su servidor se reinició a las {time}.",
 	"c5b1945a4e3808d335bcf6080f87c663": "Lo sé",
 	"1418c6d0ad3e6784b8f284fd25c45a79": "Actualizando panel, por favor espere...",
 	"96ace2c6d846a4e98645a5408b0ee9f5": "Presione Ctrl+F5 para actualizar el caché o espere 5 segundos para la actualización automática.",
@@ -292,5 +292,10 @@
 	"1eb79d43dbb97d5ceb3c157fdb27fa60": "moderado",
 	"960b44c579bc2f6818d2daaf9e4c16f0": "normales",
 	"c146a1bd71e190b848e36475d75b94dd": "Núcleo | Núcleos",
-	"a3173d2d27edcf8227a96b54dd59d96f": "El contenido actual está vacío, haz clic para editar"
+	"a3173d2d27edcf8227a96b54dd59d96f": "El contenido actual está vacío, haz clic para editar",
+	"24efa7ee4511563b16144f39706d594f": "Aviso",
+	"2fec392304a5c23ac138da22847f9b7c": "Php",
+	"b9b57aae83585e17ede4570dcede353c": "Aprobar",
+	"dee99139e1b8f3d6d3a69b2d6dac1cdd": "Puerto local",
+	"675db48cd8d5ec259dfd9dfd1b3f1dba": "Dominio público"
 }

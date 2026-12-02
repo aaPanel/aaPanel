@@ -13,6 +13,7 @@
 import json
 import time
 import public
+from public.safe_shell import quote_arg, join_args, literal_file_operand
 import sys
 import os
 import re
@@ -182,6 +183,7 @@ class bt_task:
     # 执行任务
     # task_type  0.执行shell  1.下载文件  2.解压文件  3.压缩文件
     def execute_task(self, id, task_type, task_shell, other=''):
+        """Execute stored id/type/shell/other data and preserve task state/log updates; return None."""
 
         # public.print_log('开始执行 异步任务000')
         if not os.path.exists(self.__task_path):
@@ -212,8 +214,9 @@ class bt_task:
             zip_info = json.loads(other)
             if not 'z_type' in zip_info:
                 zip_info['z_type'] = 'tar.gz'
+            # Ordinary and older queued tasks do not carry optional split fields.
             print(self._zip(
-                task_shell, zip_info['sfile'], zip_info['dfile'], log_file, zip_info['z_type'],zip_info['volume_size'],zip_info['save_path']))
+                task_shell, zip_info['sfile'], zip_info['dfile'], log_file, zip_info['z_type'], zip_info.get('volume_size'), zip_info.get('save_path')))
         elif task_type == 4:  # 备份数据库
             self.backup_database(task_shell, log_file)
         elif task_type == 5:  # 导入数据库
@@ -413,42 +416,59 @@ class bt_task:
 
 
 
+    def _zip_target(self, path, dfile):
+        """Return a normalized archive target and reject unsafe existing paths."""
+        if not isinstance(dfile, str) or not dfile.strip():
+            return None, public.lang("The target compressed file cannot be empty!")
+        target = dfile if os.path.isabs(dfile) else os.path.join(path, dfile)
+        target = os.path.abspath(target)
+        if os.path.lexists(target):
+            if os.path.islink(target) or not os.path.isfile(target):
+                return None, public.lang(
+                    "The target compressed file must be a regular file, not a directory or symbolic link.")
+        return target, None
+
     # 文件压缩
     def _zip(self, path, sfile, dfile, log_file, z_type='tar.gz',volume_size=None,save_path=None):
+        """Archive comma-separated sfile under path into dfile; log to log_file.
+
+        z_type selects the existing format; return the existing API response.
+        volume_size/save_path retain the optional split-task contract."""
         if sys.version_info[0] == 2:
             sfile = sfile.encode('utf-8')
             dfile = dfile.encode('utf-8')
         if sys.version_info[0] == 2:
             path = path.encode('utf-8')
+        dfile, err = self._zip_target(path, dfile)
+        if err:
+            return public.return_message(-1, 0, err)
         if sfile.find(',') == -1:
             if not os.path.exists(path+'/'+sfile):
                 return public.return_message(-1, 0,  public.lang("Configuration file not exist"))
         # 处理多文件压缩
-        sfiles = ''
-        for sfile in sfile.split(','):
-            if not sfile:
-                continue
-            sfiles += " '" + sfile + "'"
+        # Keep the original human-readable log text separate from executable arguments.
+        display_sfiles = ''.join(" '" + name + "'" for name in sfile.split(',') if name)
+        sfiles = [literal_file_operand(name) for name in sfile.split(',') if name]
+
         # 根据压缩格式执行压缩命令
         if z_type == 'zip':
             if volume_size:
                 self.compress_and_split_zip(path, dfile, sfiles, volume_size, log_file)
             else:
                 # 创建普通压缩文件
-                zip_cmd = "cd '{}' && zip -r '{}' {} &> {}".format(path, dfile, sfiles, log_file)
+                zip_cmd = "cd {} && zip -r {} {} &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file))
                 public.ExecShell(zip_cmd)
         elif z_type == 'tar.gz':
             if volume_size:
                 self.compress_and_split_tar(path, dfile, sfiles, volume_size, log_file)
             else:
-                public.ExecShell("cd '" + path + "' && tar -zcvf '" + dfile + "' " + sfiles + " &> " + log_file)
+                public.ExecShell("cd {} && tar -zcvf {} {} &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file)))
 
         elif z_type == 'rar':
             rar_file = '/www/server/rar/rar'
             if not os.path.exists(rar_file):
                 self.install_rar()
-            public.ExecShell("cd '" + path + "' && "+rar_file +
-                             " a -r '" + dfile + "' " + sfiles + " &> " + log_file)
+            public.ExecShell("cd {} && {} a -r {} {} &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(rar_file), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file)))
         elif z_type == '7z':
             _7z_bin = self.get_7z_bin()
             if not _7z_bin:
@@ -456,16 +476,20 @@ class bt_task:
                 err_msg = 'The p7zip component is not installed. Compression cannot be performed. An attempt to automatically install it has been made. Please try again later!'
                 public.WriteLog("File manager","Compression file failed. Reason: {}, file: {}".format(err_msg,sfile))
                 return public.return_message(-1, 0, err_msg)
-            public.ExecShell("cd {} && {} a -t7z {} {} -y &> {}".format(path, _7z_bin, dfile, sfiles, log_file))
+            public.ExecShell("cd {} && {} a -t7z {} {} -y &> {}".format(quote_arg(literal_file_operand(path)), quote_arg(_7z_bin), quote_arg(literal_file_operand(dfile)), join_args(sfiles), quote_arg(log_file)))
         else:
             return public.return_message(-1, 0, public.lang("Specified compression format is not supported!"))
 
-        self.set_file_accept(dfile)
+        if os.path.isfile(dfile) and not os.path.islink(dfile):
+            self.set_file_accept(dfile)
         #public.WriteLog("TYPE_FILE", 'ZIP_SUCCESS', (sfiles, dfile),not_web = self.not_web)
-        public.WriteLog("File manager", 'Compressed file [ {} ] to [ {} ] success'.format(sfiles, dfile))
+        public.WriteLog("File manager", 'Compressed file [ {} ] to [ {} ] success'.format(display_sfiles, dfile))
         return public.return_message(0, 0, public.lang("Compression succeeded!"))
 
     def compress_and_split_zip(self, path, dfile, sfiles, volume_size, log_file):
+        """Split a ZIP from raw sfiles under path into dfile volumes; return None.
+
+        volume_size selects bytes per part; log_file receives existing command logs."""
         # 处理 volume_size 参数，转换为 zip 命令支持的格式
         volume_size = volume_size.upper().replace("KB", "K").replace("MB", "M").replace("GB", "G")
         dfile_dir = os.path.dirname(dfile)
@@ -473,11 +497,19 @@ class bt_task:
         # 构造分卷文件的名称，存放在相同目录
         split_dfile = os.path.join(dfile_dir, "{}/{}_split_".format(os.path.splitext(dfile_base)[0],os.path.splitext(dfile_base)[0]))
         # 创建分卷压缩文件
-        zip_cmd = "cd '{}' && zip -r '{}' {} &> {}".format(path, dfile, sfiles, log_file)
-        zip_cmd +=" && mkdir -p {} &> {}".format(os.path.splitext(dfile_base)[0], log_file)
-        zip_cmd +=" && split -b {} {} {} &> {}".format(volume_size, dfile,split_dfile, log_file)
-        delete_cmd = " && find {} -type f -name '{}' -exec rm -f {} \; &> {}".format(path, os.path.basename(dfile), "{}", log_file)
-        zip_cmd += delete_cmd
+        # sfiles is a raw operand list from _zip, never a pre-rendered shell fragment.
+        zip_cmd = "cd {} && zip -r {} {} &> {}".format(
+            quote_arg(literal_file_operand(path)), quote_arg(literal_file_operand(dfile)),
+            join_args(sfiles), quote_arg(log_file))
+        zip_cmd += " && mkdir -p {} &> {}".format(
+            quote_arg(literal_file_operand(os.path.splitext(dfile_base)[0])), quote_arg(log_file))
+        zip_cmd += " && split -b {} {} {} &> {}".format(
+            quote_arg(volume_size), quote_arg(literal_file_operand(dfile)),
+            quote_arg(literal_file_operand(split_dfile)), quote_arg(log_file))
+        # find interprets its own pattern syntax even after shell quoting.
+        delete_pattern = re.sub(r'([\\*?\[\]])', r'\\\1', dfile_base)
+        zip_cmd += r" && find {} -type f -name {} -exec rm -f {{}} \; &> {}".format(
+            quote_arg(literal_file_operand(path)), quote_arg(delete_pattern), quote_arg(log_file))
         public.ExecShell(zip_cmd)
 
         json_dir = os.path.dirname(split_dfile)
@@ -487,6 +519,9 @@ class bt_task:
         self.generate_json(json_file_path,json_content)
 
     def compress_and_split_tar(self, path, dfile, sfiles, volume_size, log_file):
+        """Split a TAR from raw sfiles under path into dfile volumes; return None.
+
+        volume_size selects bytes per part; log_file receives existing command logs."""
         volume_size = volume_size.upper().replace("KB", "K").replace("MB", "M").replace("GB", "G")
         dfile_dir = os.path.dirname(dfile)
         dfile_base = os.path.basename(dfile).replace(".tar.gz", "")
@@ -501,7 +536,10 @@ class bt_task:
             os.makedirs(split_dfile_dir)
 
         # 构建并执行 tar 和 split 命令
-        tar_cmd = "cd '{}' && tar cvzf - {} | split -b {} -d - {}  &> {} ".format(path, sfiles,volume_size, split_dfile, log_file)
+        # The caller passes raw operands; quote each exactly once at execution.
+        tar_cmd = "cd {} && tar cvzf - {} | split -b {} -d - {} &> {}".format(
+            quote_arg(literal_file_operand(path)), join_args(sfiles), quote_arg(volume_size),
+            quote_arg(literal_file_operand(split_dfile)), quote_arg(log_file))
         public.ExecShell(tar_cmd)
 
         json_dir = os.path.dirname(split_dfile)
@@ -562,6 +600,10 @@ class bt_task:
 
 
     def _unzip(self, sfile, dfile, password, log_file, power=None, user=None):
+        """Extract sfile into dfile with literal password; write log_file.
+
+        Return the existing format-specific success/error response.
+        Optional power/user apply existing member permission handling."""
         if sys.version_info[0] == 2:
             sfile = sfile.encode('utf-8')
             dfile = dfile.encode('utf-8')
@@ -577,12 +619,11 @@ class bt_task:
         split_log = None
         # 判断压缩包格式
         if sfile[-4:] == '.zip':
-            public.ExecShell("unzip -X -P '" + password + "' -o '" + sfile + "' -d '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['unzip', '-X', '-P', password, '-o', literal_file_operand(sfile), '-d', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
             split_log = lambda x: x[len(dfile) + 13 if dfile[-1] == '/' else len(dfile) + 14:].split('/')[
                 0].strip() if not x.startswith('Archive') else ""
         elif sfile[-7:] == '.tar.gz' or sfile[-4:] == '.tgz' or (tarfile.is_tarfile(sfile) and sfile[-3:] == '.gz'):
-            public.ExecShell("tar zxvf '" + sfile +
-                             "' -C '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['tar', 'zxvf', literal_file_operand(sfile), '-C', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
             split_log = lambda x: x.strip().split('/')[0]
         elif sfile[-4:] == '.rar':
             rar_file = '/www/server/rar/unrar'
@@ -590,22 +631,19 @@ class bt_task:
                 self.install_rar()
             pass_opt = '-p-'
             if password:
-                password = password.replace("&", r"\&").replace('"', '\"')
-                pass_opt = '-p"{}"'.format(password)
+                pass_opt = '-p' + password
 
-            public.ExecShell(rar_file + ' x ' + pass_opt + ' -u -y "' + sfile + '" "' + dfile + '" &> ' + log_file)
+            public.ExecShell(join_args([rar_file, 'x', pass_opt, '-u', '-y', literal_file_operand(sfile), literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
             split_log = lambda x: \
             re.search(r"/[^\s]+", x).group().strip()[len(dfile) if dfile[-1] == '/' else len(dfile) + 1:].split('/')[
                 0] if x.strip().endswith('OK') and re.search(r"/[^\s]+", x) else ""
 
         elif sfile[-4:] == '.war':
-            public.ExecShell("unzip -X -P '" + password + "' -o '" +
-                             sfile + "' -d '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['unzip', '-X', '-P', password, '-o', literal_file_operand(sfile), '-d', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
             split_log = lambda x: x[len(dfile) + 13 if dfile[-1] == '/' else len(dfile) + 14:].split('/')[
                 0].strip() if not x.startswith('Archive') else ""
         elif sfile[-4:] == '.bz2':
-            public.ExecShell("tar jxvf '" + sfile +
-                             "' -C '" + dfile + "' &> " + log_file)
+            public.ExecShell(join_args(['tar', 'jxvf', literal_file_operand(sfile), '-C', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
             split_log = lambda x: x.strip().split('/')[0]
         elif sfile[-3:] == '.7z':
             _7zbin = self.get_7z_bin()
@@ -614,14 +652,14 @@ class bt_task:
                 err_msg = 'The p7zip component is not installed, an automatic installation has been attempted, please wait a few minutes and try again!'
                 public.WriteLog("File manager","Failed to compress file, reason: {}, file: {}".format(err_msg,sfile))
                 return public.return_message(-1, 0, err_msg)
-            pass_opt = ""
+            pass_opt = []
             if password:
-                pass_opt = '-p"{}"'.format(password)
-            public.ExecShell('{} x "{}" -o"{}" -bb3 -y {} &> {}'.format(_7zbin, sfile, dfile, pass_opt, log_file))
+                pass_opt = ['-p' + password]
+            public.ExecShell(join_args([_7zbin, 'x', literal_file_operand(sfile), '-o' + dfile, '-bb3', '-y'] + pass_opt) + ' &> ' + quote_arg(log_file))
             split_log = lambda x: x.strip()[1:].split('/')[0].strip() if x.startswith('-') and not x.startswith(
                 '--') else ""
         else:
-            public.ExecShell("gunzip -c " + sfile + " > " + sfile[:-3])
+            public.ExecShell(join_args(['gunzip', '-c', literal_file_operand(sfile)]) + ' > ' + quote_arg(sfile[:-3]))
 
         # 获取解压后的文件
         # 判断是否能获取解压后的文件名
@@ -636,9 +674,9 @@ class bt_task:
                 if not file.strip() or not os.path.exists(path) or path == dfile:
                     continue
                 if power:
-                    public.ExecShell("chmod -R {} '{}'".format(power, path))
+                    public.ExecShell(join_args(['chmod', '-R', '--', str(power), literal_file_operand(path)]))
                 if user:
-                    public.ExecShell("chown -R {}:{} '{}'".format(user, user, path))
+                    public.ExecShell(join_args(['chown', '-R', '--', user + ':' + user, literal_file_operand(path)]))
 
         # 异常处理
         log_msg = public.readFile(log_file)
@@ -656,7 +694,7 @@ class bt_task:
                 err_msg = "It is not a rar archive, check whether to modify the file with the extension rar for other compression formats!"
                 public.WriteLog("File manager","Unzip file failed, reason: {}, file: {}".format(err_msg,sfile))
             elif log_msg.find("gzip: stdin") != -1:
-                public.ExecShell("tar xvf '" + sfile + "' -C '" + dfile + "' &> " + log_file)
+                public.ExecShell(join_args(['tar', 'xvf', literal_file_operand(sfile), '-C', literal_file_operand(dfile)]) + ' &> ' + quote_arg(log_file))
 
         if err_msg: return public.return_message(-1, 0, err_msg)
 
@@ -671,7 +709,7 @@ class bt_task:
                 try:
                     import pwd
                     user = pwd.getpwuid(os.stat(dfile).st_uid).pw_name
-                    public.ExecShell("chown %s:%s %s" % (user, user, dfile))
+                    public.ExecShell(join_args(['chown', '--', user + ':' + user, literal_file_operand(dfile)]))
                 except KeyError:
                     return public.ReturnMsg(False, 'SET_FILE_ACCEPT_ERROR')
 

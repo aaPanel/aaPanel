@@ -157,7 +157,7 @@
 	"cc071e0a017a53461630e82d8188cc24": "Activer le mot de passe fort pour le panneau, Règles:",
 	"6658eb7fa2b77b99e2ff2bf9b87a7db8": "Longueur 8, les lettres, les chiffres et les caractères supérieurs et minuscules existent",
 	"1e95c0409f45ab73d692fd5b5a5a470a": "{0} Mot de passe fort",
-	"ce9a3c6c3ba54d136f199c36d2a055ec": "Une fois le mot de passe fort activé, la complexité du mot de passe sera jugée. Règle: {TIPS_}",
+	"ce9a3c6c3ba54d136f199c36d2a055ec": "Une fois le mot de passe fort activé, la complexité du mot de passe sera jugée. Règle: {tips_}",
 	"409e1fb9e0186c352da7fab1ffa90baa": "Lorsque le mot de passe fort est désactivé, la connexion du mot de passe ne vérifiera plus la complexité du mot de passe",
 	"eae639a70006feff484a39363c977e24": "Domaine",
 	"6d211b447f96df892ad27fa87f656d5f": "Définissez un nom de domaine pour le panneau, ",
@@ -454,7 +454,7 @@
 	"ea53661974db2e8f508ebaa82ccd2186": "Nom du plugin",
 	"d7dfb05d1db602a85c00e2548c72ab8f": "Taille du plugin",
 	"0ba29c6a1afacf586b03a26162c72274": "Environnement",
-	"34b6cd75171affba6957e308dcbd92be": "Version",
+	"34b6cd75171affba6957e308dcbd92be": "Version du tableau",
 	"529cf0878f18aea4fe2b1f0263fff4ae": "Veuillez saisir le nom de sauvegarde",
 	"1d5ce16fd21ca41324ffbef4017e37ba": "Emplacement de stockage",
 	"f040dcb68d89b86d03672a6f0fe2babd": "Temps d'exécution",
@@ -605,5 +605,6 @@
 	"56b8de19627fe176e32252c6f176c945": "Paramètres de recherche",
 	"add9a77373bda8bd9868c8acae2decbe": "Aucun résultat de recherche trouvé",
 	"719129eeaa481d8e0e480b8e7e9caece": "Lier le compte aaPanel",
-	"4f6c8706445418c4ce3b1f808817824b": "Veuillez saisir le domaine, il peut être vide"
+	"4f6c8706445418c4ce3b1f808817824b": "Veuillez saisir le domaine, il peut être vide",
+	"289929755b6959902adf3af5ff6a6c35": "Restaurer par défaut"
 }

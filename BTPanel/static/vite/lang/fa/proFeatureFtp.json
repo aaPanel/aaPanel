@@ -1,0 +1,86 @@
+{
+	"proFeatureFtp": {
+		"ftp": {
+			"logAnalysis": {
+				"anonymousLogin": "ورود کاربر ناشناس",
+				"button": "تجزیه و تحلیل لاگ FTP",
+				"custom": "سفارشی",
+				"disable": "غیر فعال کردن",
+				"feature": {
+					"accessPatterns": "الگوهای دسترسی",
+					"allUsers": "همه کاربران",
+					"anonymousLogin": "ناشناس Login",
+					"benefitRecords": "بررسی تاثیر کاربران FTP و منبع IP در هر رکورد",
+					"benefitRisks": "شناسایی شکست های مکرر، دسترسی ناشناس و بارگذاری اسکریپت خطرناک",
+					"conditions": "شرایط اسکن",
+					"demo": "FTP Log Security Scan نمایشگر",
+					"description": "اسکن سوابق دسترسی برای رفتار غیر معمول ورود و بارگذاری های خطرناک، سپس بررسی کاربران تحت تاثیر و IP منبع در یک نتیجه واضح.",
+					"failureWindow": "پنجره شکست تکراری: 5 دقیقه",
+					"findings": "{count} بازدید",
+					"highlight": "فعالیت FTP",
+					"includedChecks": "بررسی های امنیتی شامل",
+					"logRange": "رینگ راگ",
+					"loginEvents": "رویدادهای Login",
+					"loginFailures": "خطای Login",
+					"recommendedChecks": "همه چک های توصیه شده انتخاب شده",
+					"redeem": "استفاده از کوپن و فعال‌سازی",
+					"repeatedFailures": "تکرار شکست های ورود",
+					"review": "بررسی",
+					"riskType": "نوع ریسک",
+					"riskyUpload": "دانلود ریسک اسکریپت",
+					"scanActivity": "اسکن فعالیت FTP",
+					"scanDescription": "بررسی رویدادهای ورود و بارگذاری اخیر برای خطرات امنیتی.",
+					"scanning": "فشرده سازی FTP",
+					"scanningDescription": "بررسی رفتار ورود و فایل های بارگذاری شده...",
+					"sourceIp": "آی پی منبع",
+					"title": "بررسی مشکوک",
+					"titleSuffix": "در یک اسکن",
+					"unusualLocation": "مکان های غیر معمول ورود",
+					"unusualTime": "زمان ورود غیر معمول",
+					"uploadedScripts": "نوشته های بارگذاری",
+					"user": "کاربر",
+					"voucher": "کوپن Pro دارید؟"
+				},
+				"ftpUser": "FTP کاربر",
+				"ignore": "نادیده گرفتن",
+				"rescan": "اسکن مجدد",
+				"scanNow": "اکنون اسکن کنید",
+				"sevenDays": "7 روز",
+				"thirtyDays": "30 روز",
+				"title": "ابزار اسکن لاگ FTP",
+				"whitelist": "فهرست مجاز"
+			},
+			"logView": {
+				"feature": {
+					"actionTab": "گزارش اقدام",
+					"allOperations": "همه عملیات ها",
+					"benefitChanges": "ردیابی بارگذاری ها و حذف ها با IP و زمان",
+					"benefitLogins": "بررسی منبع ورود، وضعیت و زمان جلسه",
+					"delete": "حذف",
+					"demo": "نمایش FTP Log",
+					"description": "تاریخچه دسترسی هر حساب FTP را بررسی کنید، سپس با IP فیلتر کنید تا ببینید چه زمانی وارد شده و کدام فایل ها تغییر کرده اند.",
+					"document": "سند",
+					"highlight": "تغییر فایل",
+					"label": "FTP ثبت نام",
+					"loginIp": "IP ورود",
+					"loginTab": "ورود به سیستم",
+					"loginTime": "زمان ورود",
+					"logoutTime": "زمان خروج",
+					"operatingIp": "IP عملیاتی",
+					"operation": "عملیات",
+					"operationTime": "زمان عملیات",
+					"redeem": "استفاده از کوپن و فعال‌سازی",
+					"search": "جستجو IP / وضعیت / زمان",
+					"state": "ایالت",
+					"success": "موفقیت",
+					"title": "ردیابی دسترسی به FTP و",
+					"upload": "بالاخره",
+					"voucher": "کوپن Pro دارید؟"
+				}
+			},
+			"table": {
+				"log": "ورود به سیستم"
+			}
+		}
+	}
+}

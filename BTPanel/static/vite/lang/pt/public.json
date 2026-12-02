@@ -1,6 +1,6 @@
 {
 	"Public": {
-		"Name": "aaPanel",
+		"Name": "AAPALEL",
 		"All": "Todos",
 		"SelectAll": "Selecionar Tudo",
 		"Punctuation": {
@@ -36,7 +36,7 @@
 			"Close": "Fechar",
 			"Add": "Adicionar",
 			"Save": "Salvar",
-			"Config": "Config",
+			"Config": "Configuração",
 			"Refresh": "Atualizar",
 			"Set": "Modificar",
 			"Del": "Excluir",
@@ -51,7 +51,7 @@
 			"Help": "Ajuda",
 			"LearnMore": "Saiba Mais",
 			"Details": "Detalhes",
-			"Tutorial": "Tutorial",
+			"Tutorial": "Tutoriais",
 			"Sync": "Sincronizar",
 			"Click": "Ver",
 			"Deploy": "Implantar",

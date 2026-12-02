@@ -1,0 +1,27 @@
+{
+	"proFeatureDomains": {
+		"domains": {
+			"site": {
+				"logs": {
+					"ipArea": "Hiển thị IP Attribution",
+					"ipLocationFeature": {
+						"amsterdam": "Hà Lan Amsterdam",
+						"benefitDetails": "Bảo vệ tất cả các chi tiết đăng ký ban đầu, bao gồm IP, thời gian, URL, trạng thái và đại lý người dùng.",
+						"benefitSources": "Khác biệt vị trí địa lý, mạng nội bộ và yêu cầu khách hàng địa phương trong cùng một dạng xem nhật ký.",
+						"california": "Hoa Kỳ California",
+						"demo": "IP Location hiển thị",
+						"description": "Hiển thị các nhãn quốc gia và thành phố bên cạnh địa chỉ IP trong hồ sơ truy cập, làm cho các nguồn yêu cầu dễ dàng hơn để xác định một cái nhìn.",
+						"frankfurt": "Đức Frankfurt",
+						"highlight": "location context",
+						"intranet": "Mạng nội bộ",
+						"singapore": "Singapore",
+						"title": "Thêm",
+						"titleSuffix": "để truy cập vào logs",
+						"tokyo": "Nhật Bản Tokyo",
+						"benefitDatabaseUpdates": "Tự động làm mới cơ sở dữ liệu địa vị IP trên một lịch trình để giữ cho kết quả ở cấp thành phố hiện tại và tối đa hóa việc bao phủ."
+					}
+				}
+			}
+		}
+	}
+}
